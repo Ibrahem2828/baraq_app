@@ -5,6 +5,8 @@
 - Verify `.env` exists and has the correct `EXPO_PUBLIC_API_BASE_URL`
 - Verify backend API base URL is reachable from the target environment
 - Verify `frontend_api_contract.json` has not changed
+- Run `npm ci` to prove `package-lock.json` is synchronized with `package.json`
+- Verify `.easignore` excludes `node_modules/`, Expo export folders, build outputs, and local IDE files
 - Verify `app.json` package identifiers and icon paths are valid
 - Verify release assets exist:
   - `src/assets/icons/app_icon_1024.png`
@@ -39,8 +41,11 @@
 
 ## Build Verification
 
+- Run `npm ci`
+- Run `npm run typecheck`
+- Run `npx expo-doctor`
 - Run `npx expo export --platform android --output-dir .expo-export-check`
-- Run `eas build -p android --profile preview`
+- Run `eas build --platform android --profile preview --clear-cache`
 
 ## Edge Cases
 

@@ -99,8 +99,28 @@ npm run export:android
 Preview build with EAS:
 
 ```bash
-eas build -p android --profile preview
+eas build --platform android --profile preview --clear-cache
 ```
+
+## EAS Build Fix Notes
+
+Use npm for EAS dependency installation. Keep `package.json` and `package-lock.json` synchronized; EAS runs an npm clean install and will fail when the lockfile is stale.
+
+Local verification before starting a preview APK build:
+
+```bash
+npm ci
+npm run typecheck
+npx expo-doctor
+```
+
+Build command:
+
+```bash
+eas build --platform android --profile preview --clear-cache
+```
+
+Do not run `npm audit fix --force` before a preview APK release. It can change dependency majors and break Expo SDK compatibility.
 
 ## Environment
 
