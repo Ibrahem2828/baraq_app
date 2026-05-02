@@ -1,0 +1,46 @@
+export const APP_DEFAULTS = {
+  requestTimeoutMs: 15_000,
+  queryStaleTimeMs: 30_000,
+  defaultPageSize: 20,
+} as const;
+
+export const STORAGE_KEYS = {
+  accessToken: "BARAQ_ACCESS_TOKEN",
+  refreshToken: "BARAQ_REFRESH_TOKEN",
+} as const;
+
+export const APP_BRAND = {
+  name: "Baraq",
+  arabicName: "برّاق",
+  tagline: "رفقاء التعلم الذكي",
+} as const;
+
+export const CHARACTERS = {
+  khota: {
+    name: "خُطى",
+    role: "رفيق التخطيط",
+    colorKey: "red",
+  },
+  fahes: {
+    name: "فاحص",
+    role: "رفيق الاختبارات",
+    colorKey: "blue",
+  },
+  kholasa: {
+    name: "خلاصة",
+    role: "رفيقة المراجعة",
+    colorKey: "pink",
+  },
+  rasheed: {
+    name: "رشيد",
+    role: "رفيق الإرشاد",
+    colorKey: "green",
+  },
+  sada: {
+    name: "صدى",
+    role: "رفيق الصوت والمساعدة",
+    colorKey: "purple",
+  },
+} as const;
+
+export type CharacterKey = keyof typeof CHARACTERS;

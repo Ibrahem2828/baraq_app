@@ -1,0 +1,50 @@
+# Release Checklist
+
+## Before Build
+
+- Verify `.env` exists and has the correct `EXPO_PUBLIC_API_BASE_URL`
+- Verify backend API base URL is reachable from the target environment
+- Verify `frontend_api_contract.json` has not changed
+- Verify `app.json` package identifiers and icon paths are valid
+- Verify release assets exist:
+  - `src/assets/icons/app_icon_1024.png`
+  - `src/assets/icons/app_icon_adaptive_foreground.png`
+  - `src/assets/icons/app_icon_adaptive_background.png`
+  - `src/assets/logos/logo_baraq_primary.png`
+- Run `npm run typecheck`
+
+## Flow Verification
+
+- Splash
+- Onboarding
+- Register
+- Login
+- Restore session
+- Profile setup
+- Subjects selection
+- Home
+- Create study plan
+- Today tasks
+- Week plan
+- Complete task
+- Skip task
+- Reopen task
+- Create quiz
+- Solve quiz
+- Submit quiz
+- Result
+- Profile
+- Settings
+- Logout
+
+## Build Verification
+
+- Run `npx expo export --platform android --output-dir .expo-export-check`
+- Run `eas build -p android --profile preview`
+
+## Edge Cases
+
+- No internet
+- Invalid token
+- API down
+- Empty states for tasks, plans, quizzes, and subjects

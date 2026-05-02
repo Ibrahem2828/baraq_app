@@ -1,0 +1,428 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Alert, Pressable, View } from "react-native";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+
+import { AppTextInput } from "../../../components/forms";
+import {
+  AppButton,
+  AppCard,
+  AppErrorState,
+  AppLoading,
+  AppScreen,
+  AppText,
+} from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { AppStackParamList } from "../../../navigation/types";
+import { colors, radius, spacing } from "../../../theme";
+import {
+  useAbandonQuizAttemptMutation,
+  useQuizAttemptDetailQuery,
+  useSubmitQuizAnswerMutation,
+  useSubmitQuizMutation,
+} from "../api/quizzesQueries";
+import type { QuizQuestion, QuestionType, SubmitAnswerRequest } from "../types";
+
+type Props = NativeStackScreenProps<AppStackParamList, "QuizSolve">;
+
+type AnswerState = {
+  question: number;
+  selected_choice: number | null;
+  text_answer: string;
+  dirty: boolean;
+};
+
+const getQuestionAnswerPayload = (
+  question: QuizQuestion,
+  answerState: AnswerState,
+): SubmitAnswerRequest => {
+  if (question.question_type === "short_answer") {
+    return {
+      question: question.id,
+      text_answer: answerState.text_answer,
+    };
+  }
+
+  return {
+    question: question.id,
+    selected_choice: answerState.selected_choice,
+  };
+};
+
+export const QuizSolveScreen = ({ navigation, route }: Props) => {
+  const { attemptId } = route.params;
+  const attemptQuery = useQuizAttemptDetailQuery(attemptId);
+  const saveAnswerMutation = useSubmitQuizAnswerMutation();
+  const submitQuizMutation = useSubmitQuizMutation();
+  const abandonAttemptMutation = useAbandonQuizAttemptMutation();
+  const [answersByQuestion, setAnswersByQuestion] = useState<Record<number, AnswerState>>({});
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const autoSubmittedRef = useRef(false);
+
+  const attempt = attemptQuery.data;
+  const questions = attempt?.quiz.questions ?? [];
+  const currentQuestion = questions[currentIndex];
+
+  useEffect(() => {
+    if (!attempt || Object.keys(answersByQuestion).length > 0) {
+      return;
+    }
+
+    const nextAnswers: Record<number, AnswerState> = {};
+
+    attempt.quiz.questions.forEach((question) => {
+      const savedAnswer = attempt.answers.find((answer) => answer.question === question.id);
+
+      nextAnswers[question.id] = {
+        question: question.id,
+        selected_choice: savedAnswer?.selected_choice ?? null,
+        text_answer: savedAnswer?.text_answer ?? "",
+        dirty: false,
+      };
+    });
+
+    setAnswersByQuestion(nextAnswers);
+  }, [answersByQuestion, attempt]);
+
+  useEffect(() => {
+    if (!attempt?.quiz.time_limit_minutes || autoSubmittedRef.current) {
+      return;
+    }
+
+    const endAt = new Date(attempt.started_at).getTime() + attempt.quiz.time_limit_minutes * 60_000;
+
+    const tick = () => {
+      const seconds = Math.max(0, Math.floor((endAt - Date.now()) / 1000));
+      setRemainingSeconds(seconds);
+
+      if (seconds === 0 && !autoSubmittedRef.current) {
+        autoSubmittedRef.current = true;
+        void handleSubmitQuiz(true);
+      }
+    };
+
+    tick();
+    const timer = setInterval(tick, 1000);
+
+    return () => clearInterval(timer);
+  }, [attempt]);
+
+  const updateAnswerState = (questionId: number, partial: Partial<AnswerState>) => {
+    setAnswersByQuestion((current) => ({
+      ...current,
+      [questionId]: {
+        ...(current[questionId] ?? {
+          question: questionId,
+          selected_choice: null,
+          text_answer: "",
+          dirty: false,
+        }),
+        ...partial,
+      },
+    }));
+  };
+
+  const saveQuestionAnswer = async (question: QuizQuestion) => {
+    const answerState = answersByQuestion[question.id];
+
+    if (!answerState || !answerState.dirty) {
+      return true;
+    }
+
+    try {
+      await saveAnswerMutation.mutateAsync({
+        attemptId,
+        payload: getQuestionAnswerPayload(question, answerState),
+      });
+
+      updateAnswerState(question.id, { dirty: false });
+      setFeedbackMessage("تم حفظ الإجابة الحالية.");
+      return true;
+    } catch (error) {
+      const message =
+        error && typeof error === "object" && "message" in error
+          ? String(error.message)
+          : "تعذر حفظ الإجابة الحالية.";
+      setFeedbackMessage(message);
+      return false;
+    }
+  };
+
+  const moveToQuestion = async (nextIndex: number) => {
+    if (!currentQuestion) {
+      return;
+    }
+
+    const saved = await saveQuestionAnswer(currentQuestion);
+    if (!saved) {
+      return;
+    }
+
+    setCurrentIndex(nextIndex);
+  };
+
+  const handleChoiceSelect = async (choiceId: number) => {
+    if (!currentQuestion) {
+      return;
+    }
+
+    updateAnswerState(currentQuestion.id, {
+      selected_choice: choiceId,
+      dirty: true,
+    });
+
+    await saveAnswerMutation
+      .mutateAsync({
+        attemptId,
+        payload: {
+          question: currentQuestion.id,
+          selected_choice: choiceId,
+        },
+      })
+      .then(() => {
+        updateAnswerState(currentQuestion.id, { dirty: false });
+        setFeedbackMessage("تم حفظ الإجابة.");
+      })
+      .catch((error) => {
+        const message =
+          error && typeof error === "object" && "message" in error
+            ? String(error.message)
+            : "تعذر حفظ الإجابة.";
+        setFeedbackMessage(message);
+      });
+  };
+
+  const handleSubmitQuiz = async (isAutoSubmit = false) => {
+    if (!attempt) {
+      return;
+    }
+
+    if (currentQuestion) {
+      const saved = await saveQuestionAnswer(currentQuestion);
+      if (!saved) {
+        return;
+      }
+    }
+
+    const answers = attempt.quiz.questions.map((question) => {
+      const answerState = answersByQuestion[question.id] ?? {
+        question: question.id,
+        selected_choice: null,
+        text_answer: "",
+        dirty: false,
+      };
+
+      return getQuestionAnswerPayload(question, answerState);
+    });
+
+    try {
+      await submitQuizMutation.mutateAsync({
+        attemptId,
+        payload: { answers },
+      });
+
+      navigation.replace("QuizResult", { attemptId });
+    } catch (error) {
+      const message =
+        error && typeof error === "object" && "message" in error
+          ? String(error.message)
+          : "تعذر تسليم الاختبار.";
+      setFeedbackMessage(message);
+      if (isAutoSubmit) {
+        autoSubmittedRef.current = false;
+      }
+    }
+  };
+
+  const confirmAbandon = () => {
+    Alert.alert("إنهاء المحاولة", "سيتم اعتبار هذه المحاولة متروكة. هل تريد المتابعة؟", [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "إنهاء",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await abandonAttemptMutation.mutateAsync(attemptId);
+            navigation.navigate("QuizList");
+          } catch {
+            setFeedbackMessage(
+              abandonAttemptMutation.error?.message ?? "تعذر إنهاء المحاولة الحالية.",
+            );
+          }
+        },
+      },
+    ]);
+  };
+
+  if (attemptQuery.isLoading) {
+    return (
+      <AppScreen backgroundColor="surface.background">
+        <AppLoading label="جاري تحميل المحاولة..." size="large" style={{ flex: 1 }} />
+      </AppScreen>
+    );
+  }
+
+  if (attemptQuery.isError || !attempt) {
+    return (
+      <AppScreen backgroundColor="surface.background">
+        <AppErrorState
+          message={attemptQuery.error?.message}
+          onRetry={() => void attemptQuery.refetch()}
+          title="فشل تحميل المحاولة"
+        />
+      </AppScreen>
+    );
+  }
+
+  if (attempt.status === "submitted") {
+    return (
+      <AppScreen backgroundColor="surface.background">
+        <AppCard style={{ gap: spacing.lg }} variant="elevated">
+          <AppText variant="title" weight="bold">
+            هذه المحاولة تم تسليمها بالفعل
+          </AppText>
+          <AppButton
+            fullWidth
+            onPress={() => navigation.replace("QuizResult", { attemptId })}
+            title="عرض النتيجة"
+          />
+        </AppCard>
+      </AppScreen>
+    );
+  }
+
+  if (!currentQuestion) {
+    return (
+      <AppScreen backgroundColor="surface.background">
+        <AppErrorState title="لا توجد أسئلة متاحة" />
+      </AppScreen>
+    );
+  }
+
+  const currentAnswer = answersByQuestion[currentQuestion.id] ?? {
+    question: currentQuestion.id,
+    selected_choice: null,
+    text_answer: "",
+    dirty: false,
+  };
+
+  const renderChoiceQuestion = (questionType: QuestionType) => (
+    <View style={{ gap: spacing.sm }}>
+      {currentQuestion.choices.map((choice) => {
+        const isSelected = currentAnswer.selected_choice === choice.id;
+
+        return (
+          <Pressable
+            accessibilityRole="button"
+            key={choice.id}
+            onPress={() => void handleChoiceSelect(choice.id)}
+            style={({ pressed }) => [
+              {
+                borderRadius: radius.lg,
+                borderWidth: 1,
+                borderColor: isSelected ? colors.brand.primary : colors.surface.border,
+                backgroundColor: isSelected ? colors.neutral.gray100 : colors.surface.card,
+                padding: spacing.lg,
+                opacity: pressed ? 0.9 : 1,
+              },
+            ]}
+          >
+            <AppText
+              color={isSelected ? "brand.primary" : "text.primary"}
+              variant="body"
+              weight={isSelected ? "semiBold" : "regular"}
+            >
+              {choice.text}
+            </AppText>
+          </Pressable>
+        );
+      })}
+      {questionType === "true_false" && currentQuestion.choices.length === 0 ? (
+        <AppText color="text.muted" variant="caption">
+          لا توجد خيارات جاهزة لهذا السؤال.
+        </AppText>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <AppScreen backgroundColor="surface.background" scroll>
+      <View style={{ gap: spacing["2xl"] }}>
+        <View style={{ gap: spacing.sm }}>
+          <AppText variant="h2" weight="bold">
+            {attempt.quiz.title}
+          </AppText>
+          <AppText color="text.secondary" variant="body">
+            السؤال {currentIndex + 1} من {questions.length}
+          </AppText>
+          {remainingSeconds !== null ? (
+            <AppText color="brand.red" variant="bodySmall" weight="semiBold">
+              الوقت المتبقي: {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, "0")}
+            </AppText>
+          ) : null}
+        </View>
+
+        <AppCard style={{ gap: spacing.lg }} variant="elevated">
+          <AppText variant="title" weight="bold">
+            {currentQuestion.text}
+          </AppText>
+
+          {currentQuestion.question_type === "short_answer" ? (
+            <AppTextInput
+              multiline
+              onChangeText={(value) =>
+                updateAnswerState(currentQuestion.id, {
+                  text_answer: value,
+                  dirty: true,
+                })
+              }
+              placeholder="اكتب إجابتك هنا"
+              value={currentAnswer.text_answer}
+            />
+          ) : (
+            renderChoiceQuestion(currentQuestion.question_type)
+          )}
+        </AppCard>
+
+        {feedbackMessage ? (
+          <AppText color="brand.primary" variant="bodySmall">
+            {feedbackMessage}
+          </AppText>
+        ) : null}
+
+        <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+          <AppButton
+            disabled={currentIndex === 0}
+            onPress={() => void moveToQuestion(currentIndex - 1)}
+            size="sm"
+            title="السابق"
+            variant="secondary"
+          />
+          {currentIndex < questions.length - 1 ? (
+            <AppButton
+              loading={saveAnswerMutation.isPending}
+              onPress={() => void moveToQuestion(currentIndex + 1)}
+              size="sm"
+              title="التالي"
+            />
+          ) : (
+            <AppButton
+              loading={submitQuizMutation.isPending}
+              onPress={() => void handleSubmitQuiz()}
+              size="sm"
+              title="تسليم"
+            />
+          )}
+          <AppButton
+            loading={abandonAttemptMutation.isPending}
+            onPress={confirmAbandon}
+            size="sm"
+            title="ترك المحاولة"
+            variant="ghost"
+          />
+        </View>
+      </View>
+    </AppScreen>
+  );
+};

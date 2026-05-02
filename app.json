@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Baraq",
+    "slug": "baraq-app",
+    "description": "Baraq | برّاق",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "baraq",
+    "jsEngine": "hermes",
+    "icon": "./src/assets/icons/app_icon_1024.png",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "splash": {
+      "image": "./src/assets/images/backgrounds/bg_splash_light.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F8FAFF"
+    },
+    "ios": {
+      "bundleIdentifier": "com.baraq.app"
+    },
+    "android": {
+      "package": "com.baraq.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./src/assets/icons/app_icon_adaptive_foreground.png",
+        "backgroundImage": "./src/assets/icons/app_icon_adaptive_background.png"
+      }
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ],
+    "extra": {
+      "appDescriptionAr": "برّاق",
+      "eas": {
+        "projectId": "3e6fedd2-dee2-428b-8192-dc2d03130516"
+      }
+    }
+  }
+}

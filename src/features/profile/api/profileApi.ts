@@ -1,0 +1,28 @@
+import { apiRoutes } from "../../../config/apiRoutes";
+import { apiClient } from "../../../services/api/apiClient";
+import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import type { EducationStage, StudentProfile, StudentProfileRequest } from "../types";
+
+export const getEducationStagesApi = async (): Promise<EducationStage[]> => {
+  const response = await apiClient.get<EducationStage[]>(apiRoutes.subjects.stages);
+  return unwrapEnvelope<EducationStage[]>(response.data);
+};
+
+export const getStudentProfileApi = async (): Promise<StudentProfile> => {
+  const response = await apiClient.get<StudentProfile>(apiRoutes.students.profile);
+  return unwrapEnvelope<StudentProfile>(response.data);
+};
+
+export const setupStudentProfileApi = async (
+  payload: StudentProfileRequest,
+): Promise<StudentProfile> => {
+  const response = await apiClient.post<StudentProfile>(apiRoutes.students.setupProfile, payload);
+  return unwrapEnvelope<StudentProfile>(response.data);
+};
+
+export const updateStudentProfileApi = async (
+  payload: Partial<StudentProfileRequest>,
+): Promise<StudentProfile> => {
+  const response = await apiClient.patch<StudentProfile>(apiRoutes.students.profile, payload);
+  return unwrapEnvelope<StudentProfile>(response.data);
+};
