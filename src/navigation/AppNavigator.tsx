@@ -1,6 +1,7 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { ApiDebugScreen } from "../features/debug/screens/ApiDebugScreen";
 import { DesignSystemPreviewScreen } from "../features/designSystem/screens/DesignSystemPreviewScreen";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import { EditProfileScreen } from "../features/profile/screens/EditProfileScreen";
@@ -78,6 +79,7 @@ export const AppNavigator = () => (
       options={{ title: "تعديل الملف الشخصي" }}
     />
     <Stack.Screen component={SettingsScreen} name="Settings" options={{ title: "الإعدادات" }} />
+    <Stack.Screen component={ApiDebugScreen} name="ApiDebug" options={{ title: "API Debug" }} />
     <Stack.Screen component={AboutScreen} name="About" options={{ title: "حول برّاق" }} />
     <Stack.Screen
       component={PrivacyPolicyScreen}

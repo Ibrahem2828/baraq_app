@@ -8,12 +8,9 @@ export type NormalizedApiError = {
 };
 
 const DEFAULT_ERROR_MESSAGE = "حدث خطأ غير متوقع. حاول مرة أخرى.";
-const NETWORK_ERROR_MESSAGE =
-  "تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت أو رابط الخادم.";
-const TIMEOUT_ERROR_MESSAGE =
-  "استغرق الاتصال بالخادم وقتًا أطول من المتوقع. حاول مرة أخرى.";
-const UNAUTHORIZED_ERROR_MESSAGE =
-  "انتهت صلاحية الجلسة أو بيانات الدخول غير صحيحة. سجّل الدخول من جديد.";
+const NETWORK_ERROR_MESSAGE = "تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت أو رابط الخادم.";
+const TIMEOUT_ERROR_MESSAGE = "انتهت مهلة الاتصال بالخادم.";
+const UNAUTHORIZED_ERROR_MESSAGE = "بيانات الدخول غير صحيحة أو انتهت الجلسة.";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -40,15 +37,6 @@ const extractFieldErrorMessage = (value: unknown): string | undefined => {
 };
 
 export const normalizeApiError = (error: unknown): NormalizedApiError => {
-  if (isRecord(error) && asNonEmptyString(error.message)) {
-    return {
-      message: asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
-      code: asNonEmptyString(error.code),
-      status: typeof error.status === "number" ? error.status : undefined,
-      errors: error.errors,
-    };
-  }
-
   if (axios.isAxiosError(error)) {
     const status = error.response?.status;
     const data = error.response?.data;
@@ -67,7 +55,17 @@ export const normalizeApiError = (error: unknown): NormalizedApiError => {
           asNonEmptyString(error.message) === "Network Error"
             ? NETWORK_ERROR_MESSAGE
             : asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
+        code: error.code,
         status,
+      };
+    }
+
+    if (status === 401) {
+      return {
+        message: UNAUTHORIZED_ERROR_MESSAGE,
+        code: asNonEmptyString(isRecord(data) ? data.code : undefined) ?? error.code,
+        status,
+        errors: data,
       };
     }
 
@@ -81,9 +79,8 @@ export const normalizeApiError = (error: unknown): NormalizedApiError => {
           asNonEmptyString(data.detail) ??
           asNonEmptyString(data.error) ??
           fieldErrorMessage ??
-          (status === 401 ? UNAUTHORIZED_ERROR_MESSAGE : undefined) ??
           DEFAULT_ERROR_MESSAGE,
-        code: asNonEmptyString(data.code),
+        code: asNonEmptyString(data.code) ?? error.code,
         status,
         errors: nestedErrors,
       };
@@ -91,8 +88,18 @@ export const normalizeApiError = (error: unknown): NormalizedApiError => {
 
     return {
       message: asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
+      code: error.code,
       status,
       errors: data,
+    };
+  }
+
+  if (isRecord(error) && asNonEmptyString(error.message)) {
+    return {
+      message: asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
+      code: asNonEmptyString(error.code),
+      status: typeof error.status === "number" ? error.status : undefined,
+      errors: error.errors,
     };
   }
 

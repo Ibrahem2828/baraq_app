@@ -42,6 +42,12 @@ If available later, one animated splash source can also be maintained in paralle
 - `app_icon_adaptive_foreground.png`
 - `app_icon_adaptive_background.png`
 
+Recommended Android setup:
+
+- Use `app_icon_1024.png` as the main Expo icon.
+- Use `app_icon_adaptive_foreground.png` as a transparent foreground with extra safe padding.
+- Prefer a flat `backgroundColor` in `app.json` for the adaptive background unless a dedicated background image is visually better than a solid fill.
+
 ## Characters
 
 - `character_khota_full.png`

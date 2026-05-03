@@ -1,6 +1,7 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { ApiDebugScreen } from "../features/debug/screens/ApiDebugScreen";
 import { DesignSystemPreviewScreen } from "../features/designSystem/screens/DesignSystemPreviewScreen";
 import { ForgotPasswordScreen } from "../features/auth/screens/ForgotPasswordScreen";
 import { LoginScreen } from "../features/auth/screens/LoginScreen";
@@ -31,6 +32,7 @@ export const AuthNavigator = () => (
       name="ForgotPassword"
       options={{ title: "استعادة كلمة المرور" }}
     />
+    <Stack.Screen component={ApiDebugScreen} name="ApiDebug" options={{ title: "API Debug" }} />
     <Stack.Screen
       component={DesignSystemPreviewScreen}
       name="DesignSystemPreview"

@@ -14,6 +14,7 @@ export type AuthStackParamList = {
   Login: undefined;
   Register: undefined;
   ForgotPassword: undefined;
+  ApiDebug: undefined;
   DesignSystemPreview: undefined;
 };
 
@@ -33,6 +34,7 @@ export type AppStackParamList = {
   Profile: undefined;
   EditProfile: undefined;
   Settings: undefined;
+  ApiDebug: undefined;
   About: undefined;
   PrivacyPolicy: undefined;
   Terms: undefined;

@@ -138,6 +138,37 @@ Current base URL:
 
 Do not include API paths such as `/api/users/me/` in the base URL. Endpoint paths live in `src/config/apiRoutes.ts`.
 
+## API Connection Debugging
+
+The app reads the backend URL from `src/config/env.ts` and `.env`:
+
+```env
+EXPO_PUBLIC_API_BASE_URL=http://tw320m3dteu422r6rty5ra9w.76.13.155.172.sslip.io
+```
+
+Because the current backend uses HTTP, Android preview builds require:
+
+```json
+"usesCleartextTraffic": true
+```
+
+This is configured in `app.json` under `expo.android`. Any change to `app.json` requires a new APK build; restarting an already installed APK is not enough.
+
+To test from a phone browser, open:
+
+- `http://tw320m3dteu422r6rty5ra9w.76.13.155.172.sslip.io/api/health/`
+- `http://tw320m3dteu422r6rty5ra9w.76.13.155.172.sslip.io/api/education-stages/`
+
+The app also includes an internal `API Debug` screen from Login and Settings. Use it to confirm the APK is not using localhost and to run health/login checks without saving passwords or tokens.
+
+Build a fresh preview APK after network config changes:
+
+```bash
+eas build --platform android --profile preview --clear-cache
+```
+
+More details are in `DEBUG_API.md`.
+
 ## Main Endpoints Used
 
 Auth and profile:

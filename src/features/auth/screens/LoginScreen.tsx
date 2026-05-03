@@ -121,6 +121,13 @@ export const LoginScreen = ({ navigation }: Props) => {
             onPress={onSubmit}
             title="تسجيل الدخول"
           />
+
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("ApiDebug")}
+            title="API Debug"
+            variant="ghost"
+          />
         </AppCard>
       </AuthFormShell>
     </AppScreen>

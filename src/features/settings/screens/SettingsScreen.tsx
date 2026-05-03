@@ -64,6 +64,12 @@ export const SettingsScreen = ({ navigation }: Props) => {
             title="شروط الاستخدام"
             variant="secondary"
           />
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("ApiDebug")}
+            title="API Debug"
+            variant="ghost"
+          />
           {__DEV__ ? (
             <AppButton
               fullWidth

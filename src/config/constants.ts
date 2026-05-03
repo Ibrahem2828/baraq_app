@@ -1,5 +1,5 @@
 export const APP_DEFAULTS = {
-  requestTimeoutMs: 15_000,
+  requestTimeoutMs: 20_000,
   queryStaleTimeMs: 30_000,
   defaultPageSize: 20,
 } as const;

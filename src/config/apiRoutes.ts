@@ -22,6 +22,9 @@ export const apiRoutes = {
     userSubjects: "/api/users/subjects/",
     userSubjectDetail: (id: ResourceId) => withId("/api/users/subjects/", id),
   },
+  education: {
+    stages: "/api/education-stages/",
+  },
   studyPlans: {
     list: "/api/study-plans/",
     today: "/api/study-plans/today/",
@@ -57,4 +60,5 @@ export const apiRoutes = {
     status: "/api/ai-gateway/status/",
     health: "/api/ai-gateway/health/",
   },
+  health: "/api/health/",
 } as const;

@@ -27,12 +27,20 @@
       "package": "com.baraq.app",
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/icons/app_icon_adaptive_foreground.png",
-        "backgroundImage": "./src/assets/icons/app_icon_adaptive_background.png"
+        "backgroundColor": "#F8FAFF"
       }
     },
     "plugins": [
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "extra": {
       "appDescriptionAr": "برّاق",

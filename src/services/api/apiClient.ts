@@ -35,6 +35,33 @@ const isPublicAuthRoute = (url?: string): boolean => {
   return authPublicRoutes.some((route) => url.endsWith(route));
 };
 
+const logApiRequest = (config: InternalAxiosRequestConfig): void => {
+  if (!__DEV__) {
+    return;
+  }
+
+  console.log("[API] Request:", {
+    method: config.method?.toUpperCase(),
+    baseURL: config.baseURL,
+    url: config.url,
+  });
+};
+
+const logApiError = (error: AxiosError): void => {
+  if (!__DEV__) {
+    return;
+  }
+
+  console.log("[API] Error:", {
+    message: error.message,
+    code: error.code,
+    status: error.response?.status,
+    data: error.response?.data,
+    baseURL: error.config?.baseURL,
+    url: error.config?.url,
+  });
+};
+
 let refreshPromise: Promise<string> | null = null;
 
 const requestFreshAccessToken = async (): Promise<string> => {
@@ -70,21 +97,33 @@ export const apiClient = axios.create({
   },
 });
 
+if (__DEV__) {
+  console.log("[API] Base URL:", env.API_BASE_URL);
+}
+
 apiClient.interceptors.request.use(async (config) => {
-  const accessToken = useAuthStore.getState().accessToken ?? (await getAccessToken());
   const headers = AxiosHeaders.from(config.headers);
 
-  if (accessToken) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
+  if (!isPublicAuthRoute(config.url)) {
+    const accessToken = useAuthStore.getState().accessToken ?? (await getAccessToken());
+
+    if (accessToken) {
+      headers.set("Authorization", `Bearer ${accessToken}`);
+    }
+  } else {
+    headers.delete("Authorization");
   }
 
   config.headers = headers;
+  logApiRequest(config);
   return config;
 });
 
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
+    logApiError(error);
+
     const originalRequest = error.config as RetriableRequestConfig | undefined;
     const status = error.response?.status;
 
