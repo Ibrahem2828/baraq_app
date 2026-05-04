@@ -1,7 +1,6 @@
 import React from "react";
 import {
   ActivityIndicator,
-  Pressable,
   PressableProps,
   StyleProp,
   TextStyle,
@@ -9,8 +8,10 @@ import {
   ViewStyle,
 } from "react-native";
 
+import { PressableScale } from "../animated";
 import { getDirectionalRow } from "../../config/rtl";
-import { colors, radius, resolveColor, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { radius, spacing } from "../../theme";
 import { AppText } from "./AppText";
 
 type AppButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
@@ -37,7 +38,7 @@ type ButtonVariantStyles = {
 
 const sizeStyles: Record<AppButtonSize, ViewStyle> = {
   sm: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
@@ -50,39 +51,6 @@ const sizeStyles: Record<AppButtonSize, ViewStyle> = {
     minHeight: 56,
     paddingHorizontal: spacing["2xl"],
     paddingVertical: spacing.lg,
-  },
-};
-
-const variantStyles: Record<AppButtonVariant, ButtonVariantStyles> = {
-  primary: {
-    backgroundColor: colors.brand.primary,
-    borderColor: colors.brand.primary,
-    textColor: colors.text.inverse,
-    pressedBackgroundColor: colors.neutral.gray800,
-  },
-  secondary: {
-    backgroundColor: colors.surface.card,
-    borderColor: colors.surface.border,
-    textColor: colors.text.primary,
-    pressedBackgroundColor: colors.surface.muted,
-  },
-  outline: {
-    backgroundColor: "transparent",
-    borderColor: colors.brand.primary,
-    textColor: colors.brand.primary,
-    pressedBackgroundColor: colors.neutral.gray100,
-  },
-  ghost: {
-    backgroundColor: "transparent",
-    borderColor: "transparent",
-    textColor: colors.brand.primary,
-    pressedBackgroundColor: colors.neutral.gray100,
-  },
-  danger: {
-    backgroundColor: colors.brand.red,
-    borderColor: colors.brand.red,
-    textColor: colors.text.inverse,
-    pressedBackgroundColor: "#A61F28",
   },
 };
 
@@ -99,13 +67,49 @@ export const AppButton = ({
   variant = "primary",
   ...rest
 }: AppButtonProps) => {
+  const { colors, resolveColor } = useAppTheme();
+
+  const variantStyles: Record<AppButtonVariant, ButtonVariantStyles> = {
+    primary: {
+      backgroundColor: colors.brand.primary,
+      borderColor: colors.brand.primary,
+      textColor: colors.text.inverse,
+      pressedBackgroundColor: colors.neutral.gray800,
+    },
+    secondary: {
+      backgroundColor: colors.surface.card,
+      borderColor: colors.surface.border,
+      textColor: colors.text.primary,
+      pressedBackgroundColor: colors.surface.muted,
+    },
+    outline: {
+      backgroundColor: "transparent",
+      borderColor: colors.brand.primary,
+      textColor: colors.brand.primary,
+      pressedBackgroundColor: colors.surface.muted,
+    },
+    ghost: {
+      backgroundColor: "transparent",
+      borderColor: "transparent",
+      textColor: colors.brand.primary,
+      pressedBackgroundColor: colors.surface.muted,
+    },
+    danger: {
+      backgroundColor: colors.brand.red,
+      borderColor: colors.brand.red,
+      textColor: colors.text.inverse,
+      pressedBackgroundColor: "#A61F28",
+    },
+  };
+
   const palette = variantStyles[variant];
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       disabled={disabled || loading}
+      scaleTo={0.985}
       {...rest}
       style={({ pressed }) => [
         {
@@ -145,6 +149,6 @@ export const AppButton = ({
         </AppText>
         {!loading ? rightIcon : null}
       </View>
-    </Pressable>
+    </PressableScale>
   );
 };

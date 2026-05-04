@@ -10,7 +10,8 @@ import {
 } from "react-native";
 
 import { getDirectionalRow, getTextAlign, getWritingDirection } from "../../config/rtl";
-import { colors, radius, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { radius, spacing } from "../../theme";
 import { AppText } from "../ui";
 import { FormErrorText } from "./FormErrorText";
 
@@ -52,6 +53,7 @@ export const AppTextInput = ({
   value,
   ...rest
 }: AppTextInputProps) => {
+  const { colors } = useAppTheme();
   const hasError = Boolean(error);
 
   return (

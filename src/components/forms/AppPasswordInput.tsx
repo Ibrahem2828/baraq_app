@@ -16,7 +16,11 @@ export const AppPasswordInput = (props: AppPasswordInputProps) => {
     <AppTextInput
       {...props}
       rightElement={
-        <Pressable onPress={() => setIsVisible((current) => !current)}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isVisible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          onPress={() => setIsVisible((current) => !current)}
+        >
           <AppText color="brand.primary" variant="label" weight="medium">
             {isVisible ? "إخفاء" : "إظهار"}
           </AppText>

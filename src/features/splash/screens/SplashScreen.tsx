@@ -1,8 +1,8 @@
 import React from "react";
-import { ImageBackground, View } from "react-native";
+import { Image, ImageBackground, View } from "react-native";
 
 import { assets } from "../../../assets/assets";
-import { BaraqLogoMark, GemCluster } from "../../../components/brand";
+import { GemCluster } from "../../../components/brand";
 import { AppBadge, AppLoading, AppScreen, AppText } from "../../../components/ui";
 import { APP_BRAND } from "../../../config/constants";
 import { spacing } from "../../../theme";
@@ -11,7 +11,7 @@ export const SplashScreen = () => (
   <AppScreen backgroundColor="surface.background" padding={false}>
     <ImageBackground
       resizeMode="cover"
-      source={assets.images.backgrounds.splashLight}
+      source={assets.backgrounds.splashLight}
       style={{ flex: 1 }}
     >
       <View
@@ -27,7 +27,11 @@ export const SplashScreen = () => (
         <AppBadge label="تهيئة برّاق" tone="gold" />
         <View style={{ alignItems: "center", gap: spacing.lg }}>
           <GemCluster size={116} />
-          <BaraqLogoMark showTagline size="lg" />
+          <Image
+            resizeMode="contain"
+            source={assets.logos.primary}
+            style={{ width: 188, height: 104 }}
+          />
         </View>
         <View style={{ alignItems: "center", gap: spacing.sm }}>
           <AppText align="center" variant="body">

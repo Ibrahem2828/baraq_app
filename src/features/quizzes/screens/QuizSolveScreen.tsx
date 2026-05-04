@@ -2,13 +2,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { assets } from "../../../assets/assets";
 import { AppTextInput } from "../../../components/forms";
+import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppCard,
   AppErrorState,
   AppLoading,
-  AppScreen,
+  AppProgressBar,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
@@ -257,27 +259,28 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
   if (attemptQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
         <AppLoading label="جاري تحميل المحاولة..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (attemptQuery.isError || !attempt) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
         <AppErrorState
-          message={attemptQuery.error?.message}
-          onRetry={() => void attemptQuery.refetch()}
+          description={attemptQuery.error?.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void attemptQuery.refetch()}
           title="فشل تحميل المحاولة"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (attempt.status === "submitted") {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <AppText variant="title" weight="bold">
             هذه المحاولة تم تسليمها بالفعل
@@ -288,15 +291,15 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
             title="عرض النتيجة"
           />
         </AppCard>
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (!currentQuestion) {
     return (
-      <AppScreen backgroundColor="surface.background">
-        <AppErrorState title="لا توجد أسئلة متاحة" />
-      </AppScreen>
+      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
+        <AppErrorState imageSource={assets.empty.apiError} title="لا توجد أسئلة متاحة" />
+      </AppShell>
     );
   }
 
@@ -308,7 +311,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
   };
 
   const renderChoiceQuestion = (questionType: QuestionType) => (
-    <View style={{ gap: spacing.sm }}>
+    <View style={{ gap: spacing.md }}>
       {currentQuestion.choices.map((choice) => {
         const isSelected = currentAnswer.selected_choice === choice.id;
 
@@ -319,17 +322,18 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
             onPress={() => void handleChoiceSelect(choice.id)}
             style={({ pressed }) => [
               {
-                borderRadius: radius.lg,
+                borderRadius: radius.xl,
                 borderWidth: 1,
-                borderColor: isSelected ? colors.brand.primary : colors.surface.border,
-                backgroundColor: isSelected ? colors.neutral.gray100 : colors.surface.card,
-                padding: spacing.lg,
+                borderColor: isSelected ? colors.brand.blue : colors.surface.border,
+                backgroundColor: isSelected ? "#EAF4FF" : colors.surface.card,
+                paddingHorizontal: spacing.xl,
+                paddingVertical: spacing.lg,
                 opacity: pressed ? 0.9 : 1,
               },
             ]}
           >
             <AppText
-              color={isSelected ? "brand.primary" : "text.primary"}
+              color={isSelected ? "brand.blue" : "text.primary"}
               variant="body"
               weight={isSelected ? "semiBold" : "regular"}
             >
@@ -346,8 +350,10 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
     </View>
   );
 
+  const progress = questions.length > 0 ? (currentIndex + 1) / questions.length : 0;
+
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll showCharacterBar={false}>
       <View style={{ gap: spacing["2xl"] }}>
         <View style={{ gap: spacing.sm }}>
           <AppText variant="h2" weight="bold">
@@ -356,17 +362,26 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           <AppText color="text.secondary" variant="body">
             السؤال {currentIndex + 1} من {questions.length}
           </AppText>
+          <AppProgressBar progress={progress} tone="blue" />
           {remainingSeconds !== null ? (
             <AppText color="brand.red" variant="bodySmall" weight="semiBold">
-              الوقت المتبقي: {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, "0")}
+              الوقت المتبقي: {Math.floor(remainingSeconds / 60)}:
+              {String(remainingSeconds % 60).padStart(2, "0")}
             </AppText>
           ) : null}
         </View>
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
-          <AppText variant="title" weight="bold">
-            {currentQuestion.text}
-          </AppText>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
+            <AppText color="brand.blue" variant="label" weight="bold">
+              فاحص
+            </AppText>
+            <View style={{ flex: 1 }}>
+              <AppText variant="title" weight="bold">
+                {currentQuestion.text}
+              </AppText>
+            </View>
+          </View>
 
           {currentQuestion.question_type === "short_answer" ? (
             <AppTextInput
@@ -423,6 +438,6 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           />
         </View>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

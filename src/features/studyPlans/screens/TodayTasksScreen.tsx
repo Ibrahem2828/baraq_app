@@ -2,15 +2,18 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
 import {
   AppEmptyState,
   AppErrorState,
   AppLoading,
-  AppScreen,
+  AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import {
   useCompleteStudyTaskMutation,
   useReopenStudyTaskMutation,
@@ -29,21 +32,22 @@ type PendingAction = {
 
 type TaskActionType = "complete" | "skip" | "reopen";
 
+type FeedbackState = {
+  type: "success" | "error";
+  message: string;
+} | null;
+
 export const TodayTasksScreen = ({ navigation }: Props) => {
   const todayPlanQuery = useTodayPlanQuery();
   const completeMutation = useCompleteStudyTaskMutation();
   const skipMutation = useSkipStudyTaskMutation();
   const reopenMutation = useReopenStudyTaskMutation();
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackState>(null);
 
-  const runAction = async (
-    task: TodayTask,
-    action: TaskActionType,
-    statusLabel: string,
-  ) => {
+  const runAction = async (task: TodayTask, action: TaskActionType, statusLabel: string) => {
     setPendingAction({ taskId: task.id, action });
-    setFeedbackMessage(null);
+    setFeedback(null);
 
     try {
       if (action === "complete") {
@@ -54,13 +58,20 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
         await reopenMutation.mutateAsync({ taskId: task.id, planId: task.plan.id });
       }
 
-      setFeedbackMessage(`تم تحديث المهمة إلى "${statusLabel}".`);
+      setFeedback({
+        type: "success",
+        message: `تم تحديث المهمة إلى "${statusLabel}".`,
+      });
     } catch (error) {
       const message =
         error && typeof error === "object" && "message" in error
           ? String(error.message)
           : "تعذر تحديث المهمة.";
-      setFeedbackMessage(message);
+
+      setFeedback({
+        type: "error",
+        message,
+      });
     } finally {
       setPendingAction(null);
     }
@@ -68,21 +79,22 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
 
   if (todayPlanQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل مهام اليوم..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (todayPlanQuery.isError) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={todayPlanQuery.error.message}
-          onRetry={() => void todayPlanQuery.refetch()}
+          description={todayPlanQuery.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void todayPlanQuery.refetch()}
           title="فشل تحميل خطة اليوم"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
@@ -90,12 +102,15 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
 
   if (!todayPlan || todayPlan.tasks.length === 0) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppEmptyState
+          actionLabel="إنشاء خطة"
           description="لا توجد مهام مجدولة لليوم حاليًا."
+          imageSource={assets.empty.todayTasks}
+          onAction={() => navigation.navigate("StudyPlanCreate")}
           title="مهام اليوم فارغة"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
@@ -103,26 +118,47 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
     pendingAction?.taskId === taskId && pendingAction?.action === action;
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            مهام اليوم
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            نفّذ مهامك اليومية وحدّث حالتها مباشرة من هنا.
-          </AppText>
-        </View>
+        <CharacterHeroCard
+          accentColor="#C92A35"
+          description="نفّذ مهامك اليومية وحدّث حالتها مباشرة من هنا."
+          imageSource={assets.characters.khota.happy}
+          name="خُطى"
+          role="تنظيم اليوم والخطط"
+          statusLabel="متاح"
+          title="مهام اليوم"
+        />
 
         <TodaySummaryCard summary={todayPlan.summary} />
 
-        {feedbackMessage ? (
-          <AppText color="brand.primary" variant="bodySmall">
-            {feedbackMessage}
-          </AppText>
+        {feedback?.type === "success" ? (
+          <AppSuccessState
+            compact
+            action={{
+              label: "العودة للرئيسية",
+              onPress: () => navigation.navigate("Home"),
+              variant: "secondary",
+            }}
+            description={feedback.message}
+            imageSource={assets.success.taskCompleted}
+            title="تم تحديث المهمة"
+          />
+        ) : null}
+
+        {feedback?.type === "error" ? (
+          <AppErrorState
+            compact
+            description={feedback.message}
+            imageSource={assets.empty.apiError}
+            title="تعذر تحديث المهمة"
+          />
         ) : null}
 
         <View style={{ gap: spacing.md }}>
+          <AppText variant="title" weight="bold">
+            قائمة المهام
+          </AppText>
           {todayPlan.tasks.map((task) => (
             <StudyTaskListItem
               key={task.id}
@@ -149,6 +185,6 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
           ))}
         </View>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

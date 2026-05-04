@@ -1,7 +1,8 @@
 import React from "react";
 import { Image, ImageSourcePropType, StyleProp, View, ViewStyle } from "react-native";
 
-import { colors, radius, resolveColor } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { radius } from "../../theme";
 import { AppText } from "./AppText";
 
 type AppAvatarProps = {
@@ -21,6 +22,7 @@ export const AppAvatar = ({
   style,
   textColor = "text.inverse",
 }: AppAvatarProps) => {
+  const { resolveColor } = useAppTheme();
   const initial = label.trim().charAt(0) || "ب";
 
   return (

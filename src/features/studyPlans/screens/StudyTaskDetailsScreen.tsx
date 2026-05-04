@@ -2,17 +2,20 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
 import {
   AppCard,
   AppErrorState,
   AppLoading,
-  AppScreen,
+  AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatDate } from "../../../utils/dates";
 import { formatMinutes } from "../../../utils/formatters";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import {
   useCompleteStudyTaskMutation,
   useReopenStudyTaskMutation,
@@ -25,6 +28,11 @@ type Props = NativeStackScreenProps<AppStackParamList, "StudyTaskDetails">;
 
 type PendingAction = "complete" | "skip" | "reopen" | null;
 
+type FeedbackState = {
+  type: "success" | "error";
+  message: string;
+} | null;
+
 export const StudyTaskDetailsScreen = ({ route }: Props) => {
   const { planId, taskId } = route.params;
   const taskQuery = useStudyTaskDetailQuery(taskId);
@@ -32,11 +40,11 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
   const skipMutation = useSkipStudyTaskMutation();
   const reopenMutation = useReopenStudyTaskMutation();
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackState>(null);
 
   const runAction = async (action: Exclude<PendingAction, null>, successMessage: string) => {
     setPendingAction(action);
-    setFeedbackMessage(null);
+    setFeedback(null);
 
     try {
       if (action === "complete") {
@@ -47,14 +55,14 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
         await reopenMutation.mutateAsync({ taskId, planId });
       }
 
-      setFeedbackMessage(successMessage);
+      setFeedback({ type: "success", message: successMessage });
       await taskQuery.refetch();
     } catch (error) {
       const message =
         error && typeof error === "object" && "message" in error
           ? String(error.message)
           : "تعذر تحديث المهمة.";
-      setFeedbackMessage(message);
+      setFeedback({ type: "error", message });
     } finally {
       setPendingAction(null);
     }
@@ -62,37 +70,39 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
 
   if (taskQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل تفاصيل المهمة..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (taskQuery.isError || !taskQuery.data) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={taskQuery.error?.message}
-          onRetry={() => void taskQuery.refetch()}
+          description={taskQuery.error?.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void taskQuery.refetch()}
           title="فشل تحميل تفاصيل المهمة"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   const task = taskQuery.data;
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            تفاصيل المهمة
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            تحديث حالة المهمة ينعكس تلقائيًا على اليوم والأسبوع والخطة.
-          </AppText>
-        </View>
+        <CharacterHeroCard
+          accentColor="#C92A35"
+          description="تحديث حالة المهمة ينعكس تلقائيًا على اليوم والأسبوع والخطة."
+          imageSource={assets.characters.khota.success}
+          name="خُطى"
+          role="تنظيم اليوم والخطط"
+          statusLabel="متاح"
+          title="تفاصيل المهمة"
+        />
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <AppText variant="title" weight="bold">
@@ -117,14 +127,26 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
             الحالة: {task.status}
           </AppText>
           <AppText color="text.secondary" variant="bodySmall">
-            أُنجزت في: {task.completed_at ? task.completed_at : "لم تكتمل بعد"}
+            أُنجزت في: {task.completed_at || "لم تكتمل بعد"}
           </AppText>
         </AppCard>
 
-        {feedbackMessage ? (
-          <AppText color="brand.primary" variant="bodySmall">
-            {feedbackMessage}
-          </AppText>
+        {feedback?.type === "success" ? (
+          <AppSuccessState
+            compact
+            description={feedback.message}
+            imageSource={assets.success.taskCompleted}
+            title="تم تحديث المهمة"
+          />
+        ) : null}
+
+        {feedback?.type === "error" ? (
+          <AppErrorState
+            compact
+            description={feedback.message}
+            imageSource={assets.empty.apiError}
+            title="تعذر تحديث المهمة"
+          />
         ) : null}
 
         <StudyTaskActionButtons
@@ -137,6 +159,6 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           status={task.status}
         />
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

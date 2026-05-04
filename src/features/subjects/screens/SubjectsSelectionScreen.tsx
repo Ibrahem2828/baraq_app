@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { assets } from "../../../assets/assets";
 import { SubjectMiniCard } from "../../../components/cards";
+import { AppShell } from "../../../components/layout";
 import {
   AppBadge,
   AppButton,
@@ -9,12 +12,14 @@ import {
   AppEmptyState,
   AppErrorState,
   AppLoading,
-  AppScreen,
+  AppSuccessState,
   AppText,
 } from "../../../components/ui";
+import { AppStackParamList } from "../../../navigation/types";
 import { useAuth } from "../../../hooks/useAuth";
 import { useAppStore } from "../../../store/appStore";
 import { spacing } from "../../../theme";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import {
   useAttachUserSubjectMutation,
   useDeleteUserSubjectMutation,
@@ -23,14 +28,16 @@ import {
 } from "../api/subjectsQueries";
 import type { Subject, UserSubject } from "../types";
 
+type Props = NativeStackScreenProps<AppStackParamList, "SubjectsSelection">;
+
 const findUserSubjectBySubjectId = (
   userSubjects: UserSubject[] | undefined,
   subjectId: number,
 ): UserSubject | undefined =>
   userSubjects?.find((userSubject) => userSubject.subject.id === subjectId);
 
-export const SubjectsSelectionScreen = () => {
-  const { logout, studentProfile } = useAuth();
+export const SubjectsSelectionScreen = ({ navigation }: Props) => {
+  const { studentProfile } = useAuth();
   const setHasCompletedSubjectsSelection = useAppStore(
     (state) => state.setHasCompletedSubjectsSelection,
   );
@@ -41,7 +48,7 @@ export const SubjectsSelectionScreen = () => {
     () => ({
       page_size: 100,
       education_stage: studentProfile?.education_stage ?? undefined,
-      grade_level: studentProfile?.grade_level,
+      grade_level: studentProfile?.grade_level ?? undefined,
       is_active: true,
     }),
     [studentProfile?.education_stage, studentProfile?.grade_level],
@@ -81,78 +88,79 @@ export const SubjectsSelectionScreen = () => {
     }
   };
 
-  if (!studentProfile || !studentProfile.is_setup_completed) {
-    return (
-      <AppScreen backgroundColor="surface.background">
-        <AppErrorState
-          message="أكمل إعداد الملف الدراسي قبل اختيار المواد."
-          title="الملف الدراسي غير مكتمل"
-        />
-      </AppScreen>
-    );
-  }
-
   if (subjectsQuery.isLoading || userSubjectsQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جارٍ تحميل المواد..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (subjectsQuery.isError) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={subjectsQuery.error.message}
-          onRetry={() => void subjectsQuery.refetch()}
+          description={subjectsQuery.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void subjectsQuery.refetch()}
           title="فشل تحميل المواد"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (userSubjectsQuery.isError) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={userSubjectsQuery.error.message}
-          onRetry={() => void userSubjectsQuery.refetch()}
+          description={userSubjectsQuery.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void userSubjectsQuery.refetch()}
           title="فشل تحميل موادك المختارة"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            اختر موادك الدراسية
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            سنستخدم هذه المواد لبناء خططك واختباراتك لاحقًا.
-          </AppText>
-        </View>
+        <CharacterHeroCard
+          accentColor="#1FA463"
+          description="اختيار المواد يساعد برّاق في إنشاء خطط واختبارات أنسب، ويمكنك التخطي والعودة لاحقًا."
+          imageSource={assets.characters.rasheed.pointing}
+          name="رشيد"
+          role="الإرشاد وتحسين التجربة"
+          statusLabel="متاح جزئيًا"
+          title="اختر موادك الدراسية"
+        />
 
         <AppCard style={{ gap: spacing.md }} variant="muted">
           <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
             <AppBadge label={`${selectedCount} مواد مختارة`} tone="blue" />
-            {studentProfile.education_stage_name ? (
+            {studentProfile?.education_stage_name ? (
               <AppBadge label={studentProfile.education_stage_name} tone="green" />
             ) : null}
-            {studentProfile.grade_level ? (
+            {studentProfile?.grade_level ? (
               <AppBadge label={studentProfile.grade_level} tone="purple" />
             ) : null}
           </View>
         </AppCard>
 
         {subjects.length === 0 ? (
-          <AppEmptyState
-            description="جرّب تعديل الصف أو تأكد من توفر بيانات المواد في الباك."
-            title="لا توجد مواد متاحة لهذه المرحلة حاليًا."
-          />
+          <View style={{ gap: spacing.md }}>
+            <AppEmptyState
+              description="يمكنك العودة إلى الرئيسية الآن والرجوع لاحقًا عندما تتوفر المواد."
+              imageSource={assets.empty.subjects}
+              title="لا توجد مواد متاحة حاليًا"
+            />
+            <AppButton
+              fullWidth
+              onPress={() => navigation.navigate("Home")}
+              title="العودة إلى الرئيسية"
+              variant="secondary"
+            />
+          </View>
         ) : (
           <View style={{ gap: spacing.md }}>
             {subjects.map((subject) => {
@@ -176,21 +184,35 @@ export const SubjectsSelectionScreen = () => {
         )}
 
         {mutationError ? (
-          <AppText color="semantic.error" variant="bodySmall">
-            {mutationError}
-          </AppText>
+          <AppErrorState compact description={mutationError} imageSource={assets.empty.apiError} title="تعذر تحديث المواد" />
+        ) : null}
+
+        {selectedCount > 0 ? (
+          <AppSuccessState
+            compact
+            description="تم حفظ اختيارك للمواد الحالية ويمكنك العودة وتعديلها في أي وقت."
+            imageSource={assets.success.subjectsSelected}
+            title="موادك جاهزة"
+          />
         ) : null}
 
         <View style={{ gap: spacing.md }}>
           <AppButton
-            disabled={selectedCount < 1}
             fullWidth
-            onPress={() => setHasCompletedSubjectsSelection(true)}
-            title="متابعة"
+            onPress={() => {
+              setHasCompletedSubjectsSelection(true);
+              navigation.navigate("Home");
+            }}
+            title={selectedCount > 0 ? "حفظ والعودة" : "متابعة بدون مواد"}
           />
-          <AppButton fullWidth onPress={logout} title="تسجيل الخروج" variant="ghost" />
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("Home")}
+            title="تخطي الآن"
+            variant="secondary"
+          />
         </View>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

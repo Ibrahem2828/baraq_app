@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 
-import { resolveColor } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
 
 type AppDividerProps = {
   color?: string;
@@ -15,24 +15,28 @@ export const AppDivider = ({
   inset = 0,
   style,
   vertical = false,
-}: AppDividerProps) => (
-  <View
-    style={[
-      vertical
-        ? {
-            width: 1,
-            alignSelf: "stretch",
-            marginVertical: inset,
-          }
-        : {
-            height: 1,
-            width: "100%",
-            marginHorizontal: inset,
-          },
-      {
-        backgroundColor: resolveColor(color),
-      },
-      style,
-    ]}
-  />
-);
+}: AppDividerProps) => {
+  const { resolveColor } = useAppTheme();
+
+  return (
+    <View
+      style={[
+        vertical
+          ? {
+              width: 1,
+              alignSelf: "stretch",
+              marginVertical: inset,
+            }
+          : {
+              height: 1,
+              width: "100%",
+              marginHorizontal: inset,
+            },
+        {
+          backgroundColor: resolveColor(color),
+        },
+        style,
+      ]}
+    />
+  );
+};

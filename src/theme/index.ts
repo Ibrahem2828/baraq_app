@@ -1,17 +1,27 @@
 import { colors } from "./colors";
+import { motionDurations, motionEasing, motionPresets } from "./motion";
 import { radius } from "./radius";
 import { shadows } from "./shadows";
 import { spacing } from "./spacing";
+import { appThemes } from "./themes";
 import { typography } from "./typography";
 
 export * from "./colors";
+export * from "./motion";
 export * from "./radius";
 export * from "./shadows";
 export * from "./spacing";
+export * from "./themes";
 export * from "./typography";
 
 export const theme = {
+  appThemes,
   colors,
+  motion: {
+    durations: motionDurations,
+    easing: motionEasing,
+    presets: motionPresets,
+  },
   typography,
   spacing,
   radius,

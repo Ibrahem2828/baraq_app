@@ -51,12 +51,12 @@ export const useAppBootstrap = () => {
     };
   }, [restoreSession]);
 
-  const needsProfileSetup =
+  const showProfileSetupPrompt =
     isAuthenticated &&
     (!studentProfile || studentProfile.is_setup_completed === false);
-  const needsSubjectsSelection =
+  const showSubjectsPrompt =
     isAuthenticated &&
-    !needsProfileSetup &&
+    !showProfileSetupPrompt &&
     studentProfile?.is_setup_completed === true &&
     !hasCompletedSubjectsSelection;
 
@@ -65,8 +65,8 @@ export const useAppBootstrap = () => {
     hasSeenOnboarding,
     isAuthenticated,
     studentProfile,
-    needsProfileSetup,
-    needsSubjectsSelection,
+    showProfileSetupPrompt,
+    showSubjectsPrompt,
     markOnboardingSeen: () => setHasSeenOnboarding(true),
   };
 };

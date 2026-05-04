@@ -5,7 +5,9 @@ import { Controller, useForm } from "react-hook-form";
 import { Pressable, View } from "react-native";
 import { z } from "zod";
 
+import { assets } from "../../../assets/assets";
 import { AppSelectField, AppTextInput } from "../../../components/forms";
+import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppCard,
@@ -13,12 +15,12 @@ import {
   AppEmptyState,
   AppErrorState,
   AppLoading,
-  AppScreen,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { AppStackParamList } from "../../../navigation/types";
 import { colors, radius, spacing } from "../../../theme";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import type { UserSubject } from "../../subjects/types";
 import { useCreateQuizMutation } from "../api/quizzesQueries";
@@ -178,46 +180,54 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
 
   if (userSubjectsQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل المواد..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (userSubjectsQuery.isError) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={userSubjectsQuery.error.message}
-          onRetry={() => void userSubjectsQuery.refetch()}
+          description={userSubjectsQuery.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void userSubjectsQuery.refetch()}
           title="فشل تحميل المواد"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (userSubjects.length === 0) {
     return (
-      <AppScreen backgroundColor="surface.background">
-        <AppEmptyState
-          description="اختر مادة واحدة على الأقل قبل إنشاء اختبار جديد."
-          title="لا توجد مواد متاحة للاختبار"
-        />
-      </AppScreen>
+      <AppShell backgroundColor="surface.background" scroll>
+        <View style={{ gap: spacing.md, flex: 1, justifyContent: "center" }}>
+          <AppEmptyState
+            actionLabel="اختيار المواد"
+            description="اختر مادة أولًا لإنشاء اختبار."
+            imageSource={assets.empty.subjects}
+            onAction={() => navigation.navigate("SubjectsSelection")}
+            title="لا توجد مواد مختارة"
+          />
+          <AppButton fullWidth onPress={() => navigation.goBack()} title="العودة" variant="secondary" />
+        </View>
+      </AppShell>
     );
   }
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            إنشاء اختبار
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            حدّد المادة، نوع الاختبار، وعدد الأسئلة ثم دع فاحص يبني النسخة الأولى.
-          </AppText>
-        </View>
+        <CharacterHeroCard
+          accentColor="#1B8EF3"
+          description="حدّد المادة ونوع الاختبار وعدد الأسئلة ثم دع فاحص يبني النسخة الأولى."
+          imageSource={assets.characters.fahes.quiz}
+          name="فاحص"
+          role="الاختبارات والمراجعة"
+          statusLabel="متاح"
+          title="إنشاء اختبار"
+        />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller
@@ -417,7 +427,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
               ))}
             </View>
             <AppText color="text.muted" variant="caption">
-              generation_type=ai قد يعمل بصيغة mock حسب إعدادات الباك الحالية.
+              نوع الإنشاء يعتمد فقط على ما يتيحه الباك الحالي لهذا الحساب.
             </AppText>
           </View>
 
@@ -451,6 +461,6 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
           />
         </AppCard>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

@@ -2,20 +2,21 @@ import React from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { CharacterPlaceholder } from "../../../components/brand";
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
 import {
   AppBadge,
   AppButton,
   AppCard,
   AppErrorState,
   AppLoading,
-  AppScreen,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatMinutes, formatPercentage } from "../../../utils/formatters";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizDetailQuery, useStartQuizAttemptMutation } from "../api/quizzesQueries";
 import type { DifficultyLevel, QuizType } from "../types";
 
@@ -55,21 +56,22 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
 
   if (quizQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل الاختبار..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (quizQuery.isError || !quizQuery.data) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={quizQuery.error?.message}
-          onRetry={() => void quizQuery.refetch()}
+          description={quizQuery.error?.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void quizQuery.refetch()}
           title="فشل تحميل تفاصيل الاختبار"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
@@ -77,12 +79,15 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
   const difficulty = difficultyMeta[quiz.difficulty_level];
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <CharacterPlaceholder
-          characterKey="fahes"
-          compact
-          subtitle="لن تظهر الإجابات الصحيحة قبل إنهاء المحاولة."
+        <CharacterHeroCard
+          accentColor="#1B8EF3"
+          description="لن تظهر الإجابات الصحيحة قبل إنهاء المحاولة."
+          imageSource={assets.characters.fahes.thinking}
+          name="فاحص"
+          role="الاختبارات والمراجعة"
+          statusLabel="متاح"
           title="استعد لاختبار جديد"
         />
 
@@ -140,6 +145,6 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
           title="ابدأ الاختبار"
         />
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

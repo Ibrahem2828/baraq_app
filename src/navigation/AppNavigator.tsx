@@ -1,11 +1,20 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { AppHeaderMenu } from "../components/layout";
+import { useAppTheme } from "../hooks/useAppTheme";
+import { CharactersHubScreen } from "../features/characters/screens/CharactersHubScreen";
+import { FahesScreen } from "../features/characters/screens/FahesScreen";
+import { KholasaScreen } from "../features/characters/screens/KholasaScreen";
+import { KhotaScreen } from "../features/characters/screens/KhotaScreen";
+import { RasheedScreen } from "../features/characters/screens/RasheedScreen";
+import { SadaScreen } from "../features/characters/screens/SadaScreen";
 import { ApiDebugScreen } from "../features/debug/screens/ApiDebugScreen";
 import { DesignSystemPreviewScreen } from "../features/designSystem/screens/DesignSystemPreviewScreen";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import { EditProfileScreen } from "../features/profile/screens/EditProfileScreen";
 import { ProfileScreen } from "../features/profile/screens/ProfileScreen";
+import { ProfileSetupScreen } from "../features/profile/screens/ProfileSetupScreen";
 import { QuizCreateScreen } from "../features/quizzes/screens/QuizCreateScreen";
 import { QuizDetailsScreen } from "../features/quizzes/screens/QuizDetailsScreen";
 import { QuizListScreen } from "../features/quizzes/screens/QuizListScreen";
@@ -21,76 +30,94 @@ import { StudyPlansScreen } from "../features/studyPlans/screens/StudyPlansScree
 import { StudyTaskDetailsScreen } from "../features/studyPlans/screens/StudyTaskDetailsScreen";
 import { TodayTasksScreen } from "../features/studyPlans/screens/TodayTasksScreen";
 import { WeekPlanScreen } from "../features/studyPlans/screens/WeekPlanScreen";
-import { theme } from "../theme";
+import { SubjectsSelectionScreen } from "../features/subjects/screens/SubjectsSelectionScreen";
 import { AppStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
-export const AppNavigator = () => (
-  <Stack.Navigator
-    screenOptions={{
-      headerStyle: {
-        backgroundColor: theme.colors.surface.card,
-      },
-      headerTintColor: theme.colors.text.primary,
-      headerShadowVisible: false,
-      headerTitleAlign: "center",
-      contentStyle: {
-        backgroundColor: theme.colors.surface.background,
-      },
-    }}
-  >
-    <Stack.Screen component={HomeScreen} name="Home" options={{ title: "الرئيسية" }} />
-    <Stack.Screen component={TodayTasksScreen} name="TodayTasks" options={{ title: "مهام اليوم" }} />
-    <Stack.Screen component={WeekPlanScreen} name="WeekPlan" options={{ title: "خطة الأسبوع" }} />
-    <Stack.Screen
-      component={StudyPlansScreen}
-      name="StudyPlans"
-      options={{ title: "خططي الدراسية" }}
-    />
-    <Stack.Screen
-      component={StudyPlanCreateScreen}
-      name="StudyPlanCreate"
-      options={{ title: "إنشاء خطة" }}
-    />
-    <Stack.Screen
-      component={StudyPlanDetailsScreen}
-      name="StudyPlanDetails"
-      options={{ title: "تفاصيل الخطة" }}
-    />
-    <Stack.Screen
-      component={StudyTaskDetailsScreen}
-      name="StudyTaskDetails"
-      options={{ title: "تفاصيل المهمة" }}
-    />
-    <Stack.Screen component={QuizListScreen} name="QuizList" options={{ title: "اختباراتي" }} />
-    <Stack.Screen component={QuizCreateScreen} name="QuizCreate" options={{ title: "إنشاء اختبار" }} />
-    <Stack.Screen
-      component={QuizDetailsScreen}
-      name="QuizDetails"
-      options={{ title: "تفاصيل الاختبار" }}
-    />
-    <Stack.Screen component={QuizSolveScreen} name="QuizSolve" options={{ title: "حل الاختبار" }} />
-    <Stack.Screen component={QuizResultScreen} name="QuizResult" options={{ title: "النتيجة" }} />
-    <Stack.Screen component={ProfileScreen} name="Profile" options={{ title: "الملف الشخصي" }} />
-    <Stack.Screen
-      component={EditProfileScreen}
-      name="EditProfile"
-      options={{ title: "تعديل الملف الشخصي" }}
-    />
-    <Stack.Screen component={SettingsScreen} name="Settings" options={{ title: "الإعدادات" }} />
-    <Stack.Screen component={ApiDebugScreen} name="ApiDebug" options={{ title: "API Debug" }} />
-    <Stack.Screen component={AboutScreen} name="About" options={{ title: "حول برّاق" }} />
-    <Stack.Screen
-      component={PrivacyPolicyScreen}
-      name="PrivacyPolicy"
-      options={{ title: "سياسة الخصوصية" }}
-    />
-    <Stack.Screen component={TermsScreen} name="Terms" options={{ title: "شروط الاستخدام" }} />
-    <Stack.Screen
-      component={DesignSystemPreviewScreen}
-      name="DesignSystemPreview"
-      options={{ title: "Design System Preview" }}
-    />
-  </Stack.Navigator>
-);
+export const AppNavigator = () => {
+  const { colors } = useAppTheme();
+
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: colors.surface.card,
+        },
+        headerTintColor: colors.text.primary,
+        headerShadowVisible: false,
+        headerTitleAlign: "center",
+        headerRight: () => <AppHeaderMenu />,
+        animation: "fade_from_bottom",
+        contentStyle: {
+          backgroundColor: colors.surface.background,
+        },
+      }}
+    >
+      <Stack.Screen component={HomeScreen} name="Home" options={{ title: "الرئيسية", animation: "fade" }} />
+      <Stack.Screen
+        component={CharactersHubScreen}
+        name="CharactersHub"
+        options={{ title: "الشخصيات", animation: "slide_from_right" }}
+      />
+      <Stack.Screen component={KhotaScreen} name="Khota" options={{ title: "خُطى", animation: "slide_from_right" }} />
+      <Stack.Screen component={FahesScreen} name="Fahes" options={{ title: "فاحص", animation: "slide_from_right" }} />
+      <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "slide_from_right" }} />
+      <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
+      <Stack.Screen component={SadaScreen} name="Sada" options={{ title: "صدى", animation: "fade_from_bottom" }} />
+      <Stack.Screen
+        component={ProfileSetupScreen}
+        name="ProfileSetup"
+        options={{ title: "إعداد الملف الدراسي", animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        component={SubjectsSelectionScreen}
+        name="SubjectsSelection"
+        options={{ title: "اختيار المواد", animation: "slide_from_right" }}
+      />
+      <Stack.Screen component={TodayTasksScreen} name="TodayTasks" options={{ title: "مهام اليوم", animation: "slide_from_right" }} />
+      <Stack.Screen component={WeekPlanScreen} name="WeekPlan" options={{ title: "خطة الأسبوع", animation: "slide_from_right" }} />
+      <Stack.Screen component={StudyPlansScreen} name="StudyPlans" options={{ title: "خططي الدراسية", animation: "slide_from_right" }} />
+      <Stack.Screen component={StudyPlanCreateScreen} name="StudyPlanCreate" options={{ title: "إنشاء خطة", animation: "slide_from_right" }} />
+      <Stack.Screen
+        component={StudyPlanDetailsScreen}
+        name="StudyPlanDetails"
+        options={{ title: "تفاصيل الخطة", animation: "slide_from_right" }}
+      />
+      <Stack.Screen
+        component={StudyTaskDetailsScreen}
+        name="StudyTaskDetails"
+        options={{ title: "تفاصيل المهمة", animation: "slide_from_right" }}
+      />
+      <Stack.Screen component={QuizListScreen} name="QuizList" options={{ title: "اختباراتي", animation: "slide_from_right" }} />
+      <Stack.Screen component={QuizCreateScreen} name="QuizCreate" options={{ title: "إنشاء اختبار", animation: "slide_from_right" }} />
+      <Stack.Screen
+        component={QuizDetailsScreen}
+        name="QuizDetails"
+        options={{ title: "تفاصيل الاختبار", animation: "slide_from_right" }}
+      />
+      <Stack.Screen component={QuizSolveScreen} name="QuizSolve" options={{ title: "حل الاختبار", animation: "fade" }} />
+      <Stack.Screen component={QuizResultScreen} name="QuizResult" options={{ title: "النتيجة", animation: "fade_from_bottom" }} />
+      <Stack.Screen component={ProfileScreen} name="Profile" options={{ title: "الملف الشخصي", animation: "slide_from_right" }} />
+      <Stack.Screen
+        component={EditProfileScreen}
+        name="EditProfile"
+        options={{ title: "تعديل الملف الشخصي", animation: "slide_from_right" }}
+      />
+      <Stack.Screen component={SettingsScreen} name="Settings" options={{ title: "الإعدادات", animation: "slide_from_right" }} />
+      <Stack.Screen component={ApiDebugScreen} name="ApiDebug" options={{ title: "API Debug", animation: "slide_from_right" }} />
+      <Stack.Screen component={AboutScreen} name="About" options={{ title: "حول برّاق", animation: "slide_from_right" }} />
+      <Stack.Screen
+        component={PrivacyPolicyScreen}
+        name="PrivacyPolicy"
+        options={{ title: "سياسة الخصوصية", animation: "slide_from_right" }}
+      />
+      <Stack.Screen component={TermsScreen} name="Terms" options={{ title: "شروط الاستخدام", animation: "slide_from_right" }} />
+      <Stack.Screen
+        component={DesignSystemPreviewScreen}
+        name="DesignSystemPreview"
+        options={{ title: "Design System Preview", animation: "slide_from_right" }}
+      />
+    </Stack.Navigator>
+  );
+};

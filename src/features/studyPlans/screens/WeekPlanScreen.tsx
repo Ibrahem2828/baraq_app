@@ -3,13 +3,14 @@ import React, { useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppCard,
   AppEmptyState,
   AppErrorState,
   AppLoading,
-  AppScreen,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
@@ -17,6 +18,7 @@ import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatApiDate, formatDateRange } from "../../../utils/dates";
 import { formatMinutes } from "../../../utils/formatters";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useWeekPlanQuery } from "../api/studyPlansQueries";
 import { StudyTaskListItem } from "../components";
 
@@ -33,21 +35,22 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
 
   if (weekPlanQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل خطة الأسبوع..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (weekPlanQuery.isError) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={weekPlanQuery.error.message}
-          onRetry={() => void weekPlanQuery.refetch()}
+          description={weekPlanQuery.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void weekPlanQuery.refetch()}
           title="فشل تحميل خطة الأسبوع"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
@@ -55,28 +58,32 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
 
   if (!weekPlan || weekPlan.days.length === 0) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppEmptyState
+          actionLabel="إنشاء خطة"
           description="لا توجد مهام أسبوعية متاحة في الفترة الحالية."
+          imageSource={assets.empty.weekPlan}
+          onAction={() => navigation.navigate("StudyPlanCreate")}
           title="لا توجد خطة أسبوعية"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   const totalWeekTasks = weekPlan.days.reduce((sum, day) => sum + day.summary.total_tasks, 0);
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            خطة الأسبوع
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            {formatDateRange(weekPlan.start_date, weekPlan.end_date)}
-          </AppText>
-        </View>
+        <CharacterHeroCard
+          accentColor="#C92A35"
+          description={formatDateRange(weekPlan.start_date, weekPlan.end_date)}
+          imageSource={assets.characters.khota.thinking}
+          name="خُطى"
+          role="تنظيم اليوم والخطط"
+          statusLabel="متاح"
+          title="خطة الأسبوع"
+        />
 
         <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
           <AppButton onPress={() => shiftWeek(-1)} size="sm" title="الأسبوع السابق" variant="secondary" />
@@ -145,6 +152,6 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
           ))}
         </View>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

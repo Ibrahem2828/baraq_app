@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Alert, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
 import {
   AppBadge,
   AppButton,
@@ -10,7 +12,7 @@ import {
   AppErrorState,
   AppLoading,
   AppProgressBar,
-  AppScreen,
+  AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
@@ -18,6 +20,7 @@ import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatDateRange } from "../../../utils/dates";
 import { formatMinutes, formatPercentage, parsePercentage } from "../../../utils/formatters";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import {
   useCompleteStudyTaskMutation,
   useDeleteStudyPlanMutation,
@@ -36,6 +39,11 @@ type PendingAction = {
 } | null;
 
 type TaskActionType = "complete" | "skip" | "reopen";
+
+type FeedbackState = {
+  type: "success" | "error";
+  message: string;
+} | null;
 
 const difficultyMeta: Record<
   DifficultyLevel,
@@ -62,16 +70,12 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   const skipMutation = useSkipStudyTaskMutation();
   const reopenMutation = useReopenStudyTaskMutation();
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackState>(null);
   const plan = planQuery.data;
 
-  const runTaskAction = async (
-    task: StudyTask,
-    action: TaskActionType,
-    successMessage: string,
-  ) => {
+  const runTaskAction = async (task: StudyTask, action: TaskActionType, successMessage: string) => {
     setPendingAction({ taskId: task.id, action });
-    setFeedbackMessage(null);
+    setFeedback(null);
 
     try {
       if (action === "complete") {
@@ -82,14 +86,14 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
         await reopenMutation.mutateAsync({ taskId: task.id, planId });
       }
 
-      setFeedbackMessage(successMessage);
+      setFeedback({ type: "success", message: successMessage });
       await planQuery.refetch();
     } catch (error) {
       const message =
         error && typeof error === "object" && "message" in error
           ? String(error.message)
           : "تعذر تحديث المهمة.";
-      setFeedbackMessage(message);
+      setFeedback({ type: "error", message });
     } finally {
       setPendingAction(null);
     }
@@ -117,21 +121,22 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
 
   if (planQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل تفاصيل الخطة..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (planQuery.isError || !plan) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={planQuery.error?.message}
-          onRetry={() => void planQuery.refetch()}
+          description={planQuery.error?.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void planQuery.refetch()}
           title="فشل تحميل تفاصيل الخطة"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
@@ -142,8 +147,18 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
     pendingAction?.taskId === taskId && pendingAction?.action === action;
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
+        <CharacterHeroCard
+          accentColor="#C92A35"
+          description={formatDateRange(plan.start_date, plan.end_date)}
+          imageSource={assets.characters.khota.success}
+          name="خُطى"
+          role="تنظيم اليوم والخطط"
+          statusLabel="متاح"
+          title={plan.title}
+        />
+
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
             <StudyPlanStatusBadge status={plan.status} />
@@ -152,22 +167,13 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           </View>
 
           <View style={{ gap: spacing.xs }}>
-            <AppText variant="h2" weight="bold">
-              {plan.title}
-            </AppText>
-            <AppText color="text.secondary" variant="body">
+            <AppText variant="title" weight="bold">
               {plan.subject.name}
             </AppText>
-            <AppText color="text.muted" variant="caption">
-              {formatDateRange(plan.start_date, plan.end_date)}
+            <AppText color="text.secondary" variant="bodySmall">
+              {plan.description || "لا يوجد وصف إضافي لهذه الخطة."}
             </AppText>
           </View>
-
-          {plan.description ? (
-            <AppText color="text.secondary" variant="bodySmall">
-              {plan.description}
-            </AppText>
-          ) : null}
 
           <View style={{ gap: spacing.sm }}>
             <View
@@ -203,16 +209,25 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
             <AppText color="text.secondary" variant="bodySmall">
               عدد المهام: {plan.total_tasks}
             </AppText>
-            <AppText color="text.muted" variant="caption">
-              تقدم الخطة يتحدث تلقائيًا بعد أي إجراء على المهام.
-            </AppText>
           </View>
         </AppCard>
 
-        {feedbackMessage ? (
-          <AppText color="brand.primary" variant="bodySmall">
-            {feedbackMessage}
-          </AppText>
+        {feedback?.type === "success" ? (
+          <AppSuccessState
+            compact
+            description={feedback.message}
+            imageSource={assets.success.taskCompleted}
+            title="تم تحديث المهمة"
+          />
+        ) : null}
+
+        {feedback?.type === "error" ? (
+          <AppErrorState
+            compact
+            description={feedback.message}
+            imageSource={assets.empty.apiError}
+            title="تعذر تحديث المهمة"
+          />
         ) : null}
 
         <View style={{ gap: spacing.md }}>
@@ -221,7 +236,8 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           </AppText>
           {plan.tasks.length === 0 ? (
             <AppEmptyState
-              description="قد ينشئ الباك المهام بعد إنشاء الخطة أو تبقى الخطة بدون مهام حالياً."
+              description="قد ينشئ الباك المهام بعد إنشاء الخطة أو تبقى الخطة بدون مهام حاليًا."
+              imageSource={assets.empty.studyPlans}
               title="لا توجد مهام في هذه الخطة"
             />
           ) : (
@@ -270,6 +286,6 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           />
         </View>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

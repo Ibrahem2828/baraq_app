@@ -1,19 +1,21 @@
 import React from "react";
-import { View } from "react-native";
+import { ImageBackground, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { CharacterPlaceholder } from "../../../components/brand";
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppCard,
   AppErrorState,
   AppLoading,
-  AppScreen,
+  AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatPercentage } from "../../../utils/formatters";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizResultQuery } from "../api/quizzesQueries";
 
 type Props = NativeStackScreenProps<AppStackParamList, "QuizResult">;
@@ -24,47 +26,67 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
 
   if (resultQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل النتيجة..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (resultQuery.isError || !resultQuery.data) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={resultQuery.error?.message}
-          onRetry={() => void resultQuery.refetch()}
+          description={resultQuery.error?.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void resultQuery.refetch()}
           title="فشل تحميل النتيجة"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   const result = resultQuery.data;
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <CharacterPlaceholder
-          accentColor="#1B8EF3"
-          characterKey="fahes"
-          compact
-          subtitle="راجع أخطاءك أولًا، ثم أعد الاختبار أو أنشئ واحدًا جديدًا."
-          title="نتيجتك جاهزة"
+        <ImageBackground
+          imageStyle={{ borderRadius: 28 }}
+          resizeMode="cover"
+          source={assets.backgrounds.resultCelebration}
+          style={{ overflow: "hidden", borderRadius: 28, padding: spacing.md }}
+        >
+          <CharacterHeroCard
+            accentColor="#1B8EF3"
+            description="راجع أخطاءك أولًا، ثم أعد الاختبار أو أنشئ واحدًا جديدًا."
+            imageSource={assets.characters.fahes.success}
+            name="فاحص"
+            role="الاختبارات والمراجعة"
+            statusLabel="متاح"
+            title="نتيجتك جاهزة"
+          />
+        </ImageBackground>
+
+        <AppSuccessState
+          action={{
+            label: "العودة للاختبارات",
+            onPress: () => navigation.navigate("QuizList"),
+            variant: "secondary",
+          }}
+          description={`${result.attempt.score} / ${result.attempt.max_score}`}
+          imageSource={assets.success.quizCompleted}
+          title={formatPercentage(result.percentage)}
         />
 
-        <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <AppText variant="h2" weight="bold">
-            {formatPercentage(result.percentage)}
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            {result.attempt.score} / {result.attempt.max_score}
+        <AppCard style={{ gap: spacing.sm }} variant="elevated">
+          <AppText color="text.secondary" variant="bodySmall">
+            صحيحة: {result.correct_answers_count}
           </AppText>
           <AppText color="text.secondary" variant="bodySmall">
-            صحيحة: {result.correct_answers_count} | خاطئة: {result.wrong_answers_count} | بدون إجابة:{" "}
-            {result.unanswered_count}
+            خاطئة: {result.wrong_answers_count}
+          </AppText>
+          <AppText color="text.secondary" variant="bodySmall">
+            بدون إجابة: {result.unanswered_count}
           </AppText>
         </AppCard>
 
@@ -116,6 +138,6 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
           <AppButton fullWidth onPress={() => navigation.navigate("Home")} title="العودة للرئيسية" variant="ghost" />
         </View>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

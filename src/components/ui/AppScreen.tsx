@@ -9,7 +9,8 @@ import {
 } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
 
-import { colors, resolveColor, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { spacing } from "../../theme";
 
 type AppScreenProps = PropsWithChildren<
   Omit<ViewProps, "style"> & {
@@ -39,6 +40,8 @@ export const AppScreen = ({
   style,
   ...rest
 }: AppScreenProps) => {
+  const { resolveColor } = useAppTheme();
+
   const baseStyle: ViewStyle = {
     flex: 1,
     backgroundColor: resolveColor(backgroundColor),
@@ -50,10 +53,7 @@ export const AppScreen = ({
     const Wrapper = safe ? SafeAreaView : View;
 
     return (
-      <Wrapper
-        {...(safe ? { edges } : null)}
-        style={[baseStyle, style]}
-      >
+      <Wrapper {...(safe ? { edges } : null)} style={[baseStyle, style]}>
         <ScrollView
           {...rest}
           contentContainerStyle={[

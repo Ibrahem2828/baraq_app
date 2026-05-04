@@ -1,7 +1,8 @@
 import React from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 
-import { colors, radius, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { radius, spacing } from "../../theme";
 import { AppText } from "./AppText";
 
 type ProgressTone = "primary" | "blue" | "green" | "purple" | "gold";
@@ -14,14 +15,6 @@ type AppProgressBarProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const toneMap: Record<ProgressTone, string> = {
-  primary: colors.brand.primary,
-  blue: colors.brand.blue,
-  green: colors.brand.green,
-  purple: colors.brand.purple,
-  gold: colors.brand.gold,
-};
-
 export const AppProgressBar = ({
   height = 10,
   label,
@@ -29,7 +22,16 @@ export const AppProgressBar = ({
   style,
   tone = "primary",
 }: AppProgressBarProps) => {
+  const { colors } = useAppTheme();
   const normalized = Math.max(0, Math.min(1, progress));
+
+  const toneMap: Record<ProgressTone, string> = {
+    primary: colors.brand.primary,
+    blue: colors.brand.blue,
+    green: colors.brand.green,
+    purple: colors.brand.purple,
+    gold: colors.brand.gold,
+  };
 
   return (
     <View style={[{ gap: spacing.sm }, style]}>

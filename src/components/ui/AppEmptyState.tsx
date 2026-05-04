@@ -1,7 +1,14 @@
 import React from "react";
-import { StyleProp, View, ViewStyle } from "react-native";
+import {
+  Image,
+  ImageSourcePropType,
+  StyleProp,
+  View,
+  ViewStyle,
+} from "react-native";
 
-import { colors, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { radius, spacing } from "../../theme";
 import { AppButton } from "./AppButton";
 import { AppCard } from "./AppCard";
 import { AppText } from "./AppText";
@@ -11,55 +18,100 @@ type AppEmptyStateProps = {
   description?: string;
   actionLabel?: string;
   onAction?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
+  imageSource?: ImageSourcePropType;
   illustration?: React.ReactNode;
+  compact?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
 export const AppEmptyState = ({
   actionLabel,
+  compact = false,
   description,
   illustration,
+  imageSource,
   onAction,
+  onSecondaryAction,
+  secondaryActionLabel,
   style,
   title,
-}: AppEmptyStateProps) => (
-  <AppCard style={style} variant="muted">
-    <View
-      style={{
-        alignItems: "center",
-        justifyContent: "center",
-        gap: spacing.lg,
-      }}
-    >
-      {illustration ?? (
-        <View
-          style={{
-            width: 68,
-            height: 68,
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: 999,
-            backgroundColor: colors.neutral.white,
-          }}
-        >
-          <AppText variant="title" weight="bold">
-            ∅
+}: AppEmptyStateProps) => {
+  const { colors } = useAppTheme();
+  const imageSize = compact ? 96 : 156;
+
+  return (
+    <AppCard padding={compact ? spacing.lg : spacing.xl} style={style} variant="muted">
+      <View
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+          gap: compact ? spacing.md : spacing.lg,
+        }}
+      >
+        {illustration ? (
+          illustration
+        ) : imageSource ? (
+          <Image
+            resizeMode="contain"
+            source={imageSource}
+            style={{
+              width: imageSize,
+              height: imageSize,
+            }}
+          />
+        ) : (
+          <View
+            style={{
+              width: compact ? 56 : 68,
+              height: compact ? 56 : 68,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: radius.full,
+              backgroundColor: colors.surface.card,
+            }}
+          >
+            <AppText variant="title" weight="bold">
+              o
+            </AppText>
+          </View>
+        )}
+
+        <View style={{ alignItems: "center", gap: spacing.xs }}>
+          <AppText align="center" variant={compact ? "body" : "title"} weight="semiBold">
+            {title}
           </AppText>
+          {description ? (
+            <AppText align="center" color="text.secondary" variant="bodySmall">
+              {description}
+            </AppText>
+          ) : null}
         </View>
-      )}
-      <View style={{ alignItems: "center", gap: spacing.xs }}>
-        <AppText align="center" variant="title" weight="semiBold">
-          {title}
-        </AppText>
-        {description ? (
-          <AppText align="center" color="text.secondary" variant="bodySmall">
-            {description}
-          </AppText>
+
+        {actionLabel && onAction ? (
+          <View style={{ width: "100%", gap: spacing.sm }}>
+            <AppButton fullWidth onPress={onAction} size={compact ? "sm" : "md"} title={actionLabel} variant="secondary" />
+            {secondaryActionLabel && onSecondaryAction ? (
+              <AppButton
+                fullWidth
+                onPress={onSecondaryAction}
+                size={compact ? "sm" : "md"}
+                title={secondaryActionLabel}
+                variant="ghost"
+              />
+            ) : null}
+          </View>
+        ) : secondaryActionLabel && onSecondaryAction ? (
+          <AppButton
+            fullWidth
+            onPress={onSecondaryAction}
+            size={compact ? "sm" : "md"}
+            title={secondaryActionLabel}
+            variant="ghost"
+          />
         ) : null}
       </View>
-      {actionLabel && onAction ? (
-        <AppButton onPress={onAction} size="sm" title={actionLabel} variant="secondary" />
-      ) : null}
-    </View>
-  </AppCard>
-);
+    </AppCard>
+  );
+};

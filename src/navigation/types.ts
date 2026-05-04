@@ -20,6 +20,14 @@ export type AuthStackParamList = {
 
 export type AppStackParamList = {
   Home: undefined;
+  CharactersHub: undefined;
+  Khota: undefined;
+  Fahes: undefined;
+  Rasheed: undefined;
+  Kholasa: undefined;
+  Sada: undefined;
+  ProfileSetup: undefined;
+  SubjectsSelection: undefined;
   TodayTasks: undefined;
   WeekPlan: undefined;
   StudyPlans: undefined;

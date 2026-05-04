@@ -1,57 +1,72 @@
 import React from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
-import { AppButton, AppCard, AppErrorState, AppLoading, AppScreen, AppText } from "../../../components/ui";
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
+import { AppBadge, AppButton, AppCard, AppErrorState, AppLoading, AppText } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
-import { useAuth } from "../../../hooks/useAuth";
-import { useAppStore } from "../../../store/appStore";
 import { spacing } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import { useStudentProfileQuery } from "../api/profileQueries";
+import { useAuth } from "../../../hooks/useAuth";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Profile">;
 
 export const ProfileScreen = ({ navigation }: Props) => {
-  const { logout, user, studentProfile } = useAuth();
-  const resetSubjectsSelection = useAppStore((state) => state.resetSubjectsSelection);
+  const { user, studentProfile } = useAuth();
   const profileQuery = useStudentProfileQuery();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
 
   if (profileQuery.isLoading || userSubjectsQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل الملف الشخصي..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (profileQuery.isError) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={profileQuery.error.message}
-          onRetry={() => void profileQuery.refetch()}
+          description={profileQuery.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void profileQuery.refetch()}
           title="فشل تحميل الملف الدراسي"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   const resolvedProfile = profileQuery.data ?? studentProfile;
   const selectedSubjects = userSubjectsQuery.data?.results ?? [];
+  const isProfileComplete = Boolean(resolvedProfile?.is_setup_completed);
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            الملف الشخصي
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            راجع بيانات حسابك وملفك الدراسي والمواد المختارة.
-          </AppText>
-        </View>
+        <AppCard style={{ gap: spacing.lg }} variant="elevated">
+          <View style={{ flexDirection: "row-reverse", alignItems: "center", gap: spacing.md }}>
+            <Image
+              resizeMode="contain"
+              source={assets.characters.rasheed.happy}
+              style={{ width: 88, height: 88 }}
+            />
+            <View style={{ flex: 1, gap: spacing.sm }}>
+              <AppText variant="h2" weight="bold">
+                الملف الشخصي
+              </AppText>
+              <AppText color="text.secondary" variant="body">
+                راجع بيانات حسابك وملفك الدراسي والمواد المختارة.
+              </AppText>
+              <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
+                <AppBadge label={isProfileComplete ? "مكتمل" : "غير مكتمل"} tone={isProfileComplete ? "green" : "gold"} />
+                <AppBadge label={`${selectedSubjects.length} مواد`} tone="blue" />
+              </View>
+            </View>
+          </View>
+        </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <AppText variant="title" weight="bold">
@@ -110,26 +125,22 @@ export const ProfileScreen = ({ navigation }: Props) => {
         </AppCard>
 
         <View style={{ gap: spacing.md }}>
+          <AppButton fullWidth onPress={() => navigation.navigate("EditProfile")} title="تعديل بيانات الحساب" />
           <AppButton
             fullWidth
-            onPress={() => navigation.navigate("EditProfile")}
-            title="تعديل بيانات الحساب"
-          />
-          <AppButton
-            fullWidth
-            onPress={() => navigation.navigate("EditProfile")}
-            title="تعديل الملف الدراسي"
+            onPress={() => navigation.navigate("ProfileSetup")}
+            title={isProfileComplete ? "تعديل الملف الدراسي" : "إكمال الملف الدراسي"}
             variant="secondary"
           />
           <AppButton
             fullWidth
-            onPress={resetSubjectsSelection}
-            title="إدارة المواد"
+            onPress={() => navigation.navigate("SubjectsSelection")}
+            title="اختيار المواد"
             variant="secondary"
           />
-          <AppButton fullWidth onPress={logout} title="تسجيل الخروج" variant="danger" />
+          <AppButton fullWidth onPress={() => navigation.navigate("Settings")} title="الإعدادات" variant="ghost" />
         </View>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

@@ -2,19 +2,21 @@ import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { assets } from "../../../assets/assets";
 import { AppTextInput } from "../../../components/forms";
+import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppChip,
   AppEmptyState,
   AppErrorState,
   AppLoading,
-  AppScreen,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useStudyPlansQuery } from "../api/studyPlansQueries";
 import { StudyPlanCard } from "../components";
 import type { StudyPlanStatus } from "../types";
@@ -50,16 +52,17 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
   const hasFilters = Boolean(search.trim()) || status !== "all";
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            خططي الدراسية
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            تابع خططك الحالية وأنشئ خطة جديدة حسب موادك المختارة.
-          </AppText>
-        </View>
+        <CharacterHeroCard
+          accentColor="#C92A35"
+          description="تابع خططك الحالية وأنشئ خطة جديدة بحسب موادك المختارة."
+          imageSource={assets.characters.khota.full}
+          name="خُطى"
+          role="تنظيم اليوم والخطط"
+          statusLabel="متاح"
+          title="خططك الدراسية"
+        />
 
         <AppButton
           fullWidth
@@ -68,6 +71,9 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
         />
 
         <View style={{ gap: spacing.md }}>
+          <AppText variant="title" weight="bold">
+            تصفية الخطط
+          </AppText>
           <AppTextInput
             label="بحث"
             onChangeText={setSearch}
@@ -86,12 +92,26 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
           </View>
         </View>
 
+        <View style={{ gap: spacing.sm }}>
+          <AppText color="text.secondary" variant="bodySmall">
+            البحث الحالي: {search.trim() || "بدون بحث"}
+          </AppText>
+          <AppButton
+            fullWidth
+            onPress={() => setSearch("")}
+            size="sm"
+            title="مسح البحث"
+            variant="ghost"
+          />
+        </View>
+
         {studyPlansQuery.isLoading ? (
           <AppLoading label="جاري تحميل الخطط..." size="large" />
         ) : studyPlansQuery.isError ? (
           <AppErrorState
-            message={studyPlansQuery.error.message}
-            onRetry={() => void studyPlansQuery.refetch()}
+            description={studyPlansQuery.error.message}
+            imageSource={assets.empty.apiError}
+            onAction={() => void studyPlansQuery.refetch()}
             title="فشل تحميل الخطط"
           />
         ) : plans.length === 0 ? (
@@ -99,10 +119,13 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
             actionLabel={hasFilters ? undefined : "إنشاء خطة"}
             description={
               hasFilters
-                ? "جرّب تعديل البحث أو الفلتر الحالي."
+                ? "جرّب تعديل حالة الفلترة الحالية أو مسح البحث."
                 : "ابدأ بخطة خفيفة لمادة واحدة، ثم وسّعها لاحقًا."
             }
+            imageSource={hasFilters ? assets.empty.noResults : assets.empty.studyPlans}
             onAction={hasFilters ? undefined : () => navigation.navigate("StudyPlanCreate")}
+            secondaryActionLabel={hasFilters ? "مسح البحث" : undefined}
+            onSecondaryAction={hasFilters ? () => setSearch("") : undefined}
             title={hasFilters ? "لا توجد نتائج مطابقة" : "لا توجد خطط دراسية بعد"}
           />
         ) : (
@@ -117,6 +140,6 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
           </View>
         )}
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

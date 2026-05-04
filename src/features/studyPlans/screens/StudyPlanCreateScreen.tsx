@@ -6,7 +6,9 @@ import { Controller, useForm } from "react-hook-form";
 import { Pressable, View } from "react-native";
 import { z } from "zod";
 
+import { assets } from "../../../assets/assets";
 import { AppSelectField, AppTextInput } from "../../../components/forms";
+import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppCard,
@@ -14,13 +16,12 @@ import {
   AppEmptyState,
   AppErrorState,
   AppLoading,
-  AppScreen,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import type { AppStackParamList } from "../../../navigation/types";
-import { useAppStore } from "../../../store/appStore";
 import { colors, radius, spacing } from "../../../theme";
+import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { formatApiDate, isValidApiDate } from "../../../utils/dates";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import type { UserSubject } from "../../subjects/types";
@@ -106,7 +107,6 @@ const getSubjectLabel = (userSubject?: UserSubject) =>
 export const StudyPlanCreateScreen = ({ navigation }: Props) => {
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createMutation = useCreateStudyPlanMutation();
-  const resetSubjectsSelection = useAppStore((state) => state.resetSubjectsSelection);
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
 
   const userSubjects = userSubjectsQuery.data?.results ?? [];
@@ -157,48 +157,54 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
 
   if (userSubjectsQuery.isLoading) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل موادك المختارة..." size="large" style={{ flex: 1 }} />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (userSubjectsQuery.isError) {
     return (
-      <AppScreen backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
-          message={userSubjectsQuery.error.message}
-          onRetry={() => void userSubjectsQuery.refetch()}
+          description={userSubjectsQuery.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void userSubjectsQuery.refetch()}
           title="فشل تحميل المواد المختارة"
         />
-      </AppScreen>
+      </AppShell>
     );
   }
 
   if (userSubjects.length === 0) {
     return (
-      <AppScreen backgroundColor="surface.background">
-        <AppEmptyState
-          actionLabel="اختيار المواد"
-          description="تحتاج إلى مادة مختارة واحدة على الأقل قبل إنشاء خطة دراسية."
-          onAction={resetSubjectsSelection}
-          title="لا توجد مواد مختارة"
-        />
-      </AppScreen>
+      <AppShell backgroundColor="surface.background" scroll>
+        <View style={{ gap: spacing.md, flex: 1, justifyContent: "center" }}>
+          <AppEmptyState
+            actionLabel="اختيار المواد"
+            description="اختر مادة أولًا لإنشاء خطة دراسية."
+            imageSource={assets.empty.subjects}
+            onAction={() => navigation.navigate("SubjectsSelection")}
+            title="لا توجد مواد مختارة"
+          />
+          <AppButton fullWidth onPress={() => navigation.goBack()} title="العودة" variant="secondary" />
+        </View>
+      </AppShell>
     );
   }
 
   return (
-    <AppScreen backgroundColor="surface.background" scroll>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            إنشاء خطة دراسية
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            ابنِ خطة واضحة لمادة واحدة، مع مدة يومية ومستوى صعوبة مناسب.
-          </AppText>
-        </View>
+        <CharacterHeroCard
+          accentColor="#C92A35"
+          description="ابنِ خطة واضحة لمادة واحدة، مع مدة يومية ومستوى صعوبة مناسب."
+          imageSource={assets.characters.khota.pointing}
+          name="خُطى"
+          role="تنظيم اليوم والخطط"
+          statusLabel="متاح"
+          title="إنشاء خطة دراسية"
+        />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller
@@ -393,7 +399,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
               ))}
             </View>
             <AppText color="text.muted" variant="caption">
-              generation_type=ai قد يعتمد على mock حسب إعدادات الباك.
+              نوع الإنشاء يعتمد فقط على ما يتيحه الباك الحالي لهذا الحساب.
             </AppText>
             {errors.generation_type?.message ? (
               <AppText color="semantic.error" variant="caption">
@@ -416,6 +422,6 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
           />
         </AppCard>
       </View>
-    </AppScreen>
+    </AppShell>
   );
 };

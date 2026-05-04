@@ -1,0 +1,261 @@
+export type AppThemeMode = "light" | "dark" | "fire";
+
+export type AppThemeColors = {
+  brand: {
+    primary: string;
+    gold: string;
+    purple: string;
+    green: string;
+    blue: string;
+    red: string;
+    pink: string;
+  };
+  neutral: {
+    white: string;
+    black: string;
+    gray50: string;
+    gray100: string;
+    gray200: string;
+    gray300: string;
+    gray400: string;
+    gray500: string;
+    gray600: string;
+    gray700: string;
+    gray800: string;
+    gray900: string;
+  };
+  semantic: {
+    success: string;
+    successLight: string;
+    warning: string;
+    warningLight: string;
+    error: string;
+    errorLight: string;
+    info: string;
+    infoLight: string;
+  };
+  surface: {
+    background: string;
+    card: string;
+    elevated: string;
+    border: string;
+    muted: string;
+    overlay: string;
+    scrim: string;
+  };
+  text: {
+    primary: string;
+    secondary: string;
+    muted: string;
+    inverse: string;
+    disabled: string;
+  };
+  characters: {
+    khota: string;
+    fahes: string;
+    kholasa: string;
+    rasheed: string;
+    sada: string;
+  };
+};
+
+export type AppThemeDefinition = {
+  mode: AppThemeMode;
+  label: string;
+  colors: AppThemeColors;
+};
+
+const lightThemeColors: AppThemeColors = {
+  brand: {
+    primary: "#17233B",
+    gold: "#E2A72E",
+    purple: "#7B3FF2",
+    green: "#1FA463",
+    blue: "#1B8EF3",
+    red: "#C92A35",
+    pink: "#EF6AA5",
+  },
+  neutral: {
+    white: "#FFFFFF",
+    black: "#060B16",
+    gray50: "#F8FAFF",
+    gray100: "#EFF3FA",
+    gray200: "#E5EAF4",
+    gray300: "#D4DBE8",
+    gray400: "#AEB9CC",
+    gray500: "#8A95A8",
+    gray600: "#6B7280",
+    gray700: "#4B5565",
+    gray800: "#2C3444",
+    gray900: "#17233B",
+  },
+  semantic: {
+    success: "#22C55E",
+    successLight: "#DCFCE7",
+    warning: "#F59E0B",
+    warningLight: "#FEF3C7",
+    error: "#EF4444",
+    errorLight: "#FEE2E2",
+    info: "#3B82F6",
+    infoLight: "#DBEAFE",
+  },
+  surface: {
+    background: "#F8FAFF",
+    card: "#FFFFFF",
+    elevated: "#FFFFFF",
+    border: "#E5EAF4",
+    muted: "#EFF3FA",
+    overlay: "rgba(255,255,255,0.92)",
+    scrim: "rgba(6,11,22,0.30)",
+  },
+  text: {
+    primary: "#17233B",
+    secondary: "#6B7280",
+    muted: "#8A95A8",
+    inverse: "#FFFFFF",
+    disabled: "#AEB9CC",
+  },
+  characters: {
+    khota: "#C92A35",
+    fahes: "#1B8EF3",
+    kholasa: "#EF6AA5",
+    rasheed: "#1FA463",
+    sada: "#7B3FF2",
+  },
+};
+
+const darkThemeColors: AppThemeColors = {
+  brand: {
+    primary: "#E6EEF9",
+    gold: "#F1C75C",
+    purple: "#B388FF",
+    green: "#4ADE80",
+    blue: "#60A5FA",
+    red: "#F87171",
+    pink: "#F9A8D4",
+  },
+  neutral: {
+    white: "#FFFFFF",
+    black: "#050816",
+    gray50: "#111827",
+    gray100: "#162033",
+    gray200: "#22304A",
+    gray300: "#31405E",
+    gray400: "#5B6B89",
+    gray500: "#7F8DAA",
+    gray600: "#A8B4CC",
+    gray700: "#CBD5E1",
+    gray800: "#E5ECF5",
+    gray900: "#F8FAFF",
+  },
+  semantic: {
+    success: "#4ADE80",
+    successLight: "#123223",
+    warning: "#FBBF24",
+    warningLight: "#3A2A0D",
+    error: "#F87171",
+    errorLight: "#3A1419",
+    info: "#60A5FA",
+    infoLight: "#12263F",
+  },
+  surface: {
+    background: "#0B1220",
+    card: "#121B2B",
+    elevated: "#162033",
+    border: "#23324B",
+    muted: "#101827",
+    overlay: "rgba(18,27,43,0.94)",
+    scrim: "rgba(2,6,23,0.62)",
+  },
+  text: {
+    primary: "#F8FAFF",
+    secondary: "#CBD5E1",
+    muted: "#94A3B8",
+    inverse: "#0B1220",
+    disabled: "#64748B",
+  },
+  characters: {
+    khota: "#F87171",
+    fahes: "#60A5FA",
+    kholasa: "#F9A8D4",
+    rasheed: "#4ADE80",
+    sada: "#B388FF",
+  },
+};
+
+const fireThemeColors: AppThemeColors = {
+  brand: {
+    primary: "#FF6B2C",
+    gold: "#F5B642",
+    purple: "#F97316",
+    green: "#FDBA74",
+    blue: "#FB923C",
+    red: "#EF4444",
+    pink: "#F59E0B",
+  },
+  neutral: {
+    white: "#FFF7ED",
+    black: "#140A06",
+    gray50: "#25130D",
+    gray100: "#2B160E",
+    gray200: "#3A1D10",
+    gray300: "#5C2B14",
+    gray400: "#7C2D12",
+    gray500: "#9A3412",
+    gray600: "#FDBA74",
+    gray700: "#FED7AA",
+    gray800: "#FFEDD5",
+    gray900: "#FFF7ED",
+  },
+  semantic: {
+    success: "#34D399",
+    successLight: "#14342A",
+    warning: "#FBBF24",
+    warningLight: "#41270A",
+    error: "#FB7185",
+    errorLight: "#43131B",
+    info: "#FDBA74",
+    infoLight: "#4A2410",
+  },
+  surface: {
+    background: "#1A0F0A",
+    card: "#2B160E",
+    elevated: "#331A10",
+    border: "#7C2D12",
+    muted: "#25130D",
+    overlay: "rgba(43,22,14,0.95)",
+    scrim: "rgba(26,15,10,0.70)",
+  },
+  text: {
+    primary: "#FFF7ED",
+    secondary: "#FDBA74",
+    muted: "#FED7AA",
+    inverse: "#1A0F0A",
+    disabled: "#C2410C",
+  },
+  characters: {
+    khota: "#FF6B2C",
+    fahes: "#F59E0B",
+    kholasa: "#FB7185",
+    rasheed: "#F5B642",
+    sada: "#EF4444",
+  },
+};
+
+export const appThemes: Record<AppThemeMode, AppThemeDefinition> = {
+  light: {
+    mode: "light",
+    label: "فاتح",
+    colors: lightThemeColors,
+  },
+  dark: {
+    mode: "dark",
+    label: "ليلي",
+    colors: darkThemeColors,
+  },
+  fire: {
+    mode: "fire",
+    label: "ناري",
+    colors: fireThemeColors,
+  },
+};

@@ -2,12 +2,12 @@ import React from "react";
 import { StyleProp, Text, TextProps, TextStyle } from "react-native";
 
 import { getTextAlign, getWritingDirection } from "../../config/rtl";
+import { useAppTheme } from "../../hooks/useAppTheme";
 import {
   FontWeightKey,
   TextVariantName,
   fontFamilies,
   fontWeights,
-  resolveColor,
   textVariants,
 } from "../../theme";
 
@@ -34,6 +34,7 @@ export const AppText = ({
   weight,
   ...rest
 }: AppTextProps) => {
+  const { resolveColor } = useAppTheme();
   const variantStyle = textVariants[variant];
   const resolvedWeight = weight ? fontWeights[weight] : variantStyle.fontWeight;
   const resolvedFamily = weight ? fontFamilyByWeight[weight] : variantStyle.fontFamily;
