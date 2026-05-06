@@ -4,6 +4,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
+import { AppButton, AppCard, AppText } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
@@ -29,8 +30,23 @@ export const SadaScreen = ({ navigation }: Props) => (
         description="قريبًا سأساعدك بالصوت والمحادثة."
         imageSource={assets.characters.sada.noConnection}
         onAction={() => navigation.navigate("Home")}
-        title="هذه الواجهة تعريفية فقط في Phase A"
+        title="صدى قريبًا"
       />
+
+      <AppCard style={{ gap: spacing.md }} variant="muted">
+        <AppText variant="title" weight="bold">
+          المحاضرات الصوتية قريبًا
+        </AppText>
+        <AppText color="text.secondary" variant="bodySmall">
+          يمكنك رفع مصدر صوتي الآن وحفظه في مصادرك، لكن صدى غير متوفر حاليًا.
+        </AppText>
+        <AppButton
+          fullWidth
+          onPress={() => navigation.navigate("SourceUpload")}
+          title="رفع مصدر صوتي"
+          variant="secondary"
+        />
+      </AppCard>
     </View>
   </AppShell>
 );

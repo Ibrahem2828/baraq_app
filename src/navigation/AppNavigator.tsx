@@ -24,6 +24,10 @@ import { AboutScreen } from "../features/settings/screens/AboutScreen";
 import { PrivacyPolicyScreen } from "../features/settings/screens/PrivacyPolicyScreen";
 import { SettingsScreen } from "../features/settings/screens/SettingsScreen";
 import { TermsScreen } from "../features/settings/screens/TermsScreen";
+import { SourceDetailsScreen } from "../features/sources/screens/SourceDetailsScreen";
+import { SourcesScreen } from "../features/sources/screens/SourcesScreen";
+import { SourceUploadScreen } from "../features/sources/screens/SourceUploadScreen";
+import { SourceUseScreen } from "../features/sources/screens/SourceUseScreen";
 import { StudyPlanCreateScreen } from "../features/studyPlans/screens/StudyPlanCreateScreen";
 import { StudyPlanDetailsScreen } from "../features/studyPlans/screens/StudyPlanDetailsScreen";
 import { StudyPlansScreen } from "../features/studyPlans/screens/StudyPlansScreen";
@@ -65,6 +69,10 @@ export const AppNavigator = () => {
       <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "slide_from_right" }} />
       <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
       <Stack.Screen component={SadaScreen} name="Sada" options={{ title: "صدى", animation: "fade_from_bottom" }} />
+      <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مصادري الدراسية", animation: "slide_from_right" }} />
+      <Stack.Screen component={SourceUploadScreen} name="SourceUpload" options={{ title: "رفع مصدر", animation: "slide_from_right" }} />
+      <Stack.Screen component={SourceDetailsScreen} name="SourceDetails" options={{ title: "تفاصيل المصدر", animation: "slide_from_right" }} />
+      <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
       <Stack.Screen
         component={ProfileSetupScreen}
         name="ProfileSetup"

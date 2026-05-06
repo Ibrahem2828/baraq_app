@@ -1,0 +1,164 @@
+import dayjs from "dayjs";
+
+import type { SourceStatus, SourceType } from "../types";
+
+export const MAX_SOURCE_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+
+export const supportedSourceExtensions = [
+  "pdf",
+  "txt",
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "doc",
+  "docx",
+  "ppt",
+  "pptx",
+  "mp3",
+  "m4a",
+  "wav",
+] as const;
+
+export const inferMimeType = (fileName: string, mimeType?: string | null): string => {
+  if (mimeType?.trim()) {
+    return mimeType;
+  }
+
+  const extension = getFileExtension(fileName);
+
+  const mimeMap: Record<string, string> = {
+    pdf: "application/pdf",
+    txt: "text/plain",
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    doc: "application/msword",
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ppt: "application/vnd.ms-powerpoint",
+    pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    mp3: "audio/mpeg",
+    m4a: "audio/mp4",
+    wav: "audio/wav",
+  };
+
+  return mimeMap[extension] ?? "application/octet-stream";
+};
+
+export const getFileExtension = (fileName?: string | null): string => {
+  if (!fileName) {
+    return "";
+  }
+
+  const extension = fileName.split(".").pop()?.trim().toLowerCase();
+  return extension && extension !== fileName.toLowerCase() ? extension : "";
+};
+
+export const isSupportedSourceFile = (fileName: string, mimeType?: string | null): boolean => {
+  const extension = getFileExtension(fileName);
+
+  if (supportedSourceExtensions.includes(extension as (typeof supportedSourceExtensions)[number])) {
+    return true;
+  }
+
+  if (!mimeType) {
+    return false;
+  }
+
+  return (
+    mimeType === "application/pdf" ||
+    mimeType === "text/plain" ||
+    mimeType.startsWith("image/") ||
+    mimeType.startsWith("audio/") ||
+    mimeType.includes("word") ||
+    mimeType.includes("presentation") ||
+    mimeType.includes("powerpoint")
+  );
+};
+
+export const getSourceTypeFromFile = (
+  fileName?: string | null,
+  fallback?: SourceType,
+): SourceType => {
+  const extension = getFileExtension(fileName);
+
+  if (extension === "pdf") {
+    return "pdf";
+  }
+
+  if (extension === "txt") {
+    return "text";
+  }
+
+  if (["jpg", "jpeg", "png", "webp"].includes(extension)) {
+    return "image";
+  }
+
+  if (["doc", "docx"].includes(extension)) {
+    return "document";
+  }
+
+  if (["ppt", "pptx"].includes(extension)) {
+    return "presentation";
+  }
+
+  if (["mp3", "m4a", "wav"].includes(extension)) {
+    return "audio";
+  }
+
+  return fallback ?? "other";
+};
+
+export const formatFileSize = (bytes?: number | null): string => {
+  if (bytes === undefined || bytes === null || !Number.isFinite(bytes)) {
+    return "غير محدد";
+  }
+
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
+
+  const kb = bytes / 1024;
+  if (kb < 1024) {
+    return `${kb.toFixed(kb >= 100 ? 0 : 1)} KB`;
+  }
+
+  const mb = kb / 1024;
+  return `${mb.toFixed(mb >= 100 ? 0 : 1)} MB`;
+};
+
+export const formatSourceDate = (value?: string | null): string => {
+  if (!value) {
+    return "-";
+  }
+
+  const parsed = dayjs(value);
+  return parsed.isValid() ? parsed.format("YYYY/MM/DD") : value;
+};
+
+export const getSourceTypeLabel = (type: SourceType): string => {
+  const labels: Record<SourceType, string> = {
+    pdf: "PDF",
+    text: "TXT",
+    image: "صورة",
+    document: "Word",
+    presentation: "عرض تقديمي",
+    audio: "صوت",
+    link: "رابط",
+    other: "ملف",
+  };
+
+  return labels[type] ?? labels.other;
+};
+
+export const getSourceStatusLabel = (status: SourceStatus): string => {
+  const labels: Record<SourceStatus, string> = {
+    uploaded: "مرفوع",
+    processing: "قيد المعالجة",
+    ready: "جاهز",
+    failed: "فشل",
+  };
+
+  return labels[status] ?? status;
+};

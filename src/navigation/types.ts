@@ -26,6 +26,10 @@ export type AppStackParamList = {
   Rasheed: undefined;
   Kholasa: undefined;
   Sada: undefined;
+  Sources: undefined;
+  SourceUpload: undefined;
+  SourceDetails: { sourceId: number | string };
+  SourceUse: { sourceId: number | string };
   ProfileSetup: undefined;
   SubjectsSelection: undefined;
   TodayTasks: undefined;

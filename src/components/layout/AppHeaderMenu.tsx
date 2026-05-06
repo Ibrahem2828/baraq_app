@@ -27,6 +27,8 @@ type MenuEntry = {
     | "Khota"
     | "Fahes"
     | "Rasheed"
+    | "Sources"
+    | "SourceUpload"
     | "StudyPlans"
     | "TodayTasks"
     | "WeekPlan"
@@ -75,6 +77,13 @@ export const AppHeaderMenu = () => {
           { label: "مهام اليوم", route: "TodayTasks" },
           { label: "خطة الأسبوع", route: "WeekPlan" },
           { label: "اختباراتي", route: "QuizList" },
+        ],
+      },
+      {
+        title: "مصادري",
+        items: [
+          { label: "مصادري الدراسية", route: "Sources" },
+          { label: "رفع مصدر", route: "SourceUpload" },
         ],
       },
       {

@@ -8,6 +8,7 @@ import { AppBadge, AppButton, AppCard, AppErrorState, AppLoading, AppText } from
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
+import { useStudentSourcesQuery } from "../../sources/api/sourcesQueries";
 import { useStudentProfileQuery } from "../api/profileQueries";
 import { useAuth } from "../../../hooks/useAuth";
 
@@ -17,6 +18,7 @@ export const ProfileScreen = ({ navigation }: Props) => {
   const { user, studentProfile } = useAuth();
   const profileQuery = useStudentProfileQuery();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
+  const sourcesQuery = useStudentSourcesQuery();
 
   if (profileQuery.isLoading || userSubjectsQuery.isLoading) {
     return (
@@ -41,6 +43,7 @@ export const ProfileScreen = ({ navigation }: Props) => {
 
   const resolvedProfile = profileQuery.data ?? studentProfile;
   const selectedSubjects = userSubjectsQuery.data?.results ?? [];
+  const sourcesCount = sourcesQuery.data?.count ?? sourcesQuery.data?.results.length ?? 0;
   const isProfileComplete = Boolean(resolvedProfile?.is_setup_completed);
 
   return (
@@ -63,6 +66,7 @@ export const ProfileScreen = ({ navigation }: Props) => {
               <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
                 <AppBadge label={isProfileComplete ? "مكتمل" : "غير مكتمل"} tone={isProfileComplete ? "green" : "gold"} />
                 <AppBadge label={`${selectedSubjects.length} مواد`} tone="blue" />
+                <AppBadge label={`${sourcesQuery.isError ? 0 : sourcesCount} مصادر`} tone="purple" />
               </View>
             </View>
           </View>
@@ -122,6 +126,18 @@ export const ProfileScreen = ({ navigation }: Props) => {
               </AppText>
             ))
           )}
+        </AppCard>
+
+        <AppCard style={{ gap: spacing.md }} variant="default">
+          <AppText variant="title" weight="bold">
+            مصادري الدراسية
+          </AppText>
+          <AppText color="text.secondary" variant="bodySmall">
+            {sourcesQuery.isError
+              ? "تعذر تحميل عدد المصادر الآن."
+              : `لديك ${sourcesCount} مصادر محفوظة.`}
+          </AppText>
+          <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="فتح مصادري" variant="secondary" />
         </AppCard>
 
         <View style={{ gap: spacing.md }}>

@@ -1,0 +1,212 @@
+import React, { useState } from "react";
+import { Alert, Image, Linking, View } from "react-native";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
+import {
+  AppButton,
+  AppCard,
+  AppErrorState,
+  AppLoading,
+  AppSuccessState,
+  AppText,
+} from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { AppStackParamList } from "../../../navigation/types";
+import { spacing } from "../../../theme";
+import { SourceFileMeta, SourceStatusBadge, SourceTypeBadge } from "../components";
+import {
+  useDeleteStudentSourceMutation,
+  useProcessStudentSourceMutation,
+  useStudentSourceQuery,
+} from "../api/sourcesQueries";
+
+type Props = NativeStackScreenProps<AppStackParamList, "SourceDetails">;
+
+export const SourceDetailsScreen = ({ navigation, route }: Props) => {
+  const { sourceId } = route.params;
+  const sourceQuery = useStudentSourceQuery(sourceId);
+  const processMutation = useProcessStudentSourceMutation();
+  const deleteMutation = useDeleteStudentSourceMutation();
+  const [processMessage, setProcessMessage] = useState<string | null>(null);
+
+  const source = sourceQuery.data;
+  const canProcess = source?.status === "uploaded" || source?.status === "failed";
+
+  const processSource = async () => {
+    setProcessMessage(null);
+
+    try {
+      const response = await processMutation.mutateAsync(sourceId);
+      setProcessMessage(response.message || "تم إرسال المصدر للمعالجة.");
+      await sourceQuery.refetch();
+    } catch {
+      // The normalized message is rendered from processMutation.error.
+    }
+  };
+
+  const confirmDelete = () => {
+    Alert.alert("هل تريد حذف هذا المصدر؟", "سيتم حذف المصدر من قائمتك.", [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "حذف المصدر",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteMutation.mutateAsync(sourceId);
+            navigation.replace("Sources");
+          } catch {
+            // The normalized message is rendered from deleteMutation.error.
+          }
+        },
+      },
+    ]);
+  };
+
+  const openFile = async () => {
+    if (!source?.file_url) {
+      Alert.alert("فتح الملف", "فتح الملف داخل التطبيق سيتوفر قريبًا.");
+      return;
+    }
+
+    const canOpen = await Linking.canOpenURL(source.file_url);
+    if (canOpen) {
+      await Linking.openURL(source.file_url);
+    } else {
+      Alert.alert("فتح الملف", "تعذر فتح رابط الملف على هذا الجهاز.");
+    }
+  };
+
+  if (sourceQuery.isLoading) {
+    return (
+      <AppShell backgroundColor="surface.background">
+        <AppLoading label="جاري تحميل تفاصيل المصدر..." size="large" style={{ flex: 1 }} />
+      </AppShell>
+    );
+  }
+
+  if (sourceQuery.isError || !source) {
+    return (
+      <AppShell backgroundColor="surface.background">
+        <AppErrorState
+          description={sourceQuery.error?.message ?? "تعذر العثور على المصدر."}
+          imageSource={assets.empty.apiError}
+          onAction={() => void sourceQuery.refetch()}
+          title="تعذر تحميل المصدر"
+        />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell backgroundColor="surface.background" scroll>
+      <View style={{ gap: spacing["2xl"] }}>
+        <AppCard style={{ gap: spacing.lg }} variant="elevated">
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
+            <Image
+              resizeMode="contain"
+              source={assets.characters.rasheed.advice}
+              style={{ width: 84, height: 84 }}
+            />
+            <View style={{ flex: 1, gap: spacing.sm }}>
+              <AppText variant="h2" weight="bold">
+                {source.title}
+              </AppText>
+              {source.description ? (
+                <AppText color="text.secondary" variant="body">
+                  {source.description}
+                </AppText>
+              ) : null}
+              <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+                <SourceTypeBadge type={source.source_type} />
+                <SourceStatusBadge status={source.status} />
+              </View>
+            </View>
+          </View>
+        </AppCard>
+
+        <AppCard style={{ gap: spacing.md }} variant="default">
+          <AppText variant="title" weight="bold">
+            بيانات الملف
+          </AppText>
+          <SourceFileMeta source={source} />
+        </AppCard>
+
+        {source.extracted_text_preview ? (
+          <AppCard style={{ gap: spacing.md }} variant="muted">
+            <AppText variant="title" weight="bold">
+              معاينة النص المستخرج
+            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">
+              {source.extracted_text_preview}
+            </AppText>
+          </AppCard>
+        ) : null}
+
+        {source.processing_error ? (
+          <AppErrorState
+            compact
+            description={source.processing_error}
+            title="رسالة المعالجة"
+          />
+        ) : null}
+
+        {processMessage ? (
+          <AppSuccessState
+            compact
+            description={processMessage}
+            title="تمت معالجة الطلب"
+          />
+        ) : null}
+
+        {processMutation.isError ? (
+          <AppErrorState
+            compact
+            description={processMutation.error.message}
+            title="تعذر معالجة المصدر"
+          />
+        ) : null}
+
+        {deleteMutation.isError ? (
+          <AppErrorState
+            compact
+            description={deleteMutation.error.message}
+            title="تعذر حذف المصدر"
+          />
+        ) : null}
+
+        <View style={{ gap: spacing.sm }}>
+          {canProcess ? (
+            <AppButton
+              fullWidth
+              loading={processMutation.isPending}
+              onPress={processSource}
+              title="معالجة المصدر"
+            />
+          ) : null}
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("SourceUse", { sourceId })}
+            title="استخدام مع الشخصيات"
+            variant="secondary"
+          />
+          <AppButton fullWidth onPress={openFile} title="فتح الملف" variant="ghost" />
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("Sources")}
+            title="العودة إلى مصادري"
+            variant="secondary"
+          />
+          <AppButton
+            fullWidth
+            loading={deleteMutation.isPending}
+            onPress={confirmDelete}
+            title="حذف المصدر"
+            variant="danger"
+          />
+        </View>
+      </View>
+    </AppShell>
+  );
+};

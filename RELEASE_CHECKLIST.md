@@ -14,6 +14,7 @@
   - `src/assets/icons/app_icon_adaptive_background.png`
   - `src/assets/logos/logo_baraq_primary.png`
 - Run `npm run typecheck`
+- Verify Student Sources upload uses JWT and does not send `user` in the body
 
 ## Flow Verification
 
@@ -38,6 +39,13 @@
 - Profile
 - Settings
 - Logout
+- Student Sources list
+- Source upload for TXT/PDF/image/Word/PowerPoint/audio
+- Source details, process, use with characters, and delete
+- Khota source-to-plan result opens study plan details when backend returns an id
+- Fahes source-to-quiz result opens quiz details when backend returns an id
+- Rasheed advice is displayed from backend response
+- Kholasa and Sada remain coming-soon states
 
 ## Build Verification
 
@@ -45,6 +53,7 @@
 - Run `npm run typecheck`
 - Run `npx expo-doctor`
 - Run `npx expo export --platform android --output-dir .expo-export-check`
+- For sources verification, run `npx expo export --platform android --output-dir .expo-export-check-sources`
 - Run `eas build --platform android --profile preview --clear-cache`
 
 ## Edge Cases
@@ -53,3 +62,8 @@
 - Invalid token
 - API down
 - Empty states for tasks, plans, quizzes, and subjects
+- Empty sources list
+- Unsupported source file type
+- Source file larger than 25MB
+- Source without selected subject
+- Capabilities response missing or feature unavailable

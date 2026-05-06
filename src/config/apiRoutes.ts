@@ -56,6 +56,18 @@ export const apiRoutes = {
     list: "/api/question-bank/",
     detail: (id: ResourceId) => withId("/api/question-bank/", id),
   },
+  studentSources: {
+    list: "/api/student-sources/",
+    detail: (id: ResourceId) => withId("/api/student-sources/", id),
+    process: (id: ResourceId) => `${withId("/api/student-sources/", id)}process/`,
+    capabilities: (id: ResourceId) => `${withId("/api/student-sources/", id)}capabilities/`,
+    useWithCharacter: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-character/`,
+    useWithKhota: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-khota/`,
+    useWithFahes: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-fahes/`,
+    useWithRasheed: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-rasheed/`,
+    useWithKholasa: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-kholasa/`,
+    useWithSada: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-sada/`,
+  },
   aiGateway: {
     status: "/api/ai-gateway/status/",
     health: "/api/ai-gateway/health/",

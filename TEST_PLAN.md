@@ -59,6 +59,23 @@
 - Review result details and explanations
 - Abandon in-progress attempt
 
+## Student Sources Tests
+
+- Open Student Sources from Home and AppHeaderMenu
+- Confirm empty state appears when there are no sources
+- Upload a small TXT file with title and no subject
+- Upload PDF, image, Word, PowerPoint, and audio samples within 25MB
+- Confirm file larger than 25MB is blocked before upload when size is available
+- Confirm unsupported extensions show a clear message
+- Open source details and process the source
+- Confirm backend process message is shown clearly
+- Open use-with-characters screen and load capabilities
+- Use source with Rasheed and confirm advice is displayed
+- Use source with Khota and open study plan details if backend returns a plan id
+- Use source with Fahes and open quiz details if backend returns a quiz id
+- Confirm Kholasa and Sada show coming-soon messages without error styling
+- Delete a source and return to the list
+
 ## Profile and Settings Tests
 
 - Open profile screen

@@ -78,6 +78,19 @@ npx expo run:android
 
 ## Validation
 
+## Student Sources Frontend
+
+Student Sources is wired to the protected backend endpoints under `/api/student-sources/` through `apiClient` and `apiRoutes`.
+
+- Students can upload PDF, TXT, images, Word, PowerPoint, and audio files up to 25MB.
+- Upload uses `multipart/form-data` with `title`, optional `description`, optional `subject`, and `file`; the frontend does not send `user`.
+- Sources can be listed, opened, processed, deleted, and used with characters.
+- Khota can create a study plan from a source when the backend returns a plan/result id.
+- Fahes can create a quiz from a source when the backend returns a quiz/result id.
+- Rasheed displays study advice returned by the backend.
+- Kholasa and Sada are shown as coming soon only and are not presented as working AI features.
+- The feature requires a valid JWT; auth and refresh-token handling remain centralized in `apiClient`.
+
 Type check:
 
 ```bash

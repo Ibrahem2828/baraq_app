@@ -395,6 +395,40 @@ export const HomeScreen = ({ navigation }: Props) => {
               />
             </View>
           </AppCard>
+
+          <AppCard style={{ gap: spacing.lg }} variant="elevated">
+            <View
+              style={{
+                flexDirection: getDirectionalRow(),
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: spacing.md,
+              }}
+            >
+              <View style={{ gap: spacing.xs, flex: 1 }}>
+                <AppText variant="title" weight="bold">
+                  مصادري الدراسية
+                </AppText>
+                <AppText color="text.secondary" variant="bodySmall">
+                  ارفع كتابك أو محاضرتك، واجعل خُطى وفاحص ورشيد يساعدونك منها.
+                </AppText>
+              </View>
+              <Image
+                resizeMode="contain"
+                source={assets.characters.rasheed.pointing}
+                style={{ width: 74, height: 74 }}
+              />
+            </View>
+            <View style={{ gap: spacing.sm }}>
+              <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="مصادري" />
+              <AppButton
+                fullWidth
+                onPress={() => navigation.navigate("SourceUpload")}
+                title="رفع مصدر"
+                variant="secondary"
+              />
+            </View>
+          </AppCard>
         </View>
 
         <View style={{ gap: spacing.md }}>

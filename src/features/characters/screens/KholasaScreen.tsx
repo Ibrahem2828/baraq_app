@@ -4,6 +4,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
+import { AppButton, AppCard, AppText } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
@@ -29,8 +30,23 @@ export const KholasaScreen = ({ navigation }: Props) => (
         description="قريبًا سأساعدك في تلخيص الدروس والمراجعة السريعة."
         imageSource={assets.characters.kholasa.empty}
         onAction={() => navigation.navigate("Home")}
-        title="هذه الواجهة تعريفية فقط في Phase A"
+        title="خلاصة قريبًا"
       />
+
+      <AppCard style={{ gap: spacing.md }} variant="muted">
+        <AppText variant="title" weight="bold">
+          تلخيص المصادر قريبًا
+        </AppText>
+        <AppText color="text.secondary" variant="bodySmall">
+          يمكنك رفع مصادرك الآن، لكن التلخيص عبر خلاصة غير متوفر حاليًا.
+        </AppText>
+        <AppButton
+          fullWidth
+          onPress={() => navigation.navigate("Sources")}
+          title="مصادري"
+          variant="secondary"
+        />
+      </AppCard>
     </View>
   </AppShell>
 );

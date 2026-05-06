@@ -54,6 +54,14 @@ export const FahesScreen = ({ navigation }: Props) => {
             onPress={() => navigation.navigate("QuizCreate")}
             title="اختبار جديد"
           />
+          <CharacterActionCard
+            actionLabel="اختيار مصدر"
+            description="اختر مصدرًا محفوظًا ليحاول فاحص تجهيز اختبار مناسب منه."
+            onPress={() => navigation.navigate("Sources")}
+            onSecondaryAction={() => navigation.navigate("SourceUpload")}
+            secondaryActionLabel="رفع مصدر"
+            title="أنشئ اختبارًا من مصدرك"
+          />
         </View>
 
         <View style={{ gap: spacing.md }}>
