@@ -27,9 +27,13 @@ export type AppStackParamList = {
   Kholasa: undefined;
   Sada: undefined;
   Sources: undefined;
-  SourceUpload: undefined;
+  SourceUpload: { collectionId?: number | string } | undefined;
   SourceDetails: { sourceId: number | string };
   SourceUse: { sourceId: number | string };
+  CollectionCreate: undefined;
+  CollectionDetails: { collectionId: number | string };
+  CollectionEdit: { collectionId: number | string };
+  CollectionUse: { collectionId: number | string };
   ProfileSetup: undefined;
   SubjectsSelection: undefined;
   TodayTasks: undefined;

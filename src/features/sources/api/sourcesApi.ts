@@ -41,6 +41,10 @@ export const uploadStudentSource = async (
     formData.append("subject", String(payload.subject));
   }
 
+  if (payload.collection !== undefined && payload.collection !== null && String(payload.collection).length > 0) {
+    formData.append("collection", String(payload.collection));
+  }
+
   formData.append("file", payload.file as unknown as Blob);
 
   const response = await apiClient.post<StudentSourceDetail>(apiRoutes.studentSources.list, formData, {

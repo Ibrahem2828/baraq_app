@@ -407,10 +407,10 @@ export const HomeScreen = ({ navigation }: Props) => {
             >
               <View style={{ gap: spacing.xs, flex: 1 }}>
                 <AppText variant="title" weight="bold">
-                  مصادري الدراسية
+                  مكتبتي الدراسية
                 </AppText>
                 <AppText color="text.secondary" variant="bodySmall">
-                  ارفع كتابك أو محاضرتك، واجعل خُطى وفاحص ورشيد يساعدونك منها.
+                  نظّم ملفاتك ومحاضراتك في مجلدات، واستخدمها مع خُطى وفاحص ورشيد.
                 </AppText>
               </View>
               <Image
@@ -420,7 +420,7 @@ export const HomeScreen = ({ navigation }: Props) => {
               />
             </View>
             <View style={{ gap: spacing.sm }}>
-              <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="مصادري" />
+              <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="فتح المكتبة" />
               <AppButton
                 fullWidth
                 onPress={() => navigation.navigate("SourceUpload")}

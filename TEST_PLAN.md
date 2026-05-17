@@ -61,20 +61,32 @@
 
 ## Student Sources Tests
 
-- Open Student Sources from Home and AppHeaderMenu
-- Confirm empty state appears when there are no sources
+- Open مكتبتي الدراسية from Home and AppHeaderMenu
+- Confirm empty state appears when there are no folders and no sources
+- Create a folder named الرياضيات
+- Open the الرياضيات folder and confirm folder stats render
+- Upload a small TXT file inside the الرياضيات folder
+- Confirm the source appears in the folder sources list
+- Upload a source without a folder
 - Upload a small TXT file with title and no subject
 - Upload PDF, image, Word, PowerPoint, and audio samples within 25MB
 - Confirm file larger than 25MB is blocked before upload when size is available
 - Confirm unsupported extensions show a clear message
+- Confirm a file without a valid extension is blocked before upload
 - Open source details and process the source
+- Confirm source details show the folder name and can open the folder when linked
 - Confirm backend process message is shown clearly
 - Open use-with-characters screen and load capabilities
 - Use source with Rasheed and confirm advice is displayed
 - Use source with Khota and open study plan details if backend returns a plan id
 - Use source with Fahes and open quiz details if backend returns a quiz id
+- Use folder with Rasheed and confirm advice is displayed
+- Use folder with Khota and open study plan details if backend returns a plan id
+- Use folder with Fahes and open quiz details if backend returns a quiz id
 - Confirm Kholasa and Sada show coming-soon messages without error styling
 - Delete a source and return to the list
+- Edit a folder name/description/color/icon
+- Delete or archive a test folder according to backend behavior
 
 ## Profile and Settings Tests
 

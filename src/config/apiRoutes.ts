@@ -68,6 +68,18 @@ export const apiRoutes = {
     useWithKholasa: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-kholasa/`,
     useWithSada: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-sada/`,
   },
+  studentSourceCollections: {
+    list: "/api/student-source-collections/",
+    detail: (id: ResourceId) => withId("/api/student-source-collections/", id),
+    sources: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}sources/`,
+    capabilities: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}capabilities/`,
+    useWithCharacter: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-character/`,
+    useWithKhota: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-khota/`,
+    useWithFahes: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-fahes/`,
+    useWithRasheed: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-rasheed/`,
+    useWithKholasa: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-kholasa/`,
+    useWithSada: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-sada/`,
+  },
   aiGateway: {
     status: "/api/ai-gateway/status/",
     health: "/api/ai-gateway/health/",

@@ -55,8 +55,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <AppButton fullWidth onPress={() => navigation.navigate("CharactersHub")} title="الشخصيات" variant="secondary" />
-          <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="مصادري الدراسية" variant="secondary" />
-          <AppButton fullWidth onPress={() => navigation.navigate("SourceUpload")} title="رفع مصدر" variant="secondary" />
+          <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="مكتبتي الدراسية" variant="secondary" />
           <AppButton fullWidth onPress={() => navigation.navigate("Profile")} title="الملف الشخصي" variant="secondary" />
           <AppButton
             fullWidth

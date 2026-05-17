@@ -24,6 +24,10 @@ import { AboutScreen } from "../features/settings/screens/AboutScreen";
 import { PrivacyPolicyScreen } from "../features/settings/screens/PrivacyPolicyScreen";
 import { SettingsScreen } from "../features/settings/screens/SettingsScreen";
 import { TermsScreen } from "../features/settings/screens/TermsScreen";
+import { CollectionCreateScreen } from "../features/sources/screens/CollectionCreateScreen";
+import { CollectionDetailsScreen } from "../features/sources/screens/CollectionDetailsScreen";
+import { CollectionEditScreen } from "../features/sources/screens/CollectionEditScreen";
+import { CollectionUseScreen } from "../features/sources/screens/CollectionUseScreen";
 import { SourceDetailsScreen } from "../features/sources/screens/SourceDetailsScreen";
 import { SourcesScreen } from "../features/sources/screens/SourcesScreen";
 import { SourceUploadScreen } from "../features/sources/screens/SourceUploadScreen";
@@ -69,10 +73,14 @@ export const AppNavigator = () => {
       <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "slide_from_right" }} />
       <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
       <Stack.Screen component={SadaScreen} name="Sada" options={{ title: "صدى", animation: "fade_from_bottom" }} />
-      <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مصادري الدراسية", animation: "slide_from_right" }} />
+      <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مكتبتي الدراسية", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceUploadScreen} name="SourceUpload" options={{ title: "رفع مصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceDetailsScreen} name="SourceDetails" options={{ title: "تفاصيل المصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
+      <Stack.Screen component={CollectionCreateScreen} name="CollectionCreate" options={{ title: "إنشاء مجلد", animation: "slide_from_right" }} />
+      <Stack.Screen component={CollectionDetailsScreen} name="CollectionDetails" options={{ title: "تفاصيل المجلد", animation: "slide_from_right" }} />
+      <Stack.Screen component={CollectionEditScreen} name="CollectionEdit" options={{ title: "تعديل المجلد", animation: "slide_from_right" }} />
+      <Stack.Screen component={CollectionUseScreen} name="CollectionUse" options={{ title: "استخدام المجلد", animation: "slide_from_right" }} />
       <Stack.Screen
         component={ProfileSetupScreen}
         name="ProfileSetup"

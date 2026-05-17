@@ -120,9 +120,15 @@ export const useUploadStudentSourceMutation = () => {
 
   return useMutation<StudentSourceDetail, NormalizedApiError, UploadStudentSourcePayload>({
     mutationFn: (payload) => normalizeMutation(() => uploadStudentSource(payload)),
-    onSuccess: (source) => {
+    onSuccess: (source, payload) => {
       queryClient.setQueryData(sourceQueryKeys.detail(source.id), source);
       void queryClient.invalidateQueries({ queryKey: sourceQueryKeys.lists() });
+      const collectionId = source.collection_id ?? payload.collection;
+      if (collectionId !== undefined && collectionId !== null) {
+        void queryClient.invalidateQueries({ queryKey: ["studentSourceCollections", "list"] });
+        void queryClient.invalidateQueries({ queryKey: ["studentSourceCollections", "detail", collectionId] });
+        void queryClient.invalidateQueries({ queryKey: ["studentSourceCollections", "sources", collectionId] });
+      }
     },
   });
 };

@@ -15,7 +15,7 @@ import {
 import { getDirectionalRow } from "../../../config/rtl";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { SourceCharacterActions, SourceStatusBadge, SourceTypeBadge } from "../components";
+import { LibraryCharacterActions, SourceStatusBadge, SourceTypeBadge } from "../components";
 import {
   useStudentSourceCapabilitiesQuery,
   useStudentSourceQuery,
@@ -224,10 +224,15 @@ export const SourceUseScreen = ({ navigation, route }: Props) => {
           />
         ) : null}
 
-        <SourceCharacterActions
+        <LibraryCharacterActions
           capabilities={capabilities}
-          onUse={(character) => void runCharacter(character)}
+          onUseFahes={() => void runCharacter("fahes")}
+          onUseKhota={() => void runCharacter("khota")}
+          onUseKholasa={() => void runCharacter("kholasa")}
+          onUseRasheed={() => void runCharacter("rasheed")}
+          onUseSada={() => void runCharacter("sada")}
           pendingCharacter={pendingCharacter}
+          targetType="source"
         />
 
         {localNotice ? (

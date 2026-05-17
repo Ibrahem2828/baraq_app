@@ -38,12 +38,12 @@ export const KholasaScreen = ({ navigation }: Props) => (
           تلخيص المصادر قريبًا
         </AppText>
         <AppText color="text.secondary" variant="bodySmall">
-          يمكنك رفع مصادرك الآن، لكن التلخيص عبر خلاصة غير متوفر حاليًا.
+          تلخيص المصادر قريبًا. يمكنك تنظيم مصادر الدراسة من المكتبة الآن.
         </AppText>
         <AppButton
           fullWidth
           onPress={() => navigation.navigate("Sources")}
-          title="مصادري"
+          title="فتح مكتبتي"
           variant="secondary"
         />
       </AppCard>

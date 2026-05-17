@@ -38,12 +38,12 @@ export const SadaScreen = ({ navigation }: Props) => (
           المحاضرات الصوتية قريبًا
         </AppText>
         <AppText color="text.secondary" variant="bodySmall">
-          يمكنك رفع مصدر صوتي الآن وحفظه في مصادرك، لكن صدى غير متوفر حاليًا.
+          المحاضرات الصوتية قريبًا. يمكنك تنظيم مصادر الدراسة من المكتبة الآن.
         </AppText>
         <AppButton
           fullWidth
-          onPress={() => navigation.navigate("SourceUpload")}
-          title="رفع مصدر صوتي"
+          onPress={() => navigation.navigate("Sources")}
+          title="فتح مكتبتي"
           variant="secondary"
         />
       </AppCard>

@@ -1,0 +1,164 @@
+import React from "react";
+import { Alert, View } from "react-native";
+import { NativeStackScreenProps } from "@react-navigation/native-stack";
+
+import { assets } from "../../../assets/assets";
+import { AppShell } from "../../../components/layout";
+import { AppButton, AppCard, AppEmptyState, AppErrorState, AppLoading, AppText } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { AppStackParamList } from "../../../navigation/types";
+import { spacing } from "../../../theme";
+import { CollectionStats, SourceCard } from "../components";
+import {
+  useDeleteSourceCollectionMutation,
+  useSourceCollectionQuery,
+  useSourceCollectionSourcesQuery,
+} from "../api/sourceCollectionsQueries";
+import { getCollectionSources } from "../utils/sourceFormatters";
+
+type Props = NativeStackScreenProps<AppStackParamList, "CollectionDetails">;
+
+export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
+  const { collectionId } = route.params;
+  const collectionQuery = useSourceCollectionQuery(collectionId);
+  const sourcesQuery = useSourceCollectionSourcesQuery(collectionId);
+  const deleteMutation = useDeleteSourceCollectionMutation();
+
+  const collection = collectionQuery.data;
+  const queriedSources = getCollectionSources(sourcesQuery.data);
+  const sources = queriedSources.length > 0 ? queriedSources : collection?.sources ?? [];
+
+  const confirmDelete = () => {
+    Alert.alert("هل تريد حذف هذا المجلد؟", "سيتم حذف المجلد من مكتبتك. تأكد من سلوك الباك مع المصادر داخله قبل الحذف.", [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "حذف المجلد",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteMutation.mutateAsync(collectionId);
+            navigation.replace("Sources");
+          } catch {
+            // Rendered below.
+          }
+        },
+      },
+    ]);
+  };
+
+  if (collectionQuery.isLoading) {
+    return (
+      <AppShell backgroundColor="surface.background">
+        <AppLoading label="جاري تحميل المجلد..." size="large" style={{ flex: 1 }} />
+      </AppShell>
+    );
+  }
+
+  if (collectionQuery.isError || !collection) {
+    return (
+      <AppShell backgroundColor="surface.background">
+        <AppErrorState
+          description={collectionQuery.error?.message ?? "تعذر العثور على المجلد."}
+          imageSource={assets.empty.apiError}
+          onAction={() => void collectionQuery.refetch()}
+          title="تعذر تحميل المجلد"
+        />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell backgroundColor="surface.background" scroll>
+      <View style={{ gap: spacing["2xl"] }}>
+        <AppCard style={{ gap: spacing.md }} variant="elevated">
+          <View style={{ gap: spacing.sm }}>
+            <AppText variant="h2" weight="bold">
+              {collection.name}
+            </AppText>
+            {collection.description ? (
+              <AppText color="text.secondary" variant="body">
+                {collection.description}
+              </AppText>
+            ) : null}
+            {collection.subject_name ? (
+              <AppText color="text.muted" variant="caption">
+                المادة: {collection.subject_name}
+              </AppText>
+            ) : null}
+          </View>
+        </AppCard>
+
+        <CollectionStats collection={collection} />
+
+        <View style={{ gap: spacing.sm }}>
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("SourceUpload", { collectionId })}
+            title="رفع مصدر داخل هذا المجلد"
+          />
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("CollectionUse", { collectionId })}
+            title="استخدام مع الشخصيات"
+            variant="secondary"
+          />
+          <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm }}>
+            <View style={{ flex: 1 }}>
+              <AppButton
+                fullWidth
+                onPress={() => navigation.navigate("CollectionEdit", { collectionId })}
+                title="تعديل"
+                variant="ghost"
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppButton
+                fullWidth
+                loading={deleteMutation.isPending}
+                onPress={confirmDelete}
+                title="حذف"
+                variant="danger"
+              />
+            </View>
+          </View>
+        </View>
+
+        {deleteMutation.isError ? (
+          <AppErrorState compact description={deleteMutation.error.message} title="تعذر حذف المجلد" />
+        ) : null}
+
+        <View style={{ gap: spacing.md }}>
+          <AppText variant="title" weight="bold">
+            مصادر المجلد
+          </AppText>
+          {sourcesQuery.isLoading ? (
+            <AppLoading label="جاري تحميل مصادر المجلد..." />
+          ) : sourcesQuery.isError ? (
+            <AppErrorState
+              compact
+              description={sourcesQuery.error.message}
+              onAction={() => void sourcesQuery.refetch()}
+              title="تعذر تحميل مصادر المجلد"
+            />
+          ) : sources.length === 0 ? (
+            <AppEmptyState
+              compact
+              actionLabel="رفع أول مصدر"
+              description="هذا المجلد فارغ. ارفع ملفًا أو محاضرة ليبدأ برّاق باستخدامها."
+              onAction={() => navigation.navigate("SourceUpload", { collectionId })}
+              title="هذا المجلد فارغ"
+            />
+          ) : (
+            sources.map((source) => (
+              <SourceCard
+                key={source.id}
+                onPress={() => navigation.navigate("SourceDetails", { sourceId: source.id })}
+                source={source}
+              />
+            ))
+          )}
+        </View>
+      </View>
+    </AppShell>
+  );
+};

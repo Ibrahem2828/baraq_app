@@ -72,12 +72,10 @@ export const RasheedScreen = ({ navigation }: Props) => {
             title="حسابك"
           />
           <CharacterActionCard
-            actionLabel="رفع مصدر"
-            description="ارفع مصدرًا دراسيًا ليقدم لك رشيد إرشادات مناسبة حوله."
-            onPress={() => navigation.navigate("SourceUpload")}
-            onSecondaryAction={() => navigation.navigate("Sources")}
-            secondaryActionLabel="مصادري"
-            title="إرشادات من مصادرك"
+            actionLabel="فتح مكتبتي"
+            description="نظّم مصادر مادة كاملة في مجلد، ثم استخدم المجلد مع رشيد."
+            onPress={() => navigation.navigate("Sources")}
+            title="نظّم مصادر مادة كاملة"
           />
         </View>
 

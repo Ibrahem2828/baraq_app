@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 
-import type { SourceStatus, SourceType } from "../types";
+import type { SourceStatus, SourceType, StudentSource } from "../types";
 
 export const MAX_SOURCE_FILE_SIZE_BYTES = 25 * 1024 * 1024;
 
@@ -135,6 +135,16 @@ export const formatSourceDate = (value?: string | null): string => {
 
   const parsed = dayjs(value);
   return parsed.isValid() ? parsed.format("YYYY/MM/DD") : value;
+};
+
+export const getCollectionSources = (
+  value?: StudentSource[] | { results?: StudentSource[] } | null,
+): StudentSource[] => {
+  if (!value) {
+    return [];
+  }
+
+  return Array.isArray(value) ? value : value.results ?? [];
 };
 
 export const getSourceTypeLabel = (type: SourceType): string => {

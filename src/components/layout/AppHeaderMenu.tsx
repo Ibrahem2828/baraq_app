@@ -80,9 +80,9 @@ export const AppHeaderMenu = () => {
         ],
       },
       {
-        title: "مصادري",
+        title: "مكتبتي",
         items: [
-          { label: "مصادري الدراسية", route: "Sources" },
+          { label: "مكتبتي الدراسية", route: "Sources" },
           { label: "رفع مصدر", route: "SourceUpload" },
         ],
       },

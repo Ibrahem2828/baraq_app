@@ -62,12 +62,10 @@ export const KhotaScreen = ({ navigation }: Props) => {
             title="الخطط"
           />
           <CharacterActionCard
-            actionLabel="اختيار مصدر"
-            description="اختر كتابًا أو محاضرة محفوظة ليحاول خُطى إنشاء خطة مذاكرة منها."
+            actionLabel="اختيار من مكتبتي"
+            description="حوّل مجلدًا دراسيًا كاملًا إلى خطة مذاكرة من شاشة المكتبة."
             onPress={() => navigation.navigate("Sources")}
-            onSecondaryAction={() => navigation.navigate("SourceUpload")}
-            secondaryActionLabel="رفع مصدر"
-            title="أنشئ خطة من مصادرك"
+            title="حوّل مجلدًا دراسيًا إلى خطة"
           />
         </View>
 

@@ -36,6 +36,9 @@ const extractFieldErrorMessage = (value: unknown): string | undefined => {
   return asNonEmptyString(value);
 };
 
+const isGenericValidationMessage = (value?: string): boolean =>
+  !value ? false : ["validation error", "invalid input", "bad request"].includes(value.trim().toLowerCase());
+
 export const normalizeApiError = (error: unknown): NormalizedApiError => {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status;
@@ -72,14 +75,14 @@ export const normalizeApiError = (error: unknown): NormalizedApiError => {
     if (isRecord(data)) {
       const nestedErrors = data.errors ?? data;
       const fieldErrorMessage = extractFieldErrorMessage(nestedErrors);
+      const explicitMessage =
+        asNonEmptyString(data.detail) ?? asNonEmptyString(data.error) ?? asNonEmptyString(data.message);
+      const genericMessage = isGenericValidationMessage(explicitMessage);
 
       return {
-        message:
-          asNonEmptyString(data.message) ??
-          asNonEmptyString(data.detail) ??
-          asNonEmptyString(data.error) ??
-          fieldErrorMessage ??
-          DEFAULT_ERROR_MESSAGE,
+        message: genericMessage
+          ? fieldErrorMessage ?? explicitMessage ?? DEFAULT_ERROR_MESSAGE
+          : explicitMessage ?? fieldErrorMessage ?? DEFAULT_ERROR_MESSAGE,
         code: asNonEmptyString(data.code) ?? error.code,
         status,
         errors: nestedErrors,

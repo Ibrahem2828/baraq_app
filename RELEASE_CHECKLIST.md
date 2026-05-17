@@ -15,6 +15,7 @@
   - `src/assets/logos/logo_baraq_primary.png`
 - Run `npm run typecheck`
 - Verify Student Sources upload uses JWT and does not send `user` in the body
+- Verify مكتبتي الدراسية collection routes are present in `apiRoutes` and old source routes are unchanged
 
 ## Flow Verification
 
@@ -40,6 +41,11 @@
 - Settings
 - Logout
 - Student Sources list
+- Library home shows one clear create-folder CTA and one upload-source CTA
+- Create a source folder/project
+- Open source folder details
+- Upload source inside a folder
+- Use folder with Khota, Fahes, and Rasheed when backend capabilities allow it
 - Source upload for TXT/PDF/image/Word/PowerPoint/audio
 - Source details, process, use with characters, and delete
 - Khota source-to-plan result opens study plan details when backend returns an id
@@ -66,4 +72,7 @@
 - Unsupported source file type
 - Source file larger than 25MB
 - Source without selected subject
+- Source without selected folder
+- Folder with no sources
 - Capabilities response missing or feature unavailable
+- Upload validation errors from `file`, `title`, `detail`, and `non_field_errors`

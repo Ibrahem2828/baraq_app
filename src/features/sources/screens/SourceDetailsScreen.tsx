@@ -33,6 +33,11 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
 
   const source = sourceQuery.data;
   const canProcess = source?.status === "uploaded" || source?.status === "failed";
+  const collectionId =
+    source?.collection_id ??
+    (typeof source?.collection === "string" || typeof source?.collection === "number"
+      ? source.collection
+      : undefined);
 
   const processSource = async () => {
     setProcessMessage(null);
@@ -55,6 +60,10 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
         onPress: async () => {
           try {
             await deleteMutation.mutateAsync(sourceId);
+            if (collectionId) {
+              navigation.replace("CollectionDetails", { collectionId });
+              return;
+            }
             navigation.replace("Sources");
           } catch {
             // The normalized message is rendered from deleteMutation.error.
@@ -104,11 +113,7 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
-            <Image
-              resizeMode="contain"
-              source={assets.characters.rasheed.advice}
-              style={{ width: 84, height: 84 }}
-            />
+            <Image resizeMode="contain" source={assets.characters.rasheed.advice} style={{ width: 84, height: 84 }} />
             <View style={{ flex: 1, gap: spacing.sm }}>
               <AppText variant="h2" weight="bold">
                 {source.title}
@@ -131,7 +136,34 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
             بيانات الملف
           </AppText>
           <SourceFileMeta source={source} />
+          {source.collection_name ? (
+            <View style={{ gap: spacing.xs }}>
+              <AppText variant="label" weight="medium">
+                المجلد
+              </AppText>
+              <AppText color="text.secondary" variant="bodySmall">
+                {source.collection_name}
+              </AppText>
+            </View>
+          ) : null}
         </AppCard>
+
+        {collectionId ? (
+          <AppCard style={{ gap: spacing.md }} variant="muted">
+            <AppText variant="title" weight="bold">
+              هذا المصدر داخل مجلد
+            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">
+              يمكنك استخدام هذا المصدر وحده أو استخدام المجلد كاملًا.
+            </AppText>
+            <AppButton
+              fullWidth
+              onPress={() => navigation.navigate("CollectionDetails", { collectionId })}
+              title="فتح المجلد"
+              variant="secondary"
+            />
+          </AppCard>
+        ) : null}
 
         {source.extracted_text_preview ? (
           <AppCard style={{ gap: spacing.md }} variant="muted">
@@ -145,45 +177,24 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
         ) : null}
 
         {source.processing_error ? (
-          <AppErrorState
-            compact
-            description={source.processing_error}
-            title="رسالة المعالجة"
-          />
+          <AppErrorState compact description={source.processing_error} title="رسالة المعالجة" />
         ) : null}
 
         {processMessage ? (
-          <AppSuccessState
-            compact
-            description={processMessage}
-            title="تمت معالجة الطلب"
-          />
+          <AppSuccessState compact description={processMessage} title="تمت معالجة الطلب" />
         ) : null}
 
         {processMutation.isError ? (
-          <AppErrorState
-            compact
-            description={processMutation.error.message}
-            title="تعذر معالجة المصدر"
-          />
+          <AppErrorState compact description={processMutation.error.message} title="تعذر معالجة المصدر" />
         ) : null}
 
         {deleteMutation.isError ? (
-          <AppErrorState
-            compact
-            description={deleteMutation.error.message}
-            title="تعذر حذف المصدر"
-          />
+          <AppErrorState compact description={deleteMutation.error.message} title="تعذر حذف المصدر" />
         ) : null}
 
         <View style={{ gap: spacing.sm }}>
           {canProcess ? (
-            <AppButton
-              fullWidth
-              loading={processMutation.isPending}
-              onPress={processSource}
-              title="معالجة المصدر"
-            />
+            <AppButton fullWidth loading={processMutation.isPending} onPress={processSource} title="معالجة المصدر" />
           ) : null}
           <AppButton
             fullWidth
@@ -194,8 +205,12 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
           <AppButton fullWidth onPress={openFile} title="فتح الملف" variant="ghost" />
           <AppButton
             fullWidth
-            onPress={() => navigation.navigate("Sources")}
-            title="العودة إلى مصادري"
+            onPress={() =>
+              collectionId
+                ? navigation.navigate("CollectionDetails", { collectionId })
+                : navigation.navigate("Sources")
+            }
+            title={collectionId ? "العودة إلى المجلد" : "العودة إلى مكتبتي"}
             variant="secondary"
           />
           <AppButton
