@@ -17,3 +17,11 @@ Thumbs.db
 .idea/
 eas-archive-inspect/
 .env
+
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-journal
+__pycache__/
+*.py[cod]
+uploads/

@@ -61,6 +61,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const autoSubmittedRef = useRef(false);
+  const submitQuizRef = useRef<(isAutoSubmit?: boolean) => Promise<void>>(async () => undefined);
 
   const attempt = attemptQuery.data;
   const questions = attempt?.quiz.questions ?? [];
@@ -100,7 +101,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
       if (seconds === 0 && !autoSubmittedRef.current) {
         autoSubmittedRef.current = true;
-        void handleSubmitQuiz(true);
+        void submitQuizRef.current(true);
       }
     };
 
@@ -236,6 +237,8 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
       }
     }
   };
+
+  submitQuizRef.current = handleSubmitQuiz;
 
   const confirmAbandon = () => {
     Alert.alert("إنهاء المحاولة", "سيتم اعتبار هذه المحاولة متروكة. هل تريد المتابعة؟", [

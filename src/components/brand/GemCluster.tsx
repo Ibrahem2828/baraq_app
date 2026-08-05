@@ -19,7 +19,6 @@ const gemPalette = [
 
 export const GemCluster = ({ size = 88, style }: GemClusterProps) => {
   const gemSize = Math.max(10, Math.round(size * 0.2));
-  const orbit = Math.round(size * 0.34);
   const centerSize = Math.round(size * 0.36);
 
   const positions = [

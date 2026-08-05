@@ -1,124 +1,90 @@
 import axios from "axios";
 
-export type NormalizedApiError = {
+export interface ApiFieldErrors { [field: string]: string[]; }
+
+export type AppErrorCode = "NETWORK" | "TIMEOUT" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMIT" | "SERVER" | "UNKNOWN";
+
+export interface AppError {
+  code: AppErrorCode;
   message: string;
-  code?: string;
   status?: number;
-  errors?: unknown;
+  fieldErrors?: ApiFieldErrors;
+  requestId?: string;
+  retryAfterSeconds?: number;
+}
+
+export type NormalizedApiError = AppError;
+
+const messages: Record<AppErrorCode, string> = {
+  NETWORK: "تعذر الاتصال بالإنترنت. تحقّق من الشبكة ثم أعد المحاولة.",
+  TIMEOUT: "انتهت مهلة الاتصال بالخادم. حاول مرة أخرى.",
+  UNAUTHORIZED: "انتهت الجلسة أو لم تعد صالحة. سجّل الدخول مجددًا.",
+  FORBIDDEN: "لا تملك الصلاحية أو الاشتراك اللازم لتنفيذ هذا الإجراء.",
+  NOT_FOUND: "العنصر المطلوب غير موجود أو لم يعد متاحًا.",
+  VALIDATION: "تحقّق من البيانات المدخلة ثم أعد المحاولة.",
+  CONFLICT: "يتعارض الطلب مع الحالة الحالية. حدّث الصفحة ثم حاول مرة أخرى.",
+  PAYLOAD_TOO_LARGE: "حجم الملف أو البيانات أكبر من الحد المسموح.",
+  RATE_LIMIT: "تم تجاوز حد الاستخدام مؤقتًا. حاول لاحقًا.",
+  SERVER: "حدث خلل في الخادم. حاول مرة أخرى لاحقًا.",
+  UNKNOWN: "حدث خطأ غير متوقع. حاول مرة أخرى.",
 };
 
-const DEFAULT_ERROR_MESSAGE = "حدث خطأ غير متوقع. حاول مرة أخرى.";
-const NETWORK_ERROR_MESSAGE = "تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت أو رابط الخادم.";
-const TIMEOUT_ERROR_MESSAGE = "انتهت مهلة الاتصال بالخادم.";
-const UNAUTHORIZED_ERROR_MESSAGE = "بيانات الدخول غير صحيحة أو انتهت الجلسة.";
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+const asString = (value: unknown): string | undefined => typeof value === "string" && value.trim() ? value.trim() : undefined;
+const readMessage = (data: unknown): string | undefined => isRecord(data) ? asString(data.detail) ?? asString(data.message) ?? asString(data.error) : undefined;
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
-const asNonEmptyString = (value: unknown): string | undefined => {
-  if (typeof value !== "string") {
-    return undefined;
-  }
-
-  const normalizedValue = value.trim();
-  return normalizedValue.length > 0 ? normalizedValue : undefined;
+const toFieldErrors = (data: unknown): ApiFieldErrors | undefined => {
+  if (!isRecord(data)) return undefined;
+  const candidate = isRecord(data.errors) ? data.errors : data;
+  const result: ApiFieldErrors = {};
+  Object.entries(candidate).forEach(([field, value]) => {
+    if (["detail", "message", "error", "code", "success"].includes(field)) return;
+    const values = Array.isArray(value) ? value : [value];
+    const items = values.filter((item): item is string => typeof item === "string" && Boolean(item.trim()));
+    if (items.length) result[field] = items;
+  });
+  return Object.keys(result).length ? result : undefined;
 };
 
-const extractFieldErrorMessage = (value: unknown): string | undefined => {
-  if (Array.isArray(value)) {
-    return value.map(asNonEmptyString).find(Boolean);
-  }
-
-  if (isRecord(value)) {
-    return Object.values(value).map(extractFieldErrorMessage).find(Boolean);
-  }
-
-  return asNonEmptyString(value);
+const firstFieldMessage = (fieldErrors?: ApiFieldErrors): string | undefined => fieldErrors ? Object.values(fieldErrors).flat().find(Boolean) : undefined;
+const codeForStatus = (status?: number): AppErrorCode => {
+  if (status === 400 || status === 422) return "VALIDATION";
+  if (status === 401) return "UNAUTHORIZED";
+  if (status === 403) return "FORBIDDEN";
+  if (status === 404) return "NOT_FOUND";
+  if (status === 409) return "CONFLICT";
+  if (status === 413) return "PAYLOAD_TOO_LARGE";
+  if (status === 429) return "RATE_LIMIT";
+  if (status && status >= 500) return "SERVER";
+  return "UNKNOWN";
+};
+const retryAfterSeconds = (value: string | undefined): number | undefined => {
+  const seconds = Number(value);
+  return value && Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined;
 };
 
-const isGenericValidationMessage = (value?: string): boolean =>
-  !value ? false : ["validation error", "invalid input", "bad request"].includes(value.trim().toLowerCase());
+export const isAppError = (value: unknown): value is AppError => isRecord(value) && typeof value.code === "string" && typeof value.message === "string";
 
-export const normalizeApiError = (error: unknown): NormalizedApiError => {
+export const normalizeApiError = (error: unknown): AppError => {
+  if (isAppError(error)) return error;
   if (axios.isAxiosError(error)) {
-    const status = error.response?.status;
-    const data = error.response?.data;
-
     if (!error.response) {
-      if (error.code === "ECONNABORTED") {
-        return {
-          message: TIMEOUT_ERROR_MESSAGE,
-          code: error.code,
-          status,
-        };
-      }
-
-      return {
-        message:
-          asNonEmptyString(error.message) === "Network Error"
-            ? NETWORK_ERROR_MESSAGE
-            : asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
-        code: error.code,
-        status,
-      };
+      const code: AppErrorCode = error.code === "ECONNABORTED" || error.code === "ETIMEDOUT" ? "TIMEOUT" : "NETWORK";
+      return { code, message: messages[code] };
     }
-
-    if (status === 401) {
-      return {
-        message: UNAUTHORIZED_ERROR_MESSAGE,
-        code: asNonEmptyString(isRecord(data) ? data.code : undefined) ?? error.code,
-        status,
-        errors: data,
-      };
-    }
-
-    if (isRecord(data)) {
-      const nestedErrors = data.errors ?? data;
-      const fieldErrorMessage = extractFieldErrorMessage(nestedErrors);
-      const explicitMessage =
-        asNonEmptyString(data.detail) ?? asNonEmptyString(data.error) ?? asNonEmptyString(data.message);
-      const genericMessage = isGenericValidationMessage(explicitMessage);
-
-      return {
-        message: genericMessage
-          ? fieldErrorMessage ?? explicitMessage ?? DEFAULT_ERROR_MESSAGE
-          : explicitMessage ?? fieldErrorMessage ?? DEFAULT_ERROR_MESSAGE,
-        code: asNonEmptyString(data.code) ?? error.code,
-        status,
-        errors: nestedErrors,
-      };
-    }
-
+    const status = error.response.status;
+    const code = codeForStatus(status);
+    const fieldErrors = toFieldErrors(error.response.data);
+    const headers = error.response.headers;
     return {
-      message: asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
-      code: error.code,
+      code,
       status,
-      errors: data,
+      fieldErrors,
+      requestId: asString(headers["x-request-id"]) ?? asString(headers["x-correlation-id"]),
+      retryAfterSeconds: retryAfterSeconds(asString(headers["retry-after"])),
+      message: (code === "VALIDATION" ? firstFieldMessage(fieldErrors) : undefined) ?? readMessage(error.response.data) ?? messages[code],
     };
   }
-
-  if (isRecord(error) && asNonEmptyString(error.message)) {
-    return {
-      message: asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
-      code: asNonEmptyString(error.code),
-      status: typeof error.status === "number" ? error.status : undefined,
-      errors: error.errors,
-    };
-  }
-
-  if (error instanceof Error) {
-    return {
-      message: asNonEmptyString(error.message) ?? DEFAULT_ERROR_MESSAGE,
-    };
-  }
-
-  if (typeof error === "string") {
-    return {
-      message: error,
-    };
-  }
-
-  return {
-    message: DEFAULT_ERROR_MESSAGE,
-  };
+  if (error instanceof Error && error.message.trim()) return { code: "UNKNOWN", message: error.message };
+  return { code: "UNKNOWN", message: messages.UNKNOWN };
 };

@@ -6,6 +6,8 @@ import type {
   ProcessStudentSourceResponse,
   SourceCapabilities,
   SourceId,
+  SourceStatus,
+  SourceType,
   StudentSource,
   StudentSourceDetail,
   UpdateStudentSourcePayload,
@@ -14,8 +16,21 @@ import type {
   UseWithCharacterResponse,
 } from "../types";
 
-export const getStudentSources = async (): Promise<PaginatedResponse<StudentSource>> => {
-  const response = await apiClient.get<PaginatedResponse<StudentSource>>(apiRoutes.studentSources.list);
+export type StudentSourcesParams = {
+  page?: number;
+  page_size?: number;
+  search?: string;
+  source_type?: SourceType;
+  status?: SourceStatus;
+  subject?: number | string;
+  collection?: SourceId;
+  ordering?: "created_at" | "-created_at" | "updated_at" | "-updated_at" | "file_size" | "-file_size";
+};
+
+export const getStudentSources = async (
+  params?: StudentSourcesParams,
+): Promise<PaginatedResponse<StudentSource>> => {
+  const response = await apiClient.get<PaginatedResponse<StudentSource>>(apiRoutes.studentSources.list, { params });
 
   return unwrapEnvelope<PaginatedResponse<StudentSource>>(response.data);
 };
@@ -47,11 +62,7 @@ export const uploadStudentSource = async (
 
   formData.append("file", payload.file as unknown as Blob);
 
-  const response = await apiClient.post<StudentSourceDetail>(apiRoutes.studentSources.list, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  const response = await apiClient.post<StudentSourceDetail>(apiRoutes.studentSources.list, formData);
 
   return unwrapEnvelope<StudentSourceDetail>(response.data);
 };
@@ -85,7 +96,7 @@ export const getStudentSourceCapabilities = async (
   return unwrapEnvelope<SourceCapabilities>(response.data);
 };
 
-export const useSourceWithCharacter = async (
+export const requestSourceWithCharacter = async (
   id: SourceId,
   payload: UseWithCharacterRequest,
 ): Promise<UseWithCharacterResponse> => {
@@ -97,31 +108,31 @@ export const useSourceWithCharacter = async (
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);
 };
 
-export const useSourceWithKhota = async (id: SourceId): Promise<UseWithCharacterResponse> => {
+export const requestSourceWithKhota = async (id: SourceId): Promise<UseWithCharacterResponse> => {
   const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithKhota(id));
 
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);
 };
 
-export const useSourceWithFahes = async (id: SourceId): Promise<UseWithCharacterResponse> => {
+export const requestSourceWithFahes = async (id: SourceId): Promise<UseWithCharacterResponse> => {
   const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithFahes(id));
 
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);
 };
 
-export const useSourceWithRasheed = async (id: SourceId): Promise<UseWithCharacterResponse> => {
+export const requestSourceWithRasheed = async (id: SourceId): Promise<UseWithCharacterResponse> => {
   const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithRasheed(id));
 
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);
 };
 
-export const useSourceWithKholasa = async (id: SourceId): Promise<UseWithCharacterResponse> => {
+export const requestSourceWithKholasa = async (id: SourceId): Promise<UseWithCharacterResponse> => {
   const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithKholasa(id));
 
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);
 };
 
-export const useSourceWithSada = async (id: SourceId): Promise<UseWithCharacterResponse> => {
+export const requestSourceWithSada = async (id: SourceId): Promise<UseWithCharacterResponse> => {
   const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithSada(id));
 
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);

@@ -50,7 +50,7 @@ export const useAppTheme = () => {
   };
 };
 
-export const themeModeOptions: Array<{ label: string; value: AppThemeMode }> = [
+export const themeModeOptions: { label: string; value: AppThemeMode }[] = [
   { label: "فاتح", value: "light" },
   { label: "ليلي", value: "dark" },
   { label: "ناري", value: "fire" },

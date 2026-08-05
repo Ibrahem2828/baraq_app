@@ -136,7 +136,6 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
             imageSource={assets.empty.noResults}
             title="لا توجد مراحل دراسية متاحة حاليًا"
           />
-          <AppButton fullWidth onPress={() => navigation.navigate("Home")} title="تخطي الآن" variant="secondary" />
         </View>
       </AppShell>
     );
@@ -268,7 +267,6 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
             onPress={onSubmit}
             title="حفظ ومتابعة"
           />
-          <AppButton fullWidth onPress={() => navigation.navigate("Home")} title="تخطي الآن" variant="ghost" />
         </AppCard>
       </View>
     </AppShell>

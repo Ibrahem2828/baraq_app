@@ -47,4 +47,4 @@ export const getDirectionalBorderRadius = (start: number, end: number) =>
         borderBottomRightRadius: end,
       };
 
-// TODO: Add locale-driven RTL toggling once the i18n layer is introduced.
+// RTL direction is determined by the device locale; runtime toggling belongs to a future i18n layer.

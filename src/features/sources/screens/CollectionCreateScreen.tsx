@@ -25,7 +25,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
   const [icon, setIcon] = useState(iconPresets[0]);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const subjects = subjectsQuery.data?.results ?? [];
+  const subjects = useMemo(() => subjectsQuery.data?.results ?? [], [subjectsQuery.data]);
   const selectedSubjectName = useMemo(
     () => subjects.find((item) => String(item.subject.id) === String(subjectId))?.subject.name,
     [subjectId, subjects],

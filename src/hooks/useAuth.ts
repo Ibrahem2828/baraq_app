@@ -3,20 +3,24 @@ import { useCallback, useState } from "react";
 import {
   getCurrentUserApi,
   getStudentProfileApi,
-  refreshTokenApi,
+  logoutApi,
 } from "../features/auth/api/authApi";
 import { useLoginMutation, useRegisterMutation } from "../features/auth/api/authQueries";
-import { LoginRequest, RegisterRequest, StudentProfile } from "../features/auth/types";
-import { clearTokens, getAccessToken, getRefreshToken, saveAccessToken, saveTokens } from "../services/api/tokenStorage";
-import { normalizeApiError, NormalizedApiError } from "../services/api/errorNormalizer";
+import type { LoginRequest, RegisterRequest, StudentProfile } from "../features/auth/types";
+import { clearLocalSession } from "../services/auth/sessionCleanup";
+import { normalizeApiError, type NormalizedApiError } from "../services/api/errorNormalizer";
+import { getAccessToken, getRefreshToken, getTokens, saveTokens } from "../services/api/tokenStorage";
+import { refreshAuthTokens } from "../services/api/apiClient";
 import { useAppStore } from "../store/appStore";
 import { useAuthStore } from "../store/authStore";
 
 const fetchProfileOrNull = async (): Promise<StudentProfile | null> => {
   try {
     return await getStudentProfileApi();
-  } catch {
-    return null;
+  } catch (error) {
+    const normalized = normalizeApiError(error);
+    if (normalized.code === "NOT_FOUND") return null;
+    throw normalized;
   }
 };
 
@@ -28,7 +32,7 @@ export const useAuth = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const isSessionRestoring = useAuthStore((state) => state.isSessionRestoring);
   const setSession = useAuthStore((state) => state.setSession);
-  const setAccessToken = useAuthStore((state) => state.setAccessToken);
+  const setTokens = useAuthStore((state) => state.setTokens);
   const setStudentProfile = useAuthStore((state) => state.setStudentProfile);
   const setIsSessionRestoring = useAuthStore((state) => state.setIsSessionRestoring);
   const clearAuth = useAuthStore((state) => state.clearAuth);
@@ -43,25 +47,17 @@ export const useAuth = () => {
   const login = useCallback(
     async (payload: LoginRequest) => {
       setError(null);
-
       try {
         const response = await loginMutation.mutateAsync(payload);
-        await saveTokens(response.access, response.refresh);
-
-        setSession({
-          accessToken: response.access,
-          refreshToken: response.refresh,
-          user: response.user,
-        });
-
-        const profile = await fetchProfileOrNull();
-        setStudentProfile(profile);
-
+        const tokens = { accessToken: response.access, refreshToken: response.refresh };
+        await saveTokens(tokens);
+        setSession({ ...tokens, user: response.user });
+        setStudentProfile(await fetchProfileOrNull());
         return response;
       } catch (unknownError) {
-        const normalizedError = normalizeApiError(unknownError);
-        setError(normalizedError);
-        throw normalizedError;
+        const normalized = normalizeApiError(unknownError);
+        setError(normalized);
+        throw normalized;
       }
     },
     [loginMutation, setSession, setStudentProfile],
@@ -70,21 +66,14 @@ export const useAuth = () => {
   const register = useCallback(
     async (payload: RegisterRequest) => {
       setError(null);
-
       try {
-        const passwordForLogin = payload.password;
         const response = await registerMutation.mutateAsync(payload);
-
-        await login({
-          email: payload.email,
-          password: passwordForLogin,
-        });
-
+        await login({ email: payload.email, password: payload.password });
         return response;
       } catch (unknownError) {
-        const normalizedError = normalizeApiError(unknownError);
-        setError(normalizedError);
-        throw normalizedError;
+        const normalized = normalizeApiError(unknownError);
+        setError(normalized);
+        throw normalized;
       }
     },
     [login, registerMutation],
@@ -92,87 +81,81 @@ export const useAuth = () => {
 
   const logout = useCallback(async () => {
     setError(null);
-    await clearTokens();
-    resetProfileSetupPlaceholderBypass();
-    resetSubjectsSelection();
-    clearAuth();
-  }, [clearAuth, resetProfileSetupPlaceholderBypass, resetSubjectsSelection]);
+    const storedRefreshToken = useAuthStore.getState().refreshToken ?? (await getRefreshToken());
+    try {
+      if (storedRefreshToken) await logoutApi(storedRefreshToken);
+    } catch (unknownError) {
+      // Local cleanup in finally is intentional: a disconnected logout must not retain a session.
+      setError(normalizeApiError(unknownError));
+    } finally {
+      await clearLocalSession();
+      resetProfileSetupPlaceholderBypass();
+      resetSubjectsSelection();
+    }
+  }, [resetProfileSetupPlaceholderBypass, resetSubjectsSelection]);
 
   const refreshSession = useCallback(async () => {
     setError(null);
-
     try {
-      const storedRefreshToken = useAuthStore.getState().refreshToken ?? (await getRefreshToken());
-
-      if (!storedRefreshToken) {
-        throw new Error("No refresh token is available.");
-      }
-
-      const response = await refreshTokenApi(storedRefreshToken);
-      await saveAccessToken(response.access);
-      setAccessToken(response.access);
-
-      return response.access;
+      return (await refreshAuthTokens()).accessToken;
     } catch (unknownError) {
-      await clearTokens();
-      clearAuth();
-
-      const normalizedError = normalizeApiError(unknownError);
-      setError(normalizedError);
-      throw normalizedError;
+      await clearLocalSession();
+      const normalized = normalizeApiError(unknownError);
+      setError(normalized);
+      throw normalized;
     }
-  }, [clearAuth, setAccessToken]);
+  }, []);
 
-  const restoreSession = useCallback(async () => {
+  const restoreSession = useCallback(async (): Promise<boolean> => {
     setError(null);
     setIsSessionRestoring(true);
 
     try {
-      const [storedAccessToken, storedRefreshToken] = await Promise.all([
-        getAccessToken(),
-        getRefreshToken(),
-      ]);
-
-      if (!storedAccessToken && !storedRefreshToken) {
-        await clearTokens();
-        clearAuth();
-        return;
+      const persistedTokens = await getTokens();
+      const storedRefreshToken = persistedTokens?.refreshToken ?? (await getRefreshToken());
+      if (!storedRefreshToken) {
+        await clearLocalSession();
+        return false;
       }
 
-      if (!storedAccessToken && storedRefreshToken) {
-        const response = await refreshTokenApi(storedRefreshToken);
-        await saveAccessToken(response.access);
-        setAccessToken(response.access);
+      if (persistedTokens) {
+        setTokens(persistedTokens);
+      } else {
+        const storedAccessToken = await getAccessToken();
+        if (storedAccessToken) {
+          setTokens({ accessToken: storedAccessToken, refreshToken: storedRefreshToken });
+        } else {
+          await refreshAuthTokens();
+        }
       }
 
-      const userResponse = await getCurrentUserApi();
-      const latestAccessToken =
-        useAuthStore.getState().accessToken ?? storedAccessToken ?? (await getAccessToken());
-
-      if (!latestAccessToken || !storedRefreshToken) {
-        await clearTokens();
-        clearAuth();
-        return;
+      const currentUser = await getCurrentUserApi();
+      const latestAccessToken = useAuthStore.getState().accessToken ?? (await getAccessToken());
+      const latestRefreshToken = useAuthStore.getState().refreshToken ?? (await getRefreshToken());
+      if (!latestAccessToken || !latestRefreshToken) {
+        await clearLocalSession();
+        return false;
       }
 
       setSession({
         accessToken: latestAccessToken,
-        refreshToken: storedRefreshToken,
-        user: userResponse,
+        refreshToken: latestRefreshToken,
+        user: currentUser,
       });
-
-      const profile = await fetchProfileOrNull();
-      setStudentProfile(profile);
+      setStudentProfile(await fetchProfileOrNull());
+      return true;
     } catch (unknownError) {
-      await clearTokens();
-      clearAuth();
-
-      const normalizedError = normalizeApiError(unknownError);
-      setError(normalizedError);
+      const normalized = normalizeApiError(unknownError);
+      if (normalized.code === "UNAUTHORIZED") {
+        await clearLocalSession();
+        return false;
+      }
+      setError(normalized);
+      throw normalized;
     } finally {
       setIsSessionRestoring(false);
     }
-  }, [clearAuth, setAccessToken, setIsSessionRestoring, setSession, setStudentProfile]);
+  }, [setIsSessionRestoring, setSession, setStudentProfile, setTokens]);
 
   return {
     user,

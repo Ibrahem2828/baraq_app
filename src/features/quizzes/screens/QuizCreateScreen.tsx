@@ -72,24 +72,24 @@ const quizCreateSchema = z.object({
 
 type QuizCreateFormValues = z.infer<typeof quizCreateSchema>;
 
-const difficultyOptions: Array<{ label: string; value: DifficultyLevel }> = [
+const difficultyOptions: { label: string; value: DifficultyLevel }[] = [
   { label: "سهل", value: "easy" },
   { label: "متوسط", value: "medium" },
   { label: "صعب", value: "hard" },
 ];
 
-const quizTypeOptions: Array<{ label: string; value: QuizType }> = [
+const quizTypeOptions: { label: string; value: QuizType }[] = [
   { label: "تدريب", value: "practice" },
   { label: "اختبار", value: "exam" },
   { label: "سريع", value: "quick" },
 ];
 
-const generationOptions: Array<{ label: string; value: GenerationType }> = [
+const generationOptions: { label: string; value: GenerationType }[] = [
   { label: "يدوي", value: "manual" },
   { label: "ذكاء اصطناعي", value: "ai" },
 ];
 
-const questionTypeOptions: Array<{ label: string; value: QuestionType }> = [
+const questionTypeOptions: { label: string; value: QuestionType }[] = [
   { label: "اختيارات", value: "mcq" },
   { label: "صح / خطأ", value: "true_false" },
   { label: "إجابة قصيرة", value: "short_answer" },
@@ -123,7 +123,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
   const createQuizMutation = useCreateQuizMutation();
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
 
-  const userSubjects = userSubjectsQuery.data?.results ?? [];
+  const userSubjects = useMemo(() => userSubjectsQuery.data?.results ?? [], [userSubjectsQuery.data]);
 
   const {
     control,

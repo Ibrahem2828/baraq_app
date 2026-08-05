@@ -1,10 +1,9 @@
 import { create } from "zustand";
 
 import type { StudentProfile, User } from "../features/auth/types";
+import type { StoredTokens } from "../services/api/tokenStorage";
 
-type SessionPayload = {
-  accessToken: string;
-  refreshToken: string;
+type SessionPayload = StoredTokens & {
   user: User;
 };
 
@@ -16,6 +15,7 @@ type AuthState = {
   isAuthenticated: boolean;
   isSessionRestoring: boolean;
   setSession: (payload: SessionPayload) => void;
+  setTokens: (tokens: StoredTokens) => void;
   setAccessToken: (accessToken: string) => void;
   setUser: (user: User) => void;
   setStudentProfile: (profile: StudentProfile | null) => void;
@@ -37,24 +37,26 @@ export const useAuthStore = create<AuthState>((set) => ({
       refreshToken,
       isAuthenticated: true,
     }),
-  setAccessToken: (accessToken) =>
-    set({
+  setTokens: ({ accessToken, refreshToken }) =>
+    set((state) => ({
       accessToken,
-      isAuthenticated: true,
-    }),
+      refreshToken,
+      isAuthenticated: Boolean(state.user),
+    })),
+  setAccessToken: (accessToken) =>
+    set((state) => ({
+      accessToken,
+      isAuthenticated: Boolean(state.user),
+    })),
   setUser: (user) =>
     set({
       user,
       isAuthenticated: true,
     }),
   setStudentProfile: (studentProfile) =>
-    set({
-      studentProfile,
-    }),
+    set({ studentProfile }),
   setIsSessionRestoring: (isSessionRestoring) =>
-    set({
-      isSessionRestoring,
-    }),
+    set({ isSessionRestoring }),
   clearAuth: () =>
     set({
       user: null,

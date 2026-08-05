@@ -1,11 +1,65 @@
-const DEFAULT_API_BASE_URL = "http://tw320m3dteu422r6rty5ra9w.76.13.155.172.sslip.io";
+export type AppEnvironment = "development" | "staging" | "production";
+
+const API_VERSION_SUFFIX = "/api/v1";
+const forbiddenProductionHosts = ["localhost", "127.0.0.1", "sslip.io"];
 
 const trimTrailingSlashes = (value: string): string => value.replace(/\/+$/, "");
 
+export const normalizeApiBaseUrl = (rawValue: string, environment: AppEnvironment): string => {
+  const value = rawValue.trim();
+
+  if (!value) {
+    throw new Error("EXPO_PUBLIC_API_BASE_URL is not configured.");
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error("EXPO_PUBLIC_API_BASE_URL must be an absolute URL.");
+  }
+
+  if (environment === "production" && parsed.protocol !== "https:") {
+    throw new Error("Production API must use HTTPS.");
+  }
+
+  if (
+    environment === "production" &&
+    forbiddenProductionHosts.some(
+      (host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`),
+    )
+  ) {
+    throw new Error("Production API host is not allowed.");
+  }
+
+  const normalized = trimTrailingSlashes(value);
+  const withoutVersion = normalized.endsWith(API_VERSION_SUFFIX)
+    ? normalized.slice(0, -API_VERSION_SUFFIX.length)
+    : normalized;
+
+  if (withoutVersion.includes(`${API_VERSION_SUFFIX}/`)) {
+    throw new Error("EXPO_PUBLIC_API_BASE_URL must not contain a nested /api/v1 prefix.");
+  }
+
+  return trimTrailingSlashes(withoutVersion);
+};
+
+const rawEnvironment = process.env.EXPO_PUBLIC_APP_ENV?.trim();
+export const APP_ENV: AppEnvironment =
+  rawEnvironment === "production" || rawEnvironment === "staging" || rawEnvironment === "development"
+    ? rawEnvironment
+    : __DEV__
+      ? "development"
+      : "production";
+
+export const API_BASE_URL = normalizeApiBaseUrl(
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
+  APP_ENV,
+);
+
 export const env = {
-  API_BASE_URL: trimTrailingSlashes(process.env.EXPO_PUBLIC_API_BASE_URL ?? DEFAULT_API_BASE_URL),
+  API_BASE_URL,
+  APP_ENV,
   APP_NAME: process.env.EXPO_PUBLIC_APP_NAME ?? "Baraq",
   APP_VERSION: process.env.EXPO_PUBLIC_APP_VERSION ?? "1.0.0",
 } as const;
-
-// Use localhost only for local development builds. APK preview builds must use a device-reachable backend URL.

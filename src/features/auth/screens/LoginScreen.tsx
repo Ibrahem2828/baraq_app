@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React from "react";
+import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import { AppPasswordInput, AppTextInput } from "../../../components/forms";
 import { AppButton, AppCard, AppScreen, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { useAuth } from "../../../hooks/useAuth";
 import { AuthStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
@@ -24,6 +25,8 @@ type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
 export const LoginScreen = ({ navigation }: Props) => {
   const { error, isLoading, login } = useAuth();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const visibleError = submitError ?? error?.message;
   const {
     control,
     handleSubmit,
@@ -39,8 +42,8 @@ export const LoginScreen = ({ navigation }: Props) => {
   const onSubmit = handleSubmit(async (values) => {
     try {
       await login(values);
-    } catch {
-      // Error state is normalized and displayed from useAuth.
+    } catch (error) {
+      setSubmitError(normalizeApiError(error).message);
     }
   });
 
@@ -67,7 +70,6 @@ export const LoginScreen = ({ navigation }: Props) => {
             </Pressable>
           </View>
         }
-        previewAction={() => navigation.navigate("DesignSystemPreview")}
         title="مرحبًا بعودتك"
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
@@ -109,9 +111,9 @@ export const LoginScreen = ({ navigation }: Props) => {
             </AppText>
           </Pressable>
 
-          {error ? (
+          {visibleError ? (
             <AppText color="semantic.error" variant="bodySmall">
-              {error.message}
+              {visibleError}
             </AppText>
           ) : null}
 
@@ -120,13 +122,6 @@ export const LoginScreen = ({ navigation }: Props) => {
             loading={isLoading}
             onPress={onSubmit}
             title="تسجيل الدخول"
-          />
-
-          <AppButton
-            fullWidth
-            onPress={() => navigation.navigate("ApiDebug")}
-            title="API Debug"
-            variant="ghost"
           />
         </AppCard>
       </AuthFormShell>

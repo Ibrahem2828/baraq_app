@@ -40,5 +40,5 @@ export const useAppStore = create<AppState>((set) => ({
     set({
       hasSeenOnboarding: false,
     }),
-  // TODO: Persist onboarding state locally once storage is introduced in the next phase.
+
 }));

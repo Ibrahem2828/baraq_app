@@ -23,12 +23,12 @@ import {
   getSourceCollectionSources,
   getSourceCollections,
   updateSourceCollection,
-  useCollectionWithCharacter,
-  useCollectionWithFahes,
-  useCollectionWithKhota,
-  useCollectionWithKholasa,
-  useCollectionWithRasheed,
-  useCollectionWithSada,
+  requestCollectionWithCharacter,
+  requestCollectionWithFahes,
+  requestCollectionWithKhota,
+  requestCollectionWithKholasa,
+  requestCollectionWithRasheed,
+  requestCollectionWithSada,
 } from "./sourceCollectionsApi";
 
 type UpdateCollectionVariables = {
@@ -165,7 +165,7 @@ export const useUseCollectionWithCharacterMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<CollectionUseResponse, NormalizedApiError, UseCollectionWithCharacterVariables>({
-    mutationFn: ({ id, payload }) => normalizeMutation(() => useCollectionWithCharacter(id, payload)),
+    mutationFn: ({ id, payload }) => normalizeMutation(() => requestCollectionWithCharacter(id, payload)),
     onSuccess: async (response, variables) => {
       await invalidateCollection(queryClient, variables.id);
       invalidateGeneratedResult(queryClient, response);
@@ -173,7 +173,7 @@ export const useUseCollectionWithCharacterMutation = () => {
   });
 };
 
-const buildCharacterMutation = (
+const useCharacterMutation = (
   callback: (id: SourceId) => Promise<CollectionUseResponse>,
   character: "khota" | "fahes" | "rasheed" | "kholasa" | "sada",
 ) => {
@@ -195,8 +195,8 @@ const buildCharacterMutation = (
   });
 };
 
-export const useUseCollectionWithKhotaMutation = () => buildCharacterMutation(useCollectionWithKhota, "khota");
-export const useUseCollectionWithFahesMutation = () => buildCharacterMutation(useCollectionWithFahes, "fahes");
-export const useUseCollectionWithRasheedMutation = () => buildCharacterMutation(useCollectionWithRasheed, "rasheed");
-export const useUseCollectionWithKholasaMutation = () => buildCharacterMutation(useCollectionWithKholasa, "kholasa");
-export const useUseCollectionWithSadaMutation = () => buildCharacterMutation(useCollectionWithSada, "sada");
+export const useUseCollectionWithKhotaMutation = () => useCharacterMutation(requestCollectionWithKhota, "khota");
+export const useUseCollectionWithFahesMutation = () => useCharacterMutation(requestCollectionWithFahes, "fahes");
+export const useUseCollectionWithRasheedMutation = () => useCharacterMutation(requestCollectionWithRasheed, "rasheed");
+export const useUseCollectionWithKholasaMutation = () => useCharacterMutation(requestCollectionWithKholasa, "kholasa");
+export const useUseCollectionWithSadaMutation = () => useCharacterMutation(requestCollectionWithSada, "sada");

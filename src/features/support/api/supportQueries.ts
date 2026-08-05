@@ -1,0 +1,13 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
+import type { PaginatedResponse } from "../../../services/api/types";
+import type { CreateSupportMessagePayload, CreateSupportTicketPayload, SupportTicketDetail, SupportTicketListItem } from "../types";
+import { addSupportMessageApi, closeSupportTicketApi, createSupportTicketApi, getSupportTicketApi, getSupportTicketsApi, type SupportTicketsParams } from "./supportApi";
+
+export const supportQueryKeys = { all: ["support"] as const, tickets: (params?: SupportTicketsParams) => ["support", "tickets", params ?? {}] as const, ticket: (id: number) => ["support", "ticket", id] as const };
+const request = async <T>(callback: () => Promise<T>): Promise<T> => { try { return await callback(); } catch (error) { throw normalizeApiError(error); } };
+export const useSupportTicketsQuery = (params?: SupportTicketsParams) => useQuery<PaginatedResponse<SupportTicketListItem>, NormalizedApiError>({ queryKey: supportQueryKeys.tickets(params), queryFn: () => request(() => getSupportTicketsApi(params)) });
+export const useSupportTicketQuery = (id: number) => useQuery<SupportTicketDetail, NormalizedApiError>({ enabled: id > 0, queryKey: supportQueryKeys.ticket(id), queryFn: () => request(() => getSupportTicketApi(id)) });
+export const useCreateSupportTicketMutation = () => { const queryClient = useQueryClient(); return useMutation<SupportTicketDetail, NormalizedApiError, CreateSupportTicketPayload>({ mutationFn: (payload) => request(() => createSupportTicketApi(payload)), onSuccess: (ticket) => { queryClient.setQueryData(supportQueryKeys.ticket(ticket.id), ticket); void queryClient.invalidateQueries({ queryKey: supportQueryKeys.all }); } }); };
+export const useAddSupportMessageMutation = () => { const queryClient = useQueryClient(); return useMutation<SupportTicketDetail, NormalizedApiError, { ticketId: number; payload: CreateSupportMessagePayload }>({ mutationFn: ({ ticketId, payload }) => request(() => addSupportMessageApi(ticketId, payload)), onSuccess: (ticket) => { queryClient.setQueryData(supportQueryKeys.ticket(ticket.id), ticket); void queryClient.invalidateQueries({ queryKey: supportQueryKeys.all }); } }); };
+export const useCloseSupportTicketMutation = () => { const queryClient = useQueryClient(); return useMutation<SupportTicketDetail, NormalizedApiError, number>({ mutationFn: (id) => request(() => closeSupportTicketApi(id)), onSuccess: (ticket) => { queryClient.setQueryData(supportQueryKeys.ticket(ticket.id), ticket); void queryClient.invalidateQueries({ queryKey: supportQueryKeys.all }); } }); };

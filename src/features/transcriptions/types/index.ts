@@ -1,0 +1,2 @@
+export type TranscriptionSegment = { start?: number; end?: number; text?: string; [key: string]: unknown };
+export type Transcription = { id: number; source: number | null; title: string; language: string; full_transcript: string; cleaned_transcript: string; segments: TranscriptionSegment[]; detected_topics: string[]; duration_seconds: number | null; confidence_score: number | null; created_at: string; updated_at: string };

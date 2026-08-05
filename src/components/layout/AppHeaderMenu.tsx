@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   Image,
@@ -36,10 +36,8 @@ type MenuEntry = {
     | "Profile"
     | "SubjectsSelection"
     | "Settings"
-    | "ApiDebug"
     | "About";
   destructive?: boolean;
-  development?: boolean;
   onPress?: () => void;
 };
 
@@ -54,7 +52,7 @@ export const AppHeaderMenu = () => {
   const { logout, user } = useAuth();
   const [visible, setVisible] = useState(false);
 
-  const confirmLogout = () => {
+  const confirmLogout = useCallback(() => {
     Alert.alert("هل تريد تسجيل الخروج؟", "", [
       { text: "إلغاء", style: "cancel" },
       {
@@ -65,7 +63,7 @@ export const AppHeaderMenu = () => {
         },
       },
     ]);
-  };
+  }, [logout]);
 
   const sections = useMemo<MenuSection[]>(
     () => [
@@ -105,12 +103,8 @@ export const AppHeaderMenu = () => {
           { label: "تسجيل الخروج", destructive: true, onPress: confirmLogout },
         ],
       },
-      {
-        title: "التطوير",
-        items: [{ label: "API Debug", route: "ApiDebug", development: true }],
-      },
     ],
-    [logout],
+    [confirmLogout],
   );
 
   const handleEntryPress = (entry: MenuEntry) => {
@@ -253,7 +247,6 @@ export const AppHeaderMenu = () => {
                                   >
                                     {entry.label}
                                   </AppText>
-                                  {entry.development ? <AppBadge label="تطوير" tone="neutral" /> : null}
                                 </View>
                               </PressableScale>
                             </FadeInView>

@@ -7,6 +7,8 @@ export const APP_DEFAULTS = {
 export const STORAGE_KEYS = {
   accessToken: "BARAQ_ACCESS_TOKEN",
   refreshToken: "BARAQ_REFRESH_TOKEN",
+  onboardingSeen: "BARAQ_ONBOARDING_SEEN",
+  activeAiJobs: "BARAQ_ACTIVE_AI_JOBS",
 } as const;
 
 export const APP_BRAND = {

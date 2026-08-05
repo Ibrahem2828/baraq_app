@@ -1,0 +1,1 @@
+export type Recommendation = { id: number; subject: number | null; title: string; summary: string; overall_score: number | null; strengths: string[]; weaknesses: string[]; recommendations: string[]; next_best_action: string; source_metrics: Record<string, number | string | boolean | null>; is_read: boolean; created_at: string; updated_at: string };

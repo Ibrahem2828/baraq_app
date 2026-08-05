@@ -22,7 +22,7 @@ export const FONT_FAMILIES = {
 } as const;
 
 export const FONT_ASSETS: Record<string, Font.FontSource> = {
-  // TODO: Register Tajawal / IBM Plex Sans Arabic / Cairo here once the files exist in src/assets/fonts.
+  // Platform system fonts provide the current Arabic glyph fallback; custom licensed fonts can be registered here later.
 };
 
 export const loadFonts = async (): Promise<boolean> => {

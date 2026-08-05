@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React from "react";
+import React, { useState } from "react";
 import { Pressable, View } from "react-native";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -8,6 +8,7 @@ import { z } from "zod";
 import { AppPasswordInput, AppTextInput } from "../../../components/forms";
 import { AppButton, AppCard, AppScreen, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { useAuth } from "../../../hooks/useAuth";
 import { AuthStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
@@ -32,6 +33,8 @@ type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
 export const RegisterScreen = ({ navigation }: Props) => {
   const { error, isLoading, register } = useAuth();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const visibleError = submitError ?? error?.message;
   const {
     control,
     handleSubmit,
@@ -53,8 +56,8 @@ export const RegisterScreen = ({ navigation }: Props) => {
         ...values,
         phone_number: values.phone_number?.trim() || undefined,
       });
-    } catch {
-      // Error state is normalized and displayed from useAuth.
+    } catch (error) {
+      setSubmitError(normalizeApiError(error).message);
     }
   });
 
@@ -163,9 +166,9 @@ export const RegisterScreen = ({ navigation }: Props) => {
             )}
           />
 
-          {error ? (
+          {visibleError ? (
             <AppText color="semantic.error" variant="bodySmall">
-              {error.message}
+              {visibleError}
             </AppText>
           ) : null}
 

@@ -3,8 +3,6 @@ import type { AppStackParamList } from "../../../navigation/types";
 import { assets } from "../../../assets/assets";
 import { colors } from "../../../theme";
 
-export type CharacterAvailability = "available" | "partial" | "soon";
-
 export type CharacterRouteName =
   | "CharactersHub"
   | "Khota"
@@ -19,7 +17,6 @@ export type CharacterDefinition = {
   name: string;
   role: string;
   shortDescription: string;
-  availability: CharacterAvailability;
   accentColor: string;
   image: ReturnType<typeof getCharacterImage>;
   thumbnail: ReturnType<typeof getCharacterThumbnail>;
@@ -35,7 +32,6 @@ export const characterDefinitions: CharacterDefinition[] = [
     name: "خُطى",
     role: "تنظيم اليوم والخطط",
     shortDescription: "ترتّب مهامك اليومية والأسبوعية وتربطك بخططك الدراسية.",
-    availability: "available",
     accentColor: colors.characters.khota,
     image: getCharacterImage("khota"),
     thumbnail: getCharacterThumbnail("khota"),
@@ -46,7 +42,6 @@ export const characterDefinitions: CharacterDefinition[] = [
     name: "فاحص",
     role: "الاختبارات والمراجعة",
     shortDescription: "يساعدك على إنشاء الاختبارات ومراجعة نتائجك بعد كل محاولة.",
-    availability: "available",
     accentColor: colors.characters.fahes,
     image: getCharacterImage("fahes"),
     thumbnail: getCharacterThumbnail("fahes"),
@@ -56,8 +51,7 @@ export const characterDefinitions: CharacterDefinition[] = [
     route: "Kholasa",
     name: "خلاصة",
     role: "التلخيص والمراجعة السريعة",
-    shortDescription: "واجهة تعريفية فقط في هذه المرحلة، بدون أي منطق API جديد.",
-    availability: "soon",
+    shortDescription: "تُتاح للمصادر والمجموعات التي يحددها الخادم.",
     accentColor: colors.characters.kholasa,
     image: getCharacterImage("kholasa"),
     thumbnail: getCharacterThumbnail("kholasa"),
@@ -68,7 +62,6 @@ export const characterDefinitions: CharacterDefinition[] = [
     name: "رشيد",
     role: "الإرشاد وتحسين التجربة",
     shortDescription: "يوجهك لإكمال الملف الدراسي واختيار المواد وتحسين استخدام التطبيق.",
-    availability: "partial",
     accentColor: colors.characters.rasheed,
     image: getCharacterImage("rasheed"),
     thumbnail: getCharacterThumbnail("rasheed"),
@@ -78,19 +71,12 @@ export const characterDefinitions: CharacterDefinition[] = [
     route: "Sada",
     name: "صدى",
     role: "الصوت والمحادثة",
-    shortDescription: "واجهة تعريفية فقط في هذه المرحلة، بدون تجربة صوتية فعلية.",
-    availability: "soon",
+    shortDescription: "تُتاح للمصادر الصوتية المدعومة بحسب الخادم.",
     accentColor: colors.characters.sada,
     image: getCharacterImage("sada"),
     thumbnail: getCharacterThumbnail("sada"),
   },
 ];
-
-export const characterStatusLabel: Record<CharacterAvailability, string> = {
-  available: "متاح",
-  partial: "متاح جزئيًا",
-  soon: "قريبًا",
-};
 
 export const characterRouteByAppRoute: Partial<Record<keyof AppStackParamList, CharacterKey>> = {
   Khota: "khota",

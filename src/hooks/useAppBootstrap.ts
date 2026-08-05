@@ -1,72 +1,96 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import * as SplashScreen from "expo-splash-screen";
 
-import { loadFonts } from "../config/fonts";
+import { getStudentProfileApi } from "../features/auth/api/authApi";
+import { getUserSubjectsApi } from "../features/subjects/api/subjectsApi";
+import { normalizeApiError, type NormalizedApiError } from "../services/api/errorNormalizer";
+import { getOnboardingSeen, setOnboardingSeen } from "../services/storage/onboardingStorage";
+import { useAuthStore } from "../store/authStore";
 import { useAppStore } from "../store/appStore";
+import { loadFonts } from "../config/fonts";
 import { useAuth } from "./useAuth";
+
+export type BootstrapStatus =
+  | "loading"
+  | "unauthenticated"
+  | "needs_profile_setup"
+  | "needs_subject_selection"
+  | "ready"
+  | "error";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export const useAppBootstrap = () => {
-  const hasSeenOnboarding = useAppStore((state) => state.hasSeenOnboarding);
+  const { isAuthenticated, restoreSession, studentProfile } = useAuth();
   const hasCompletedSubjectsSelection = useAppStore(
     (state) => state.hasCompletedSubjectsSelection,
   );
-  const setHasSeenOnboarding = useAppStore((state) => state.setHasSeenOnboarding);
-  const { isAuthenticated, restoreSession, studentProfile } = useAuth();
-  const [isReady, setIsReady] = useState(false);
+  const [status, setStatus] = useState<BootstrapStatus>("loading");
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
+  const [error, setError] = useState<NormalizedApiError | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+
+  const bootstrap = useCallback(async () => {
+    setStatus("loading");
+    setError(null);
+
+    try {
+      await loadFonts().catch(() => undefined);
+      const seenOnboarding = await getOnboardingSeen();
+      setHasSeenOnboarding(seenOnboarding);
+
+      if (!isAuthenticated) {
+        const restored = await restoreSession();
+        if (!restored) { setStatus("unauthenticated"); return; }
+      }
+
+      if (!useAuthStore.getState().isAuthenticated) {
+        setStatus("unauthenticated");
+        return;
+      }
+
+      const profile = useAuthStore.getState().studentProfile ?? (await getStudentProfileApi());
+      useAuthStore.getState().setStudentProfile(profile);
+      if (!profile || !profile.is_setup_completed) {
+        setStatus("needs_profile_setup");
+        return;
+      }
+
+      const userSubjects = await getUserSubjectsApi({ page_size: 1 });
+      const subjectCount = userSubjects.count ?? userSubjects.results.length;
+      if (subjectCount < 1 && !hasCompletedSubjectsSelection) {
+        setStatus("needs_subject_selection");
+        return;
+      }
+
+      if (subjectCount < 1) {
+        setStatus("needs_subject_selection");
+        return;
+      }
+
+      setStatus("ready");
+    } catch (unknownError) {
+      setError(normalizeApiError(unknownError));
+      setStatus("error");
+    } finally {
+      await SplashScreen.hideAsync().catch(() => undefined);
+    }
+  }, [hasCompletedSubjectsSelection, isAuthenticated, restoreSession]);
 
   useEffect(() => {
-    let isMounted = true;
-    const startedAt = Date.now();
-
-    const hideNativeSplash = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 120));
-      await SplashScreen.hideAsync().catch(() => undefined);
-    };
-
-    const bootstrap = async () => {
-      try {
-        await loadFonts().catch(() => true);
-        await restoreSession();
-
-        const elapsed = Date.now() - startedAt;
-        const splashDelay = Math.max(0, 1100 - elapsed);
-
-        if (splashDelay > 0) {
-          await new Promise((resolve) => setTimeout(resolve, splashDelay));
-        }
-      } finally {
-        if (isMounted) {
-          setIsReady(true);
-        }
-      }
-    };
-
-    void hideNativeSplash();
     void bootstrap();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [restoreSession]);
-
-  const showProfileSetupPrompt =
-    isAuthenticated &&
-    (!studentProfile || studentProfile.is_setup_completed === false);
-  const showSubjectsPrompt =
-    isAuthenticated &&
-    !showProfileSetupPrompt &&
-    studentProfile?.is_setup_completed === true &&
-    !hasCompletedSubjectsSelection;
+  }, [bootstrap, retryKey, studentProfile?.is_setup_completed]);
 
   return {
-    isReady,
+    status,
+    error,
     hasSeenOnboarding,
-    isAuthenticated,
+    isAuthenticated: status !== "unauthenticated",
     studentProfile,
-    showProfileSetupPrompt,
-    showSubjectsPrompt,
-    markOnboardingSeen: () => setHasSeenOnboarding(true),
+    markOnboardingSeen: () => {
+      setHasSeenOnboarding(true);
+      void setOnboardingSeen();
+    },
+    retryBootstrap: () => setRetryKey((value) => value + 1),
   };
 };

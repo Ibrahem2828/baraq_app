@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { normalizeApiError } from "../../../services/api/errorNormalizer";
 
 import { AppShell } from "../../../components/layout";
 import { AppButton, AppCard, AppErrorState, AppText } from "../../../components/ui";
@@ -49,7 +50,7 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
   const [collectionId, setCollectionId] = useState<SourceId | null>(initialCollectionId ?? null);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const userSubjects = subjectsQuery.data?.results ?? [];
+  const userSubjects = useMemo(() => subjectsQuery.data?.results ?? [], [subjectsQuery.data?.results]);
   const collections = collectionsQuery.data?.results ?? [];
   const lockedCollectionName = initialCollectionId ? lockedCollectionQuery.data?.name : null;
 
@@ -151,8 +152,8 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
       }
 
       navigation.replace("SourceDetails", { sourceId: source.id });
-    } catch {
-      // React Query exposes the normalized message through uploadMutation.error.
+    } catch (error) {
+      setLocalError(normalizeApiError(error).message);
     }
   };
 

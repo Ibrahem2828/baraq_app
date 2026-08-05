@@ -71,13 +71,13 @@ const studyPlanCreateSchema = z
 
 type StudyPlanCreateFormValues = z.infer<typeof studyPlanCreateSchema>;
 
-const difficultyOptions: Array<{ label: string; value: DifficultyLevel }> = [
+const difficultyOptions: { label: string; value: DifficultyLevel }[] = [
   { label: "سهل", value: "easy" },
   { label: "متوسط", value: "medium" },
   { label: "صعب", value: "hard" },
 ];
 
-const generationOptions: Array<{ label: string; value: GenerationType }> = [
+const generationOptions: { label: string; value: GenerationType }[] = [
   { label: "يدوي", value: "manual" },
   { label: "ذكاء اصطناعي", value: "ai" },
 ];
@@ -109,7 +109,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
   const createMutation = useCreateStudyPlanMutation();
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
 
-  const userSubjects = userSubjectsQuery.data?.results ?? [];
+  const userSubjects = useMemo(() => userSubjectsQuery.data?.results ?? [], [userSubjectsQuery.data]);
 
   const {
     control,

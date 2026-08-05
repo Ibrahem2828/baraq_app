@@ -1,0 +1,1 @@
+export type Summary = { id: number; source: number | null; collection: number | null; title: string; short_summary: string; detailed_summary: string; key_points: string[]; important_terms: string[]; covered_topics: string[]; review_questions: string[]; source_references: Record<string, unknown>; quality_score: number | null; created_at: string; updated_at: string };

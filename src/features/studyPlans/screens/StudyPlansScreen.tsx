@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppTextInput } from "../../../components/forms";
@@ -21,11 +21,11 @@ import { useStudyPlansQuery } from "../api/studyPlansQueries";
 import { StudyPlanCard } from "../components";
 import type { StudyPlanStatus } from "../types";
 
-type Props = NativeStackScreenProps<AppStackParamList, "StudyPlans">;
+type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
 type StatusFilter = "all" | StudyPlanStatus;
 
-const statusFilters: Array<{ label: string; value: StatusFilter }> = [
+const statusFilters: { label: string; value: StatusFilter }[] = [
   { label: "الكل", value: "all" },
   { label: "النشطة", value: "active" },
   { label: "المكتملة", value: "completed" },

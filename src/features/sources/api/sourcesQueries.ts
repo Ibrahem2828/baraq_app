@@ -20,15 +20,16 @@ import {
   getStudentSource,
   getStudentSourceCapabilities,
   getStudentSources,
+  type StudentSourcesParams,
   processStudentSource,
   updateStudentSource,
   uploadStudentSource,
-  useSourceWithCharacter,
-  useSourceWithFahes,
-  useSourceWithKhota,
-  useSourceWithKholasa,
-  useSourceWithRasheed,
-  useSourceWithSada,
+  requestSourceWithCharacter,
+  requestSourceWithFahes,
+  requestSourceWithKhota,
+  requestSourceWithKholasa,
+  requestSourceWithRasheed,
+  requestSourceWithSada,
 } from "./sourcesApi";
 
 type UpdateStudentSourceVariables = {
@@ -95,10 +96,10 @@ const invalidateGeneratedResult = (
   }
 };
 
-export const useStudentSourcesQuery = () =>
+export const useStudentSourcesQuery = (params?: StudentSourcesParams) =>
   useQuery<PaginatedResponse<StudentSource>, NormalizedApiError>({
-    queryKey: sourceQueryKeys.list(),
-    queryFn: () => normalizeMutation(getStudentSources),
+    queryKey: sourceQueryKeys.list(params),
+    queryFn: () => normalizeMutation(() => getStudentSources(params)),
   });
 
 export const useStudentSourceQuery = (id: SourceId | undefined) =>
@@ -174,7 +175,7 @@ export const useUseSourceWithCharacterMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<UseWithCharacterResponse, NormalizedApiError, UseWithCharacterVariables>({
-    mutationFn: ({ id, payload }) => normalizeMutation(() => useSourceWithCharacter(id, payload)),
+    mutationFn: ({ id, payload }) => normalizeMutation(() => requestSourceWithCharacter(id, payload)),
     onSuccess: async (response, variables) => {
       await invalidateSource(queryClient, variables.id);
       invalidateGeneratedResult(queryClient, response);
@@ -182,7 +183,7 @@ export const useUseSourceWithCharacterMutation = () => {
   });
 };
 
-const buildCharacterMutation = (
+const useCharacterMutation = (
   callback: (id: SourceId) => Promise<UseWithCharacterResponse>,
 ) => {
   const queryClient = useQueryClient();
@@ -196,8 +197,8 @@ const buildCharacterMutation = (
   });
 };
 
-export const useUseSourceWithKhotaMutation = () => buildCharacterMutation(useSourceWithKhota);
-export const useUseSourceWithFahesMutation = () => buildCharacterMutation(useSourceWithFahes);
-export const useUseSourceWithRasheedMutation = () => buildCharacterMutation(useSourceWithRasheed);
-export const useUseSourceWithKholasaMutation = () => buildCharacterMutation(useSourceWithKholasa);
-export const useUseSourceWithSadaMutation = () => buildCharacterMutation(useSourceWithSada);
+export const useUseSourceWithKhotaMutation = () => useCharacterMutation(requestSourceWithKhota);
+export const useUseSourceWithFahesMutation = () => useCharacterMutation(requestSourceWithFahes);
+export const useUseSourceWithRasheedMutation = () => useCharacterMutation(requestSourceWithRasheed);
+export const useUseSourceWithKholasaMutation = () => useCharacterMutation(requestSourceWithKholasa);
+export const useUseSourceWithSadaMutation = () => useCharacterMutation(requestSourceWithSada);

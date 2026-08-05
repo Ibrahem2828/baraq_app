@@ -8,7 +8,6 @@ import { AppButton, AppCard, AppText } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
-import { CharacterUnavailableNotice } from "../components/CharacterUnavailableNotice";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Sada">;
 
@@ -17,35 +16,28 @@ export const SadaScreen = ({ navigation }: Props) => (
     <View style={{ gap: spacing["2xl"] }}>
       <CharacterHeroCard
         accentColor="#7B3FF2"
-        description="واجهة تعريفية فقط في هذه المرحلة."
+        description="تعمل مع المصادر الصوتية التي يحدد الخادم دعمها لحسابك."
         imageSource={assets.characters.sada.voice}
         name="صدى"
         role="الصوت والمحادثة"
-        statusLabel="قريبًا"
-        title="صدى غير متوفر حاليًا"
-      />
-
-      <CharacterUnavailableNotice
-        actionLabel="العودة للرئيسية"
-        description="قريبًا سأساعدك بالصوت والمحادثة."
-        imageSource={assets.characters.sada.noConnection}
-        onAction={() => navigation.navigate("Home")}
-        title="صدى قريبًا"
+        statusLabel="بحسب المصدر"
+        title="ابدأ من مصدر صوتي"
       />
 
       <AppCard style={{ gap: spacing.md }} variant="muted">
-        <AppText variant="title" weight="bold">
-          المحاضرات الصوتية قريبًا
-        </AppText>
+        <AppText variant="title" weight="bold">اختر مصدرًا صوتيًا</AppText>
         <AppText color="text.secondary" variant="bodySmall">
-          المحاضرات الصوتية قريبًا. يمكنك تنظيم مصادر الدراسة من المكتبة الآن.
+          يعرض التطبيق إتاحة صدى وسبب عدم الإتاحة من استجابة القدرات الخاصة بالمصدر.
         </AppText>
-        <AppButton
-          fullWidth
-          onPress={() => navigation.navigate("Sources")}
-          title="فتح مكتبتي"
-          variant="secondary"
-        />
+        <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="اختيار مصدر صوتي" variant="secondary" />
+      </AppCard>
+
+      <AppCard style={{ gap: spacing.md }} variant="elevated">
+        <AppText variant="title" weight="bold">تفريغاتي الصوتية</AppText>
+        <AppText color="text.secondary" variant="bodySmall">
+          استعرض النصوص التي أكملها الخادم وابحث داخل المقاطع أو انسخ النص عند الحاجة.
+        </AppText>
+        <AppButton fullWidth onPress={() => navigation.navigate("Transcriptions")} title="عرض التفريغات" />
       </AppCard>
     </View>
   </AppShell>

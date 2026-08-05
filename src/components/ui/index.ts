@@ -12,3 +12,5 @@ export * from "./AppProgressBar";
 export * from "./AppScreen";
 export * from "./AppSuccessState";
 export * from "./AppText";
+
+export * from "./OfflineBanner";

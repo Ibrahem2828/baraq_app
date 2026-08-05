@@ -91,6 +91,19 @@ export const RasheedScreen = ({ navigation }: Props) => {
           />
         ) : null}
 
+        <AppCard style={{ gap: spacing.md }} variant="elevated">
+          <AppText variant="title" weight="bold">اقتراحات رشيد</AppText>
+          <AppText color="text.secondary" variant="bodySmall">
+            اعرض الاقتراحات التي أنشأها الخادم لحسابك، ثم حدّد ما قرأته منها.
+          </AppText>
+          <AppButton
+            fullWidth
+            onPress={() => navigation.navigate("Recommendations")}
+            title="عرض الاقتراحات"
+            variant="secondary"
+          />
+        </AppCard>
+
         <AppCard style={{ gap: spacing.md }} variant="default">
           <AppText variant="title" weight="bold">
             نصائح رشيد

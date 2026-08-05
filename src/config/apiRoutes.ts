@@ -1,88 +1,34 @@
-type ResourceId = number | string;
+import { apiRoute } from "./api";
 
+type ResourceId = number | string;
 const withId = (resourcePath: string, id: ResourceId) => `${resourcePath}${id}/`;
 
 export const apiRoutes = {
   auth: {
-    register: "/api/auth/register/",
-    login: "/api/auth/login/",
-    refresh: "/api/auth/refresh/",
+    register: apiRoute("auth/register/"), login: apiRoute("auth/login/"), refresh: apiRoute("auth/refresh/"), logout: apiRoute("auth/logout/"),
+    changePassword: apiRoute("auth/change-password/"), passwordReset: apiRoute("auth/password-reset/"), passwordResetConfirm: apiRoute("auth/password-reset/confirm/"),
   },
-  users: {
-    me: "/api/users/me/",
-    updateMe: "/api/users/me/",
-  },
-  students: {
-    setupProfile: "/api/students/setup-profile/",
-    profile: "/api/students/profile/",
-  },
-  subjects: {
-    stages: "/api/education-stages/",
-    subjects: "/api/subjects/",
-    userSubjects: "/api/users/subjects/",
-    userSubjectDetail: (id: ResourceId) => withId("/api/users/subjects/", id),
-  },
-  education: {
-    stages: "/api/education-stages/",
-  },
-  studyPlans: {
-    list: "/api/study-plans/",
-    today: "/api/study-plans/today/",
-    week: "/api/study-plans/week/",
-    detail: (id: ResourceId) => withId("/api/study-plans/", id),
-    tasks: (id: ResourceId) => `${withId("/api/study-plans/", id)}tasks/`,
-  },
-  studyTasks: {
-    detail: (id: ResourceId) => withId("/api/study-tasks/", id),
-    complete: (id: ResourceId) => `${withId("/api/study-tasks/", id)}complete/`,
-    skip: (id: ResourceId) => `${withId("/api/study-tasks/", id)}skip/`,
-    reopen: (id: ResourceId) => `${withId("/api/study-tasks/", id)}reopen/`,
-  },
-  quizzes: {
-    list: "/api/quizzes/",
-    detail: (id: ResourceId) => withId("/api/quizzes/", id),
-    start: (id: ResourceId) => `${withId("/api/quizzes/", id)}start/`,
-    archive: (id: ResourceId) => `${withId("/api/quizzes/", id)}archive/`,
-  },
-  quizAttempts: {
-    list: "/api/quiz-attempts/",
-    detail: (id: ResourceId) => withId("/api/quiz-attempts/", id),
-    answer: (id: ResourceId) => `${withId("/api/quiz-attempts/", id)}answer/`,
-    submit: (id: ResourceId) => `${withId("/api/quiz-attempts/", id)}submit/`,
-    result: (id: ResourceId) => `${withId("/api/quiz-attempts/", id)}result/`,
-    abandon: (id: ResourceId) => `${withId("/api/quiz-attempts/", id)}abandon/`,
-  },
-  questionBank: {
-    list: "/api/question-bank/",
-    detail: (id: ResourceId) => withId("/api/question-bank/", id),
-  },
+  users: { me: apiRoute("users/me/"), updateMe: apiRoute("users/me/") },
+  students: { setupProfile: apiRoute("students/setup-profile/"), profile: apiRoute("students/profile/") },
+  subjects: { stages: apiRoute("education-stages/"), subjects: apiRoute("subjects/"), userSubjects: apiRoute("users/subjects/"), userSubjectDetail: (id: ResourceId) => withId(apiRoute("users/subjects/"), id) },
+  education: { stages: apiRoute("education-stages/") },
+  studyPlans: { list: apiRoute("study-plans/"), today: apiRoute("study-plans/today/"), week: apiRoute("study-plans/week/"), detail: (id: ResourceId) => withId(apiRoute("study-plans/"), id), tasks: (id: ResourceId) => `${withId(apiRoute("study-plans/"), id)}tasks/` },
+  studyTasks: { detail: (id: ResourceId) => withId(apiRoute("study-tasks/"), id), complete: (id: ResourceId) => `${withId(apiRoute("study-tasks/"), id)}complete/`, skip: (id: ResourceId) => `${withId(apiRoute("study-tasks/"), id)}skip/`, reopen: (id: ResourceId) => `${withId(apiRoute("study-tasks/"), id)}reopen/` },
+  quizzes: { list: apiRoute("quizzes/"), detail: (id: ResourceId) => withId(apiRoute("quizzes/"), id), start: (id: ResourceId) => `${withId(apiRoute("quizzes/"), id)}start/`, archive: (id: ResourceId) => `${withId(apiRoute("quizzes/"), id)}archive/` },
+  quizAttempts: { list: apiRoute("quiz-attempts/"), detail: (id: ResourceId) => withId(apiRoute("quiz-attempts/"), id), answer: (id: ResourceId) => `${withId(apiRoute("quiz-attempts/"), id)}answer/`, submit: (id: ResourceId) => `${withId(apiRoute("quiz-attempts/"), id)}submit/`, result: (id: ResourceId) => `${withId(apiRoute("quiz-attempts/"), id)}result/`, abandon: (id: ResourceId) => `${withId(apiRoute("quiz-attempts/"), id)}abandon/` },
+  questionBank: { list: apiRoute("question-bank/"), detail: (id: ResourceId) => withId(apiRoute("question-bank/"), id) },
   studentSources: {
-    list: "/api/student-sources/",
-    detail: (id: ResourceId) => withId("/api/student-sources/", id),
-    process: (id: ResourceId) => `${withId("/api/student-sources/", id)}process/`,
-    capabilities: (id: ResourceId) => `${withId("/api/student-sources/", id)}capabilities/`,
-    useWithCharacter: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-character/`,
-    useWithKhota: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-khota/`,
-    useWithFahes: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-fahes/`,
-    useWithRasheed: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-rasheed/`,
-    useWithKholasa: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-kholasa/`,
-    useWithSada: (id: ResourceId) => `${withId("/api/student-sources/", id)}use-with-sada/`,
+    list: apiRoute("student-sources/"), detail: (id: ResourceId) => withId(apiRoute("student-sources/"), id), process: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}process/`, capabilities: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}capabilities/`, useWithCharacter: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}use-with-character/`, useWithKhota: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}use-with-khota/`, useWithFahes: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}use-with-fahes/`, useWithRasheed: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}use-with-rasheed/`, useWithKholasa: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}use-with-kholasa/`, useWithSada: (id: ResourceId) => `${withId(apiRoute("student-sources/"), id)}use-with-sada/`,
   },
   studentSourceCollections: {
-    list: "/api/student-source-collections/",
-    detail: (id: ResourceId) => withId("/api/student-source-collections/", id),
-    sources: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}sources/`,
-    capabilities: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}capabilities/`,
-    useWithCharacter: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-character/`,
-    useWithKhota: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-khota/`,
-    useWithFahes: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-fahes/`,
-    useWithRasheed: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-rasheed/`,
-    useWithKholasa: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-kholasa/`,
-    useWithSada: (id: ResourceId) => `${withId("/api/student-source-collections/", id)}use-with-sada/`,
+    list: apiRoute("student-source-collections/"), detail: (id: ResourceId) => withId(apiRoute("student-source-collections/"), id), sources: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}sources/`, capabilities: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}capabilities/`, useWithCharacter: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-character/`, useWithKhota: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-khota/`, useWithFahes: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-fahes/`, useWithRasheed: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-rasheed/`, useWithKholasa: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-kholasa/`, useWithSada: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-sada/`,
   },
-  aiGateway: {
-    status: "/api/ai-gateway/status/",
-    health: "/api/ai-gateway/health/",
-  },
-  health: "/api/health/",
+  aiJobs: { capabilities: apiRoute("ai/capabilities/"), list: apiRoute("ai/jobs/"), detail: (publicId: ResourceId) => withId(apiRoute("ai/jobs/"), publicId), cancel: (publicId: ResourceId) => `${withId(apiRoute("ai/jobs/"), publicId)}cancel/`, refresh: (publicId: ResourceId) => `${withId(apiRoute("ai/jobs/"), publicId)}refresh/`, feedback: (publicId: ResourceId) => `${withId(apiRoute("ai/jobs/"), publicId)}feedback/` },
+  subscriptions: { me: apiRoute("subscriptions/me/"), plans: apiRoute("subscriptions/plans/") },
+  notifications: { list: apiRoute("notifications/"), unreadCount: apiRoute("notifications/unread-count/"), detail: (id: ResourceId) => withId(apiRoute("notifications/"), id), markRead: (id: ResourceId) => `${withId(apiRoute("notifications/"), id)}mark-read/`, markAllRead: apiRoute("notifications/mark-all-read/") },
+  support: { tickets: apiRoute("support/tickets/"), ticket: (id: ResourceId) => withId(apiRoute("support/tickets/"), id), ticketMessages: (id: ResourceId) => `${withId(apiRoute("support/tickets/"), id)}messages/`, closeTicket: (id: ResourceId) => `${withId(apiRoute("support/tickets/"), id)}close/` },
+  recommendations: { list: apiRoute("recommendations/"), detail: (id: ResourceId) => withId(apiRoute("recommendations/"), id), markRead: (id: ResourceId) => `${withId(apiRoute("recommendations/"), id)}mark-read/` },
+  summaries: { list: apiRoute("summaries/"), detail: (id: ResourceId) => withId(apiRoute("summaries/"), id) },
+  transcriptions: { list: apiRoute("transcriptions/"), detail: (id: ResourceId) => withId(apiRoute("transcriptions/"), id) },
+  health: apiRoute("health/"),
 } as const;

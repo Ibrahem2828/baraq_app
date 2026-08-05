@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Image, ImageBackground, View } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { FeatureCard, StatCard } from "../../../components/cards";
@@ -36,7 +36,7 @@ import {
 import type { TodayTask } from "../../studyPlans/types";
 import { useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
 
-type Props = NativeStackScreenProps<AppStackParamList, "Home">;
+type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
 type PendingAction = {
   taskId: number;

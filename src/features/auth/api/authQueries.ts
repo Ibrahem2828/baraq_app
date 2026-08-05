@@ -1,29 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
-
-import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
-import { loginApi, registerApi } from "./authApi";
-import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from "../types";
-
-const normalizeMutationError = (error: unknown): NormalizedApiError => normalizeApiError(error);
-
-export const useLoginMutation = () =>
-  useMutation<LoginResponse, NormalizedApiError, LoginRequest>({
-    mutationFn: async (payload) => {
-      try {
-        return await loginApi(payload);
-      } catch (error) {
-        throw normalizeMutationError(error);
-      }
-    },
-  });
-
-export const useRegisterMutation = () =>
-  useMutation<RegisterResponse, NormalizedApiError, RegisterRequest>({
-    mutationFn: async (payload) => {
-      try {
-        return await registerApi(payload);
-      } catch (error) {
-        throw normalizeMutationError(error);
-      }
-    },
-  });
+import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { changePasswordApi, confirmPasswordResetApi, loginApi, registerApi, requestPasswordResetApi } from "./authApi";
+import type { AuthMessageResponse, ChangePasswordRequest, LoginRequest, LoginResponse, PasswordResetConfirmRequest, PasswordResetRequest, RegisterRequest, RegisterResponse } from "../types";
+const request = async <T>(callback: () => Promise<T>): Promise<T> => { try { return await callback(); } catch (error) { throw normalizeApiError(error); } };
+export const useLoginMutation = () => useMutation<LoginResponse, NormalizedApiError, LoginRequest>({ mutationFn: (payload) => request(() => loginApi(payload)) });
+export const useRegisterMutation = () => useMutation<RegisterResponse, NormalizedApiError, RegisterRequest>({ mutationFn: (payload) => request(() => registerApi(payload)) });
+export const usePasswordResetRequestMutation = () => useMutation<AuthMessageResponse, NormalizedApiError, PasswordResetRequest>({ mutationFn: (payload) => request(() => requestPasswordResetApi(payload)) });
+export const usePasswordResetConfirmMutation = () => useMutation<AuthMessageResponse, NormalizedApiError, PasswordResetConfirmRequest>({ mutationFn: (payload) => request(() => confirmPasswordResetApi(payload)) });
+export const useChangePasswordMutation = () => useMutation<AuthMessageResponse, NormalizedApiError, ChangePasswordRequest>({ mutationFn: (payload) => request(() => changePasswordApi(payload)) });

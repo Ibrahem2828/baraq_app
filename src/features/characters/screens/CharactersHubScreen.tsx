@@ -3,22 +3,13 @@ import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AppShell } from "../../../components/layout";
-import { AppBadge, AppCard, AppText } from "../../../components/ui";
+import { AppCard, AppText } from "../../../components/ui";
+import { CharacterCard } from "../../../components/cards";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { CharacterCard } from "../../../components/cards";
-import {
-  characterDefinitions,
-  characterStatusLabel,
-} from "../data/characters";
+import { characterDefinitions } from "../data/characters";
 
 type Props = NativeStackScreenProps<AppStackParamList, "CharactersHub">;
-
-const badgeToneByAvailability = {
-  available: "green",
-  partial: "gold",
-  soon: "purple",
-} as const;
 
 export const CharactersHubScreen = ({ navigation }: Props) => (
   <AppShell backgroundColor="surface.background" scroll>
@@ -28,7 +19,7 @@ export const CharactersHubScreen = ({ navigation }: Props) => (
           شخصيات برّاق
         </AppText>
         <AppText color="text.secondary" variant="body">
-          لكل شخصية دور واضح في التجربة الحالية. المتاح الآن مرتبط فقط بالوظائف الموجودة أصلًا في التطبيق.
+          افتح أي شخصية، ثم اختر مصدرًا أو مجموعة لمعرفة ما يتيحه الخادم لحسابك.
         </AppText>
       </View>
 
@@ -46,17 +37,9 @@ export const CharactersHubScreen = ({ navigation }: Props) => (
               name={character.name}
               role={character.role}
             />
-            <View style={{ gap: spacing.sm }}>
-              <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
-                <AppBadge
-                  label={characterStatusLabel[character.availability]}
-                  tone={badgeToneByAvailability[character.availability]}
-                />
-              </View>
-              <AppText color="text.secondary" variant="bodySmall">
-                {character.shortDescription}
-              </AppText>
-            </View>
+            <AppText color="text.secondary" variant="bodySmall">
+              {character.shortDescription}
+            </AppText>
           </AppCard>
         ))}
       </View>

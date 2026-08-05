@@ -16,7 +16,6 @@ import type {
   QuizResult,
   QuizStatus,
   QuizType,
-  StudentAnswer,
   SubmitAnswerRequest,
   SubmitQuizRequest,
 } from "../types";

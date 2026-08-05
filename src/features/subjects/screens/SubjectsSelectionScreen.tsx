@@ -1,218 +1,45 @@
 import React, { useMemo, useState } from "react";
 import { View } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
-
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { assets } from "../../../assets/assets";
-import { SubjectMiniCard } from "../../../components/cards";
 import { AppShell } from "../../../components/layout";
-import {
-  AppBadge,
-  AppButton,
-  AppCard,
-  AppEmptyState,
-  AppErrorState,
-  AppLoading,
-  AppSuccessState,
-  AppText,
-} from "../../../components/ui";
-import { AppStackParamList } from "../../../navigation/types";
+import { AppBadge, AppButton, AppCard, AppErrorState, AppLoading, AppText } from "../../../components/ui";
 import { useAuth } from "../../../hooks/useAuth";
+import { AppStackParamList } from "../../../navigation/types";
 import { useAppStore } from "../../../store/appStore";
 import { spacing } from "../../../theme";
-import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
-import {
-  useAttachUserSubjectMutation,
-  useDeleteUserSubjectMutation,
-  useSubjectsQuery,
-  useUserSubjectsQuery,
-} from "../api/subjectsQueries";
 import type { Subject, UserSubject } from "../types";
+import { useAttachUserSubjectMutation, useDeleteUserSubjectMutation, useSubjectsQuery, useUserSubjectsQuery } from "../api/subjectsQueries";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SubjectsSelection">;
-
-const findUserSubjectBySubjectId = (
-  userSubjects: UserSubject[] | undefined,
-  subjectId: number,
-): UserSubject | undefined =>
-  userSubjects?.find((userSubject) => userSubject.subject.id === subjectId);
+const selectedEntry = (entries: UserSubject[] | undefined, subjectId: number) => entries?.find((entry) => entry.subject.id === subjectId);
 
 export const SubjectsSelectionScreen = ({ navigation }: Props) => {
   const { studentProfile } = useAuth();
-  const setHasCompletedSubjectsSelection = useAppStore(
-    (state) => state.setHasCompletedSubjectsSelection,
-  );
+  const setCompleted = useAppStore((state) => state.setHasCompletedSubjectsSelection);
   const [pendingSubjectId, setPendingSubjectId] = useState<number | null>(null);
-  const [mutationError, setMutationError] = useState<string | null>(null);
-
-  const subjectFilters = useMemo(
-    () => ({
-      page_size: 100,
-      education_stage: studentProfile?.education_stage ?? undefined,
-      grade_level: studentProfile?.grade_level ?? undefined,
-      is_active: true,
-    }),
-    [studentProfile?.education_stage, studentProfile?.grade_level],
-  );
-
-  const subjectsQuery = useSubjectsQuery(subjectFilters);
+  const [mutationMessage, setMutationMessage] = useState<string | null>(null);
+  const filters = useMemo(() => ({ page_size: 100, education_stage: studentProfile?.education_stage ?? undefined, grade_level: studentProfile?.grade_level ?? undefined, is_active: true }), [studentProfile?.education_stage, studentProfile?.grade_level]);
+  const subjectsQuery = useSubjectsQuery(filters);
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const attachMutation = useAttachUserSubjectMutation();
   const deleteMutation = useDeleteUserSubjectMutation();
-
   const subjects = subjectsQuery.data?.results ?? [];
   const selectedSubjects = userSubjectsQuery.data?.results ?? [];
   const selectedCount = userSubjectsQuery.data?.count ?? selectedSubjects.length;
-
   const toggleSubject = async (subject: Subject) => {
-    const selectedUserSubject = findUserSubjectBySubjectId(selectedSubjects, subject.id);
-
-    setPendingSubjectId(subject.id);
-    setMutationError(null);
-
-    try {
-      if (selectedUserSubject) {
-        await deleteMutation.mutateAsync(selectedUserSubject.id);
-      } else {
-        await attachMutation.mutateAsync(subject.id);
-      }
-    } catch (error) {
-      const message =
-        error && typeof error === "object" && "message" in error
-          ? String(error.message)
-          : selectedUserSubject
-            ? "فشل حذف المادة."
-            : "فشل إضافة المادة.";
-      setMutationError(message);
-    } finally {
-      setPendingSubjectId(null);
-    }
+    const existing = selectedEntry(selectedSubjects, subject.id);
+    setPendingSubjectId(subject.id); setMutationMessage(null);
+    try { if (existing) { await deleteMutation.mutateAsync(existing.id); if (selectedCount <= 1) setCompleted(false); } else { await attachMutation.mutateAsync(subject.id); } }
+    catch (error) { setMutationMessage(error instanceof Error ? error.message : "تعذر تحديث المواد المختارة."); }
+    finally { setPendingSubjectId(null); }
   };
-
-  if (subjectsQuery.isLoading || userSubjectsQuery.isLoading) {
-    return (
-      <AppShell backgroundColor="surface.background">
-        <AppLoading label="جارٍ تحميل المواد..." size="large" style={{ flex: 1 }} />
-      </AppShell>
-    );
-  }
-
-  if (subjectsQuery.isError) {
-    return (
-      <AppShell backgroundColor="surface.background">
-        <AppErrorState
-          description={subjectsQuery.error.message}
-          imageSource={assets.empty.apiError}
-          onAction={() => void subjectsQuery.refetch()}
-          title="فشل تحميل المواد"
-        />
-      </AppShell>
-    );
-  }
-
-  if (userSubjectsQuery.isError) {
-    return (
-      <AppShell backgroundColor="surface.background">
-        <AppErrorState
-          description={userSubjectsQuery.error.message}
-          imageSource={assets.empty.apiError}
-          onAction={() => void userSubjectsQuery.refetch()}
-          title="فشل تحميل موادك المختارة"
-        />
-      </AppShell>
-    );
-  }
-
-  return (
-    <AppShell backgroundColor="surface.background" scroll>
-      <View style={{ gap: spacing["2xl"] }}>
-        <CharacterHeroCard
-          accentColor="#1FA463"
-          description="اختيار المواد يساعد برّاق في إنشاء خطط واختبارات أنسب، ويمكنك التخطي والعودة لاحقًا."
-          imageSource={assets.characters.rasheed.pointing}
-          name="رشيد"
-          role="الإرشاد وتحسين التجربة"
-          statusLabel="متاح جزئيًا"
-          title="اختر موادك الدراسية"
-        />
-
-        <AppCard style={{ gap: spacing.md }} variant="muted">
-          <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
-            <AppBadge label={`${selectedCount} مواد مختارة`} tone="blue" />
-            {studentProfile?.education_stage_name ? (
-              <AppBadge label={studentProfile.education_stage_name} tone="green" />
-            ) : null}
-            {studentProfile?.grade_level ? (
-              <AppBadge label={studentProfile.grade_level} tone="purple" />
-            ) : null}
-          </View>
-        </AppCard>
-
-        {subjects.length === 0 ? (
-          <View style={{ gap: spacing.md }}>
-            <AppEmptyState
-              description="يمكنك العودة إلى الرئيسية الآن والرجوع لاحقًا عندما تتوفر المواد."
-              imageSource={assets.empty.subjects}
-              title="لا توجد مواد متاحة حاليًا"
-            />
-            <AppButton
-              fullWidth
-              onPress={() => navigation.navigate("Home")}
-              title="العودة إلى الرئيسية"
-              variant="secondary"
-            />
-          </View>
-        ) : (
-          <View style={{ gap: spacing.md }}>
-            {subjects.map((subject) => {
-              const selectedUserSubject = findUserSubjectBySubjectId(selectedSubjects, subject.id);
-              const isSelected = Boolean(selectedUserSubject);
-              const isPending = pendingSubjectId === subject.id;
-
-              return (
-                <View key={subject.id} style={{ gap: spacing.xs }}>
-                  <SubjectMiniCard
-                    onPress={() => void toggleSubject(subject)}
-                    selected={isSelected}
-                    subtitle={subject.description || subject.education_stage_name}
-                    title={subject.name}
-                  />
-                  {isPending ? <AppLoading label="جارٍ التحديث..." /> : null}
-                </View>
-              );
-            })}
-          </View>
-        )}
-
-        {mutationError ? (
-          <AppErrorState compact description={mutationError} imageSource={assets.empty.apiError} title="تعذر تحديث المواد" />
-        ) : null}
-
-        {selectedCount > 0 ? (
-          <AppSuccessState
-            compact
-            description="تم حفظ اختيارك للمواد الحالية ويمكنك العودة وتعديلها في أي وقت."
-            imageSource={assets.success.subjectsSelected}
-            title="موادك جاهزة"
-          />
-        ) : null}
-
-        <View style={{ gap: spacing.md }}>
-          <AppButton
-            fullWidth
-            onPress={() => {
-              setHasCompletedSubjectsSelection(true);
-              navigation.navigate("Home");
-            }}
-            title={selectedCount > 0 ? "حفظ والعودة" : "متابعة بدون مواد"}
-          />
-          <AppButton
-            fullWidth
-            onPress={() => navigation.navigate("Home")}
-            title="تخطي الآن"
-            variant="secondary"
-          />
-        </View>
-      </View>
-    </AppShell>
-  );
+  if (subjectsQuery.isLoading || userSubjectsQuery.isLoading) return <AppShell backgroundColor="surface.background"><AppLoading label="جارٍ تحميل المواد..." size="large" style={{ flex: 1 }} /></AppShell>;
+  if (subjectsQuery.isError || userSubjectsQuery.isError) return <AppShell backgroundColor="surface.background"><AppErrorState description={subjectsQuery.error?.message ?? userSubjectsQuery.error?.message} imageSource={assets.empty.apiError} onAction={() => { void subjectsQuery.refetch(); void userSubjectsQuery.refetch(); }} title="تعذر تحميل المواد" /></AppShell>;
+  return <AppShell backgroundColor="surface.background" scroll><View style={{ gap: spacing.xl }}>
+    <AppCard style={{ gap: spacing.sm }} variant="elevated"><AppText variant="h2" weight="bold">اختر موادك الدراسية</AppText><AppText color="text.secondary" variant="bodySmall">يلزم اختيار مادة واحدة على الأقل لإكمال إعداد الحساب.</AppText><View style={{ flexDirection: "row-reverse", gap: spacing.sm }}><AppBadge label={`${selectedCount} مواد مختارة`} tone="green" />{studentProfile?.education_stage_name ? <AppBadge label={studentProfile.education_stage_name} tone="purple" /> : null}</View></AppCard>
+    {subjects.length ? subjects.map((subject) => { const selected = Boolean(selectedEntry(selectedSubjects, subject.id)); const pending = pendingSubjectId === subject.id; return <AppCard key={subject.id} onPress={() => void toggleSubject(subject)} style={{ gap: spacing.sm }} variant={selected ? "outline" : "default"}><AppText variant="title" weight="semiBold">{subject.name}</AppText><AppText color="text.secondary" variant="bodySmall">{subject.description || subject.education_stage_name}</AppText><AppText color={selected ? "brand.primary" : "text.muted"} variant="caption">{pending ? "جارٍ التحديث..." : selected ? "تم الاختيار" : "اضغط للاختيار"}</AppText></AppCard>; }) : <AppErrorState description="لا توجد مواد مناسبة لبيانات ملفك. حدّث الملف ثم أعد المحاولة." title="لا توجد مواد" />}
+    {mutationMessage ? <AppErrorState compact description={mutationMessage} title="تعذر تحديث المواد" /> : null}
+    <AppButton disabled={selectedCount < 1} fullWidth onPress={() => { setCompleted(true); navigation.navigate("Home"); }} title="بدء الاستخدام" />
+  </View></AppShell>;
 };

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View } from "react-native";
-import { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
@@ -20,11 +20,11 @@ import { useQuizzesQuery } from "../api/quizzesQueries";
 import { QuizCard } from "../components";
 import type { QuizType } from "../types";
 
-type Props = NativeStackScreenProps<AppStackParamList, "QuizList">;
+type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
 type QuizTypeFilter = "all" | QuizType;
 
-const quizTypeFilters: Array<{ label: string; value: QuizTypeFilter }> = [
+const quizTypeFilters: { label: string; value: QuizTypeFilter }[] = [
   { label: "الكل", value: "all" },
   { label: "تدريب", value: "practice" },
   { label: "اختبار", value: "exam" },
