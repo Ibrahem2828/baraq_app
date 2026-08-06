@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
@@ -15,7 +15,8 @@ import {
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { AppStackParamList } from "../../../navigation/types";
-import { colors, radius, spacing } from "../../../theme";
+import { BaraqSelectableCard } from "../../../design";
+import { spacing } from "../../../theme";
 import {
   useAbandonQuizAttemptMutation,
   useQuizAttemptDetailQuery,
@@ -319,30 +320,20 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
         const isSelected = currentAnswer.selected_choice === choice.id;
 
         return (
-          <Pressable
-            accessibilityRole="button"
+          <BaraqSelectableCard
+            accessibilityLabel={`الخيار: ${choice.text}`}
             key={choice.id}
             onPress={() => void handleChoiceSelect(choice.id)}
-            style={({ pressed }) => [
-              {
-                borderRadius: radius.xl,
-                borderWidth: 1,
-                borderColor: isSelected ? colors.brand.blue : colors.surface.border,
-                backgroundColor: isSelected ? "#EAF4FF" : colors.surface.card,
-                paddingHorizontal: spacing.xl,
-                paddingVertical: spacing.lg,
-                opacity: pressed ? 0.9 : 1,
-              },
-            ]}
+            selected={isSelected}
           >
             <AppText
-              color={isSelected ? "brand.blue" : "text.primary"}
+              color={isSelected ? "brand.primary" : "text.primary"}
               variant="body"
               weight={isSelected ? "semiBold" : "regular"}
             >
               {choice.text}
             </AppText>
-          </Pressable>
+          </BaraqSelectableCard>
         );
       })}
       {questionType === "true_false" && currentQuestion.choices.length === 0 ? (

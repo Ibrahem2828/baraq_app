@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { AppBadge, AppCard, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqGoldThread } from "../../../design";
 import { spacing } from "../../../theme";
 import { formatDate } from "../../../utils/dates";
 import { formatMinutes } from "../../../utils/formatters";
@@ -59,6 +60,7 @@ export const StudyTaskListItem = ({
       </View>
 
       <View style={{ gap: spacing.xs }}>
+        <BaraqGoldThread active={task.status === "in_progress"} disabled={task.status === "completed" || task.status === "skipped"} variant="selection" />
         <AppText variant="title" weight="semiBold">
           {task.title}
         </AppText>

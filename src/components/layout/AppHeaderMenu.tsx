@@ -90,7 +90,7 @@ export const AppHeaderMenu = () => {
           { label: "الشخصيات", route: "CharactersHub" },
           { label: "خُطى", route: "Khota" },
           { label: "فاحص", route: "Fahes" },
-          { label: "رشيد", route: "Rasheed" },
+          { label: "رفيق", route: "Rasheed" },
         ],
       },
       {

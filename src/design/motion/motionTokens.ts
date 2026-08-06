@@ -1,0 +1,1 @@
+export { motionDurations as duration, motionEasing as easing, motionPresets as presets } from "../../theme/motion";

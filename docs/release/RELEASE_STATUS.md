@@ -1,38 +1,39 @@
-# Release status — phase 3
+# حالة اعتماد الإصدار
 
-## Decision
+## القرار الحالي
 
-**NO-GO for external distribution or store submission.** The repository is locally release-prepared, but the required evidence for a production release has not yet been produced.
+**NO-GO للإطلاق الخارجي أو المتاجر.**
 
-## Passed locally
+نجحت بوابات الجودة المحلية، لكن لا يوجد عنوان Staging صالح أو حساب اختبار مخصص أو Build EAS مثبت على جهاز حقيقي. كما أن مزود مراقبة الأعطال لم يُعتمد بعد. لا يجوز تحويل هذا القرار إلى GO بالاعتماد على نجاح التصدير المحلي فقط.
 
-- Strict TypeScript type check.
-- ESLint with zero warnings.
-- 24 Jest tests across six suites.
-- Expo Doctor: 18/18 checks passed.
-- Production configuration validation with the approved HTTPS API domain.
-- Android/iOS version metadata, runtime version, update URL, deep-link allowlist, and Android cleartext prohibition are present in the resolved Expo config.
-- Dependency audit has no High or Critical findings after non-breaking remediation. Fourteen Moderate findings remain in Expo tooling's `uuid` chain.
-- Textual secret scan found no sensitive source patterns; `.env.example` is the only tracked environment file.
+## الأدلة المحلية
 
-## Blocked release gates
-
-| Gate | Status | Required owner action |
+| البوابة | النتيجة | الدليل |
 | --- | --- | --- |
-| Staging URL and test account | Blocked | Provide `STAGING_BASE_URL`, `STAGING_TEST_EMAIL`, and `STAGING_TEST_PASSWORD` through the secret manager. |
-| Preview Android EAS build | Blocked | Supply a real staging URL and explicitly approve `EAS_EXTERNAL_UPLOAD_APPROVED=true`. |
-| Production Android bundle / iOS archive | Blocked | Explicitly approve external upload and production release; run the gated EAS commands. |
-| Store submission | Blocked | Explicitly approve `EAS_SUBMIT_APPROVED=true` after signed artifacts and metadata are reviewed. |
-| E2E and real API journey | Blocked | Run against the staging build with the dedicated staging account. |
-| Crash reporting provider | Blocked | Configure the privacy-reviewed observability adapter and validate a test crash. |
-| Android JS export | Inconclusive | Metro started but did not complete within the 60-second execution guard; no artifact was produced. Re-run in a CI runner with a longer bounded job. |
+| TypeScript | PASS | `npm run typecheck` |
+| Lint | PASS | `npm run lint` |
+| Regression tests | PASS | `npm test` — 10 suites / 42 tests بعد إضافة تحقق Deep Link |
+| Expo compatibility | PASS | `npx expo-doctor` — 18/18 |
+| Android JavaScript export | PASS | `npm run export:android` |
+| Secret scan | PASS | `npm run security:scan` |
+| Dependency audit | PASS (high gate) | `npm audit --audit-level=high` — no High/Critical; 14 Moderate in Expo tooling `uuid` chain |
+| Release config (development) | PASS | `npm run release:validate` |
 
-## Safety controls in this repository
+## البوابات المحجوبة
 
-- EAS wrapper scripts fail closed when release approval variables are absent.
-- `eas-build-pre-install` validates the API environment and rejects HTTP, local hosts, placeholder secrets, and `*.invalid` staging values.
-- Observability defaults to disabled analytics, strips sensitive attributes, and transmits no error data until an adapter is explicitly configured.
-- `baraq://reset-password` is the sole accepted inbound deep-link route.
-- The CI quality gate runs type checking, tests, zero-warning lint, diff validation, secret scanning, a high-severity dependency audit, and Expo Doctor.
+| البوابة | الحالة | الإجراء المطلوب |
+| --- | --- | --- |
+| Staging | BLOCKED BY ENVIRONMENT | توفير `STAGING_BASE_URL` صالح عبر HTTPS وحساب اختبار في مدير الأسرار. |
+| Android Preview EAS | BLOCKED BY APPROVAL + ENVIRONMENT | عنوان Staging صالح، Commit نظيف، ثم موافقة `EAS_EXTERNAL_UPLOAD_APPROVED=true`. |
+| اختبار جهاز فعلي | BLOCKED BY BUILD | تثبيت APK الناتج وإرفاق نتيجة Smoke Test. |
+| رحلة E2E ضد API حقيقي | BLOCKED BY ENVIRONMENT | تشغيل ملفات Maestro المرفقة ضد Build مثبت وحساب Staging. |
+| Crash monitoring | BLOCKED BY CONFIGURATION | اعتماد مزود مراقبة يراجع الخصوصية، إعداد Source Maps، والتحقق من حدث اختبار منقح. |
+| iOS/TestFlight | BLOCKED BY EXTERNAL ACCESS | حساب Apple وتوقيع وبناء TestFlight. |
 
-See `RELEASE_CHECKLIST.md`, `ROLLBACK_PLAN.md`, `INCIDENT_RUNBOOK.md`, `MONITORING_GUIDE.md`, `QA_SMOKE_TESTS.md`, and `ENVIRONMENTS.md` before changing this decision.
+## ضوابط قائمة
+
+- Build وSubmit وUpdate الخارجي محميون بمتغيرات موافقة صريحة.
+- بيئة preview لا تستخدم الإنتاج تلقائيًا؛ `staging.invalid` قيمة حارسة يجب استبدالها بعنوان Staging حقيقي فقط.
+- Deep Link الوحيد المسموح هو `baraq://reset-password` مع `uid` و`token` صالحين ومحدودين.
+- المراقبة الافتراضية لا ترسل أي Telemetry وتزيل السمات الحساسة.
+- لا تحفظ الجلسة إلا في SecureStore ولا تعرض التوكنات أو محتوى المصادر في السجلات.

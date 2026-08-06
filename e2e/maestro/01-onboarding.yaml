@@ -1,0 +1,10 @@
+appId: com.baraq.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "نظّم دراستك"
+- tapOn: "التالي"
+- assertVisible: "تعلّم من مصادرك"
+- tapOn: "التالي"
+- assertVisible: "تابع تقدمك"
+- tapOn: "ابدأ الآن"

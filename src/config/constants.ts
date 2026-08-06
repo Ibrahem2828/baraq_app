@@ -34,7 +34,7 @@ export const CHARACTERS = {
     colorKey: "pink",
   },
   rasheed: {
-    name: "رشيد",
+    name: "رفيق",
     role: "رفيق الإرشاد",
     colorKey: "green",
   },

@@ -1,7 +1,7 @@
-import React, { PropsWithChildren, useEffect, useRef } from "react";
-import { Animated, StyleProp, ViewStyle } from "react-native";
+import React, { PropsWithChildren } from "react";
+import { type StyleProp, type ViewStyle } from "react-native";
 
-import { useMotion } from "../../hooks/useMotion";
+import { BaraqAnimatedPresence } from "../../design/motion";
 
 type FadeInViewProps = PropsWithChildren<{
   delay?: number;
@@ -11,58 +11,8 @@ type FadeInViewProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
 }>;
 
-export const FadeInView = ({
-  children,
-  delay = 0,
-  duration,
-  fromScale = 1,
-  fromY = 0,
-  style,
-}: FadeInViewProps) => {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(fromY)).current;
-  const scale = useRef(new Animated.Value(fromScale)).current;
-  const { motionEnabled, durations, easing } = useMotion();
-
-  useEffect(() => {
-    const run = Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: motionEnabled ? duration ?? durations.normal : 0,
-        delay: motionEnabled ? delay : 0,
-        easing: easing.standard,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: motionEnabled ? duration ?? durations.normal : 0,
-        delay: motionEnabled ? delay : 0,
-        easing: easing.emphasized,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scale, {
-        toValue: 1,
-        duration: motionEnabled ? duration ?? durations.normal : 0,
-        delay: motionEnabled ? delay : 0,
-        easing: easing.emphasized,
-        useNativeDriver: true,
-      }),
-    ]);
-
-    run.start();
-  }, [delay, duration, durations.normal, easing.emphasized, easing.standard, motionEnabled, opacity, scale, translateY]);
-
-  return (
-    <Animated.View
-      style={[
-        style,
-        {
-          opacity,
-          transform: [{ translateY }, { scale }],
-        },
-      ]}
-    >
-      {children}
-    </Animated.View>
-  );
-};
+export const FadeInView = ({ children, delay = 0, duration, fromScale = 1, fromY = 0, style }: FadeInViewProps) => (
+  <BaraqAnimatedPresence delay={delay} duration={duration} fromScale={fromScale} fromY={fromY} style={style}>
+    {children}
+  </BaraqAnimatedPresence>
+);

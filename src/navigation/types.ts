@@ -6,6 +6,7 @@ export type AppTabParamList = { Home: undefined; Plans: undefined; Quizzes: unde
 
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
+  OnboardingPreview: undefined;
   Home: undefined; CharactersHub: undefined; Khota: undefined; Fahes: undefined; Rasheed: undefined; Kholasa: undefined; Sada: undefined;
   Sources: undefined; SourceUpload: { collectionId?: number | string } | undefined; SourceDetails: { sourceId: number | string }; SourceUse: { sourceId: number | string };
   CollectionCreate: undefined; CollectionDetails: { collectionId: number | string }; CollectionEdit: { collectionId: number | string }; CollectionUse: { collectionId: number | string };

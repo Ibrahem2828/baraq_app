@@ -2,27 +2,31 @@ import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { normalizeApiError } from "../../../services/api/errorNormalizer";
 
+import { AppTextInput } from "../../../components/forms";
 import { AppShell } from "../../../components/layout";
 import { AppButton, AppCard, AppErrorState, AppText } from "../../../components/ui";
-import { AppTextInput } from "../../../components/forms";
+import {
+  BaraqCoachMark,
+  BaraqFirstTimePulse,
+  BaraqLiveProgressLine,
+  BaraqSectionHeader,
+  useCoachMarkState,
+} from "../../../design";
 import { AppStackParamList } from "../../../navigation/types";
+import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { spacing } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
-import { CollectionPicker, PickedSourceFile, SourceUploadBox } from "../components";
-import {
-  useSourceCollectionQuery,
-  useSourceCollectionsQuery,
-} from "../api/sourceCollectionsQueries";
+import { useSourceCollectionQuery, useSourceCollectionsQuery } from "../api/sourceCollectionsQueries";
 import { useUploadStudentSourceMutation } from "../api/sourcesQueries";
+import { CollectionPicker, PickedSourceFile, SourceUploadBox } from "../components";
+import type { SourceId } from "../types";
 import {
   getFileExtension,
   inferMimeType,
   isSupportedSourceFile,
   MAX_SOURCE_FILE_SIZE_BYTES,
 } from "../utils/sourceFormatters";
-import type { SourceId } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SourceUpload">;
 
@@ -43,6 +47,7 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
   const collectionsQuery = useSourceCollectionsQuery();
   const lockedCollectionQuery = useSourceCollectionQuery(initialCollectionId);
   const uploadMutation = useUploadStudentSourceMutation();
+  const uploadCoach = useCoachMarkState("source_upload", !uploadMutation.isPending);
   const [file, setFile] = useState<PickedSourceFile | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -53,7 +58,6 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
   const userSubjects = useMemo(() => subjectsQuery.data?.results ?? [], [subjectsQuery.data?.results]);
   const collections = collectionsQuery.data?.results ?? [];
   const lockedCollectionName = initialCollectionId ? lockedCollectionQuery.data?.name : null;
-
   const selectedSubjectName = useMemo(
     () => userSubjects.find((item) => item.subject.id === subjectId)?.subject.name,
     [subjectId, userSubjects],
@@ -61,73 +65,53 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
 
   const pickFile = async () => {
     setLocalError(null);
-
     const result = await DocumentPicker.getDocumentAsync({
       type: pickerTypes,
       multiple: false,
       copyToCacheDirectory: true,
     });
 
-    if (result.canceled) {
-      return;
-    }
-
+    if (result.canceled) return;
     const asset = result.assets[0];
     if (!asset) {
       setLocalError("تعذر قراءة الملف المختار.");
       return;
     }
-
     if (!getFileExtension(asset.name)) {
-      setLocalError("تعذر تحديد نوع الملف. تأكد أن الملف يحتوي على امتداد صحيح.");
+      setLocalError("تعذر تحديد نوع الملف. تأكد أن اسم الملف يحتوي على امتداد صحيح.");
       return;
     }
-
     if (!isSupportedSourceFile(asset.name, asset.mimeType)) {
       setLocalError("نوع الملف غير مدعوم.");
       return;
     }
-
     if (typeof asset.size === "number" && asset.size > MAX_SOURCE_FILE_SIZE_BYTES) {
       setLocalError("حجم الملف أكبر من 25MB.");
       return;
     }
 
-    setFile({
-      uri: asset.uri,
-      name: asset.name,
-      mimeType: asset.mimeType,
-      size: asset.size,
-    });
-
-    if (!title.trim()) {
-      setTitle(asset.name.replace(/\.[^.]+$/, ""));
-    }
+    setFile({ uri: asset.uri, name: asset.name, mimeType: asset.mimeType, size: asset.size });
+    if (!title.trim()) setTitle(asset.name.replace(/\.[^.]+$/, ""));
   };
 
   const upload = async () => {
     setLocalError(null);
-
     if (!file) {
       setLocalError("يرجى اختيار ملف لرفعه.");
       return;
     }
-
     if (!getFileExtension(file.name)) {
-      setLocalError("تعذر تحديد نوع الملف. تأكد أن الملف يحتوي على امتداد صحيح.");
+      setLocalError("تعذر تحديد نوع الملف. تأكد أن اسم الملف يحتوي على امتداد صحيح.");
       return;
     }
-
     if (!isSupportedSourceFile(file.name, file.mimeType)) {
       setLocalError("نوع الملف غير مدعوم.");
       return;
     }
-
     if (typeof file.size === "number" && file.size > MAX_SOURCE_FILE_SIZE_BYTES) {
       setLocalError("حجم الملف أكبر من 25MB.");
       return;
     }
-
     if (!title.trim()) {
       setLocalError("اكتب عنوانًا واضحًا للمصدر.");
       return;
@@ -139,18 +123,12 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
         description: description.trim() || undefined,
         subject: subjectId ?? undefined,
         collection: collectionId ?? undefined,
-        file: {
-          uri: file.uri,
-          name: file.name,
-          type: inferMimeType(file.name, file.mimeType),
-        },
+        file: { uri: file.uri, name: file.name, type: inferMimeType(file.name, file.mimeType) },
       });
-
       if (initialCollectionId) {
         navigation.replace("CollectionDetails", { collectionId: initialCollectionId });
         return;
       }
-
       navigation.replace("SourceDetails", { sourceId: source.id });
     } catch (error) {
       setLocalError(normalizeApiError(error).message);
@@ -160,14 +138,10 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            {initialCollectionId ? "رفع مصدر إلى هذا المجلد" : "رفع مصدر"}
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            ارفع الملف باسمه الحقيقي وامتداده، ثم اختر المجلد والمادة إن احتجت.
-          </AppText>
-        </View>
+        <BaraqSectionHeader
+          description="ارفع ملفك باسمه الحقيقي وامتداده، ثم اختر المجلد والمادة إن احتجت."
+          title={initialCollectionId ? "رفع مصدر إلى هذا المجلد" : "رفع مصدر"}
+        />
 
         <CollectionPicker
           collections={collections}
@@ -178,7 +152,16 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
           selectedCollectionId={collectionId}
         />
 
-        <SourceUploadBox error={localError} file={file} onPick={pickFile} />
+        <BaraqCoachMark
+          description="ابدأ باختيار الملف. تظهر الأنواع المدعومة والحد الأقصى للحجم قبل الرفع."
+          onDismiss={uploadCoach.dismiss}
+          title="أضف مصدرك الدراسي"
+          visible={uploadCoach.isReady && uploadCoach.isVisible}
+        >
+          <BaraqFirstTimePulse enabled={!file && !uploadMutation.isPending} featureId="source_upload_picker">
+            <SourceUploadBox error={localError} file={file} onPick={() => void pickFile()} />
+          </BaraqFirstTimePulse>
+        </BaraqCoachMark>
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <AppTextInput
@@ -195,15 +178,10 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
             placeholder="ملاحظات قصيرة عن محتوى المصدر"
             value={description}
           />
-
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              المادة اختياريًا
-            </AppText>
+            <AppText variant="label" weight="medium">المادة اختياريًا</AppText>
             {subjectsQuery.isLoading ? (
-              <AppText color="text.secondary" variant="bodySmall">
-                جاري تحميل المواد...
-              </AppText>
+              <AppText color="text.secondary" variant="bodySmall">جارٍ تحميل المواد...</AppText>
             ) : (
               <View style={{ gap: spacing.sm }}>
                 <AppButton
@@ -224,18 +202,16 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
               </View>
             )}
             {selectedSubjectName ? (
-              <AppText color="text.secondary" variant="caption">
-                المادة المختارة: {selectedSubjectName}
-              </AppText>
+              <AppText color="text.secondary" variant="caption">المادة المختارة: {selectedSubjectName}</AppText>
             ) : null}
           </View>
         </AppCard>
 
+        {uploadMutation.isPending ? <BaraqLiveProgressLine status="uploading" /> : null}
         {uploadMutation.isError ? (
           <AppErrorState compact description={uploadMutation.error.message} title="تعذر رفع المصدر" />
         ) : null}
-
-        <AppButton fullWidth loading={uploadMutation.isPending} onPress={upload} title="رفع المصدر" />
+        <AppButton fullWidth loading={uploadMutation.isPending} onPress={() => void upload()} title="رفع المصدر" />
       </View>
     </AppShell>
   );

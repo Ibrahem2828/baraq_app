@@ -148,7 +148,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
           accentColor="#1FA463"
           description="يمكنك إكمال ملفك الدراسي لتحصل على خطط واختبارات أدق، ويمكنك العودة إليه لاحقًا."
           imageSource={assets.characters.rasheed.success}
-          name="رشيد"
+          name="رفيق"
           role="الإرشاد وتحسين التجربة"
           statusLabel="متاح جزئيًا"
           title="إعداد الملف الدراسي"

@@ -1,7 +1,7 @@
-import { ImageSourcePropType } from "react-native";
+import { type ImageSourcePropType } from "react-native";
 
 import { assets } from "../../../assets/assets";
-import { CharacterKey } from "../../../config/constants";
+import { type CharacterKey } from "../../../config/constants";
 
 export type OnboardingSlideData = {
   id: string;
@@ -17,8 +17,8 @@ export type OnboardingSlideData = {
 export const onboardingSlides: OnboardingSlideData[] = [
   {
     id: "smart-plan",
-    title: "نظّم دراستك بذكاء",
-    description: "حوّل وقتك الدراسي إلى خطة واضحة تناسب يومك وأهدافك.",
+    title: "نظّم دراستك",
+    description: "ابدأ بمهمة واضحة وخطة تناسب وقتك وأهدافك اليومية.",
     characterKey: "khota",
     badgeLabel: "خُطى | رفيق التخطيط",
     imageSource: assets.images.onboarding.smartPlanKhota,
@@ -26,9 +26,9 @@ export const onboardingSlides: OnboardingSlideData[] = [
     tone: "red",
   },
   {
-    id: "quick-quizzes",
-    title: "اختبر فهمك بسرعة",
-    description: "أنشئ اختبارات قصيرة وتابع نتيجتك وتوصياتك بعد كل محاولة.",
+    id: "source-learning",
+    title: "تعلّم من مصادرك",
+    description: "ارفع ملفاتك واستخدم الشخصيات المتاحة لفهمها ومراجعتها.",
     characterKey: "fahes",
     badgeLabel: "فاحص | رفيق الاختبارات",
     imageSource: assets.images.onboarding.quizFahes,
@@ -36,11 +36,11 @@ export const onboardingSlides: OnboardingSlideData[] = [
     tone: "blue",
   },
   {
-    id: "companions",
-    title: "تعلّم مع رفقاء برّاق",
-    description: "كل رفيق يساعدك في خطوة مختلفة: التخطيط، الاختبار، المراجعة، والإرشاد.",
+    id: "track-progress",
+    title: "تابع تقدّمك",
+    description: "شاهد النتائج والاختبارات والإشعارات والحصص بوضوح.",
     characterKey: "rasheed",
-    badgeLabel: "رفقاء برّاق",
+    badgeLabel: "رفيق | الإرشاد والتوصيات",
     imageSource: assets.images.onboarding.learningCompanions,
     backgroundSource: assets.images.backgrounds.onboardingGradient,
     tone: "purple",

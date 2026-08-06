@@ -43,10 +43,10 @@ const AccountTab = () => {
 
 const tabMeta: Record<keyof AppTabParamList, { icon: string; title: string }> = {
   Home: { icon: "⌂", title: "الرئيسية" },
-  Plans: { icon: "✓", title: "الخطط" },
-  Quizzes: { icon: "?", title: "الاختبارات" },
-  Library: { icon: "▤", title: "المكتبة" },
-  Account: { icon: "●", title: "الحساب" },
+  Plans: { icon: "✓", title: "خطتي" },
+  Quizzes: { icon: "?", title: "فاحص" },
+  Library: { icon: "▤", title: "مكتبتي" },
+  Account: { icon: "●", title: "حسابي" },
 };
 
 export const MainTabNavigator = () => {

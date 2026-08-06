@@ -14,7 +14,7 @@ type Props = { targetType: TargetType; capabilities?: Partial<SourceCapabilities
 const characterActions: CharacterActionConfig[] = [
   { character: "khota", name: "خُطى", sourceLabel: "إنشاء خطة من المصدر", collectionLabel: "إنشاء خطة من المجموعة", sourceMessage: "تنظم لك خطة دراسة من هذا المصدر.", collectionMessage: "تنظم لك خطة دراسة من هذه المجموعة.", imageSource: assets.characters.khota.thumbnail },
   { character: "fahes", name: "فاحص", sourceLabel: "إنشاء اختبار من المصدر", collectionLabel: "إنشاء اختبار من المجموعة", sourceMessage: "ينشئ اختبارًا من هذا المصدر.", collectionMessage: "ينشئ اختبارًا من هذه المجموعة.", imageSource: assets.characters.fahes.thumbnail },
-  { character: "rasheed", name: "رشيد", sourceLabel: "طلب توصيات للمصدر", collectionLabel: "طلب توصيات للمجموعة", sourceMessage: "يقدم توصيات لهذا المصدر.", collectionMessage: "يقدم توصيات لهذه المجموعة.", imageSource: assets.characters.rasheed.thumbnail },
+  { character: "rasheed", name: "رفيق", sourceLabel: "طلب توصيات للمصدر", collectionLabel: "طلب توصيات للمجموعة", sourceMessage: "يقدم توصيات عملية لهذا المصدر.", collectionMessage: "يقدم توصيات عملية لهذه المجموعة.", imageSource: assets.characters.rasheed.thumbnail },
   { character: "kholasa", name: "خلاصة", sourceLabel: "تلخيص المصدر", collectionLabel: "تلخيص المجموعة", sourceMessage: "تلخص محتوى المصدر عند دعمه.", collectionMessage: "تلخص محتوى المجموعة عند دعمها.", imageSource: assets.characters.kholasa.thumbnail },
   { character: "sada", name: "صدى", sourceLabel: "تفريغ المصدر الصوتي", collectionLabel: "استخدام صدى للمجموعة", sourceMessage: "تفرّغ المصدر الصوتي عند دعمه.", collectionMessage: "تعمل فقط عندما يسمح الخادم بالمجموعة.", imageSource: assets.characters.sada.thumbnail },
 ];

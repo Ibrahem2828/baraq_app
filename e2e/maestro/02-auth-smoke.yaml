@@ -1,0 +1,12 @@
+appId: com.baraq.app
+---
+# Requires a real Preview build, STAGING_TEST_EMAIL, and STAGING_TEST_PASSWORD.
+# Keep these values in the runner secret store; never commit them.
+- launchApp
+- assertVisible: "تسجيل الدخول"
+- tapOn: "البريد الإلكتروني"
+- inputText: ${STAGING_TEST_EMAIL}
+- tapOn: "كلمة المرور"
+- inputText: ${STAGING_TEST_PASSWORD}
+- tapOn: "تسجيل الدخول"
+# Continue only after the staging account and API are available.

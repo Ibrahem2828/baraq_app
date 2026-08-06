@@ -7,6 +7,7 @@ import { useAppTheme } from "../hooks/useAppTheme";
 import { AIJobProgressScreen } from "../features/aiJobs/screens/AIJobProgressScreen";
 import { ChangePasswordScreen } from "../features/auth/screens/ChangePasswordScreen";
 import { NotificationsScreen } from "../features/notifications/screens/NotificationsScreen";
+import { OnboardingPreviewScreen } from "../features/onboarding/screens/OnboardingPreviewScreen";
 import { RecommendationDetailsScreen } from "../features/recommendations/screens/RecommendationDetailsScreen";
 import { RecommendationsScreen } from "../features/recommendations/screens/RecommendationsScreen";
 import { SubscriptionScreen } from "../features/subscriptions/screens/SubscriptionScreen";
@@ -78,6 +79,7 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       }}
     >
       <Stack.Screen component={MainTabNavigator} name="MainTabs" options={{ headerShown: false }} />
+      <Stack.Screen component={OnboardingPreviewScreen} name="OnboardingPreview" options={{ headerShown: false }} />
       <Stack.Screen component={HomeScreen} name="Home" options={{ title: "الرئيسية", animation: "fade" }} />
       <Stack.Screen
         component={CharactersHubScreen}
@@ -86,26 +88,26 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       />
       <Stack.Screen component={KhotaScreen} name="Khota" options={{ title: "خُطى", animation: "slide_from_right" }} />
       <Stack.Screen component={FahesScreen} name="Fahes" options={{ title: "فاحص", animation: "slide_from_right" }} />
-      <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "slide_from_right" }} />
+      <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رفيق", animation: "slide_from_right" }} />
       <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
       <Stack.Screen component={SadaScreen} name="Sada" options={{ title: "صدى", animation: "fade_from_bottom" }} />
       <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مكتبتي الدراسية", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceUploadScreen} name="SourceUpload" options={{ title: "رفع مصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceDetailsScreen} name="SourceDetails" options={{ title: "تفاصيل المصدر", animation: "slide_from_right" }} />
-      <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "??????? ??????", animation: "slide_from_right" }} />
-      <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "???? ??????", animation: "slide_from_right" }} />
-      <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "????", animation: "slide_from_right" }} />
-      <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "?????? ???????", animation: "slide_from_right" }} />
-      <Stack.Screen component={SummariesScreen} name="Summaries" options={{ title: "?????", animation: "slide_from_right" }} />
-      <Stack.Screen component={SummaryDetailsScreen} name="SummaryDetails" options={{ title: "?????? ??????", animation: "slide_from_right" }} />
-      <Stack.Screen component={TranscriptionsScreen} name="Transcriptions" options={{ title: "???", animation: "slide_from_right" }} />
-      <Stack.Screen component={TranscriptionDetailsScreen} name="TranscriptionDetails" options={{ title: "?????? ???????", animation: "slide_from_right" }} />
-      <Stack.Screen component={SubscriptionScreen} name="Subscription" options={{ title: "????? ??????????", animation: "slide_from_right" }} />
-      <Stack.Screen component={NotificationsScreen} name="Notifications" options={{ title: "?????????", animation: "slide_from_right" }} />
-      <Stack.Screen component={SupportTicketsScreen} name="SupportTickets" options={{ title: "????? ?????", animation: "slide_from_right" }} />
-      <Stack.Screen component={SupportTicketCreateScreen} name="SupportTicketCreate" options={{ title: "????? ?????", animation: "slide_from_right" }} />
-      <Stack.Screen component={SupportTicketDetailsScreen} name="SupportTicketDetails" options={{ title: "?????? ???????", animation: "slide_from_right" }} />
-      <Stack.Screen component={ChangePasswordScreen} name="ChangePassword" options={{ title: "????? ???? ??????", animation: "slide_from_right" }} />
+      <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
+      <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "حالة المهمة", animation: "slide_from_right" }} />
+      <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "توصيات", animation: "slide_from_right" }} />
+      <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "تفاصيل التوصية", animation: "slide_from_right" }} />
+      <Stack.Screen component={SummariesScreen} name="Summaries" options={{ title: "خلاصة", animation: "slide_from_right" }} />
+      <Stack.Screen component={SummaryDetailsScreen} name="SummaryDetails" options={{ title: "تفاصيل الملخص", animation: "slide_from_right" }} />
+      <Stack.Screen component={TranscriptionsScreen} name="Transcriptions" options={{ title: "صدى", animation: "slide_from_right" }} />
+      <Stack.Screen component={TranscriptionDetailsScreen} name="TranscriptionDetails" options={{ title: "تفاصيل التفريغ", animation: "slide_from_right" }} />
+      <Stack.Screen component={SubscriptionScreen} name="Subscription" options={{ title: "الخطة والاستخدام", animation: "slide_from_right" }} />
+      <Stack.Screen component={NotificationsScreen} name="Notifications" options={{ title: "الإشعارات", animation: "slide_from_right" }} />
+      <Stack.Screen component={SupportTicketsScreen} name="SupportTickets" options={{ title: "تذاكر الدعم", animation: "slide_from_right" }} />
+      <Stack.Screen component={SupportTicketCreateScreen} name="SupportTicketCreate" options={{ title: "إرسال تذكرة", animation: "slide_from_right" }} />
+      <Stack.Screen component={SupportTicketDetailsScreen} name="SupportTicketDetails" options={{ title: "تفاصيل التذكرة", animation: "slide_from_right" }} />
+      <Stack.Screen component={ChangePasswordScreen} name="ChangePassword" options={{ title: "تغيير كلمة المرور", animation: "slide_from_right" }} />
       <Stack.Screen component={CollectionCreateScreen} name="CollectionCreate" options={{ title: "إنشاء مجلد", animation: "slide_from_right" }} />
       <Stack.Screen component={CollectionDetailsScreen} name="CollectionDetails" options={{ title: "تفاصيل المجلد", animation: "slide_from_right" }} />
       <Stack.Screen component={CollectionEditScreen} name="CollectionEdit" options={{ title: "تعديل المجلد", animation: "slide_from_right" }} />

@@ -9,6 +9,7 @@ import { useAppTheme } from "../hooks/useAppTheme";
 import type { BootstrapStatus } from "../hooks/useAppBootstrap";
 import { AppNavigator } from "./AppNavigator";
 import { AuthNavigator } from "./AuthNavigator";
+import { isAllowedDeepLink } from "./deepLinks";
 import type { RootStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -22,16 +23,13 @@ const linking: LinkingOptions<RootStackParamList> = {
         screens: {
           ResetPassword: {
             path: "reset-password",
-            parse: {
-              uid: trimLinkParameter,
-              token: trimLinkParameter,
-            },
+            parse: { uid: trimLinkParameter, token: trimLinkParameter },
           },
         },
       },
     },
   },
-  filter: (url) => url.startsWith("baraq://reset-password"),
+  filter: isAllowedDeepLink,
 };
 
 type RootNavigatorProps = {

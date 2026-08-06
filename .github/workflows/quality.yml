@@ -26,3 +26,4 @@ jobs:
       - run: npm run security:scan
       - run: npm audit --audit-level=high
       - run: npx expo-doctor
+      - run: npm run export:android

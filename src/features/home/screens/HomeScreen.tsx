@@ -363,7 +363,7 @@ export const HomeScreen = ({ navigation }: Props) => {
             >
               <View style={{ gap: spacing.xs, flex: 1 }}>
                 <AppText variant="title" weight="bold">
-                  رشيد
+                  رفيق
                 </AppText>
                 <AppText color="text.secondary" variant="bodySmall">
                   حسّن إعداداتك وملفك وموادك بدون أي خطوات إلزامية.

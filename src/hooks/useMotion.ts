@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 import { Animated } from "react-native";
 
+import { useReducedMotion } from "../design/motion";
 import { motionDurations, motionEasing, motionPresets } from "../theme/motion";
 import { useThemeStore } from "../store/themeStore";
 
 export const useMotion = () => {
-  const motionEnabled = useThemeStore((state) => state.motionEnabled);
+  const preferenceEnabled = useThemeStore((state) => state.motionEnabled);
+  const reducedMotion = useReducedMotion();
+  const motionEnabled = preferenceEnabled && !reducedMotion;
 
   return useMemo(
     () => ({

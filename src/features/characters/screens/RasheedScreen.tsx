@@ -32,9 +32,9 @@ export const RasheedScreen = ({ navigation }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor="#1FA463"
-          description="أنا رشيد، أساعدك في تحسين تجربتك الدراسية."
+          description="أنا رفيق، أساعدك في تحسين تجربتك الدراسية."
           imageSource={assets.characters.rasheed.advice}
-          name="رشيد"
+          name="رفيق"
           role="الإرشاد وتحسين التجربة"
           statusLabel="متاح جزئيًا"
           title={`مرحبًا ${user?.full_name?.trim().split(/\s+/)[0] ?? "بك"}`}
@@ -73,7 +73,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
           />
           <CharacterActionCard
             actionLabel="فتح مكتبتي"
-            description="نظّم مصادر مادة كاملة في مجلد، ثم استخدم المجلد مع رشيد."
+            description="نظّم مصادر مادة كاملة في مجلد، ثم استخدم المجلد مع رفيق."
             onPress={() => navigation.navigate("Sources")}
             title="نظّم مصادر مادة كاملة"
           />
@@ -92,7 +92,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
         ) : null}
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <AppText variant="title" weight="bold">اقتراحات رشيد</AppText>
+          <AppText variant="title" weight="bold">اقتراحات رفيق</AppText>
           <AppText color="text.secondary" variant="bodySmall">
             اعرض الاقتراحات التي أنشأها الخادم لحسابك، ثم حدّد ما قرأته منها.
           </AppText>
@@ -106,7 +106,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
 
         <AppCard style={{ gap: spacing.md }} variant="default">
           <AppText variant="title" weight="bold">
-            نصائح رشيد
+            نصائح رفيق
           </AppText>
           {tips.map((tip) => (
             <AppText key={tip} color="text.secondary" variant="bodySmall">

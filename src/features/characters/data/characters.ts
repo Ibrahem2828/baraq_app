@@ -59,8 +59,8 @@ export const characterDefinitions: CharacterDefinition[] = [
   {
     key: "rasheed",
     route: "Rasheed",
-    name: "رشيد",
-    role: "الإرشاد وتحسين التجربة",
+    name: "رفيق",
+    role: "الإرشاد والتوصيات",
     shortDescription: "يوجهك لإكمال الملف الدراسي واختيار المواد وتحسين استخدام التطبيق.",
     accentColor: colors.characters.rasheed,
     image: getCharacterImage("rasheed"),

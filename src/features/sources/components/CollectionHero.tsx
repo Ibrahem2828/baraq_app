@@ -13,7 +13,7 @@ type Props = {
 
 export const CollectionHero = ({
   title = "مكتبتي الدراسية",
-  description = "أنشئ مجلدًا لكل مادة، وارفع داخله ملفاتك ومحاضراتك، ثم دع خُطى وفاحص ورشيد يساعدونك.",
+  description = "أنشئ مجلدًا لكل مادة، فارفع داخله ملفاتك فمحاضراتك، ثم دع خُطى وفاحص ورفيق يساعدونك.",
 }: Props) => (
   <AppCard style={{ gap: spacing.md }} variant="elevated">
     <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.lg }}>
