@@ -23,8 +23,8 @@
 
 | البوابة | الحالة | الإجراء المطلوب |
 | --- | --- | --- |
-| Staging | BLOCKED BY ENVIRONMENT | توفير `STAGING_BASE_URL` صالح عبر HTTPS وحساب اختبار في مدير الأسرار. |
-| Android Preview EAS | BLOCKED BY APPROVAL + ENVIRONMENT | عنوان Staging صالح، Commit نظيف، ثم موافقة `EAS_EXTERNAL_UPLOAD_APPROVED=true`. |
+| Staging | DEFERRED | تم اعتماد Preview داخلي مؤقت ضد الإنتاج بموافقة منفصلة وحساب اختبار غير مدمر. |
+| Android Preview EAS | BLOCKED BY APPROVAL + COMMIT | شجرة Git نظيفة، ثم `EAS_EXTERNAL_UPLOAD_APPROVED=true` و`PRODUCTION_INTERNAL_TEST_APPROVED=true`. |
 | اختبار جهاز فعلي | BLOCKED BY BUILD | تثبيت APK الناتج وإرفاق نتيجة Smoke Test. |
 | رحلة E2E ضد API حقيقي | BLOCKED BY ENVIRONMENT | تشغيل ملفات Maestro المرفقة ضد Build مثبت وحساب Staging. |
 | Crash monitoring | BLOCKED BY CONFIGURATION | اعتماد مزود مراقبة يراجع الخصوصية، إعداد Source Maps، والتحقق من حدث اختبار منقح. |
@@ -33,7 +33,7 @@
 ## ضوابط قائمة
 
 - Build وSubmit وUpdate الخارجي محميون بمتغيرات موافقة صريحة.
-- بيئة preview لا تستخدم الإنتاج تلقائيًا؛ `staging.invalid` قيمة حارسة يجب استبدالها بعنوان Staging حقيقي فقط.
+- بيئة preview تستخدم الإنتاج مؤقتًا لاختبار داخلي غير مدمر فقط، ومحميّة بموافقة `PRODUCTION_INTERNAL_TEST_APPROVED=true`.
 - Deep Link الوحيد المسموح هو `baraq://reset-password` مع `uid` و`token` صالحين ومحدودين.
 - المراقبة الافتراضية لا ترسل أي Telemetry وتزيل السمات الحساسة.
 - لا تحفظ الجلسة إلا في SecureStore ولا تعرض التوكنات أو محتوى المصادر في السجلات.

@@ -1,9 +1,12 @@
-# Environments
+# البيئات
 
-| Environment | API source | EAS channel | Approval |
-| --- | --- | --- | --- |
-| development | local `.env` only | development | none |
-| staging | EAS environment variable `EXPO_PUBLIC_API_BASE_URL` | preview | build upload approval |
-| production | EAS environment variable `EXPO_PUBLIC_API_BASE_URL` | production | build upload plus production-release approval |
+| البيئة | مصدر API | قناة EAS | التوزيع | الموافقة |
+| --- | --- | --- | --- | --- |
+| development | `.env` محلي فقط | development | محلي | لا توجد |
+| preview الداخلي المؤقت | نطاق الإنتاج الرسمي فقط | preview | Internal APK | `EAS_EXTERNAL_UPLOAD_APPROVED=true` و`PRODUCTION_INTERNAL_TEST_APPROVED=true` |
+| staging المستقبلي | عنوان Staging HTTPS حقيقي | preview | Internal APK | موافقة رفع فقط |
+| production | نطاق الإنتاج الرسمي فقط | production | Store AAB | موافقة رفع وإطلاق إنتاجي |
 
-Use only non-production accounts for staging tests. Never commit `.env`, credentials, tokens, database URLs, or approval secrets. Before an EAS build, provide the required value through the EAS environment and run `npm run release:validate`.
+لا توجد بيئة Staging متاحة حاليًا. لذلك يشير Profile `preview` مؤقتًا إلى الإنتاج بهدف اختبار داخلي غير مدمر فقط، بحساب اختبار مخصص. لا تستخدم هذا المسار لإنشاء أو حذف محتوى حقيقي أو لاختبار الدفع أو الاشتراك بمعلومات حقيقية.
+
+عند توفر Staging، أعد `preview` إلى `EXPO_PUBLIC_APP_ENV=staging` وعنوانه الحقيقي، ثم أزل شرط `PRODUCTION_INTERNAL_TEST_APPROVED` من `scripts/verify-eas-approval.mjs` بعد مراجعة التغيير.
