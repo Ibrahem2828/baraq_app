@@ -3,7 +3,7 @@ import { Image, ImageBackground, View } from "react-native";
 
 import { assets } from "../../../assets/assets";
 import { GemCluster } from "../../../components/brand";
-import { AppBadge, AppLoading, AppScreen, AppText } from "../../../components/ui";
+import { AppBadge, AppIcon, AppLoading, AppScreen, AppText } from "../../../components/ui";
 import { APP_BRAND } from "../../../config/constants";
 import { spacing } from "../../../theme";
 
@@ -24,7 +24,11 @@ export const SplashScreen = () => (
           gap: spacing["2xl"],
         }}
       >
-        <AppBadge label="تهيئة برّاق" tone="gold" />
+        <AppBadge
+          icon={<AppIcon color="brand.gold" name="sparkles-outline" size={13} />}
+          label="تهيئة برّاق"
+          tone="gold"
+        />
         <View style={{ alignItems: "center", gap: spacing.lg }}>
           <GemCluster size={116} />
           <Image

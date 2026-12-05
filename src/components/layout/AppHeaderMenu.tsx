@@ -12,12 +12,12 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { FadeInView, PressableScale } from "../animated";
 import { assets } from "../../assets/assets";
-import { isRTL } from "../../config/rtl";
+import { getDirectionalRow, isRTL } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { useAuth } from "../../hooks/useAuth";
 import type { AppStackParamList } from "../../navigation/types";
 import { radius, spacing } from "../../theme";
-import { AppBadge, AppIconButton, AppText } from "../ui";
+import { AppBadge, AppIcon, AppIconButton, AppText } from "../ui";
 
 type MenuEntry = {
   label: string;
@@ -90,7 +90,7 @@ export const AppHeaderMenu = () => {
           { label: "الشخصيات", route: "CharactersHub" },
           { label: "خُطى", route: "Khota" },
           { label: "فاحص", route: "Fahes" },
-          { label: "رفيق", route: "Rasheed" },
+          { label: "رشيد", route: "Rasheed" },
         ],
       },
       {
@@ -124,7 +124,7 @@ export const AppHeaderMenu = () => {
     <>
       <AppIconButton
         accessibilityLabel="فتح قائمة برّاق"
-        label="≡"
+        icon={<AppIcon name="menu-outline" />}
         onPress={() => setVisible(true)}
         size="sm"
         variant="surface"
@@ -166,7 +166,7 @@ export const AppHeaderMenu = () => {
                     <View style={{ gap: spacing.sm }}>
                       <View
                         style={{
-                          flexDirection: "row-reverse",
+                          flexDirection: getDirectionalRow(),
                           alignItems: "center",
                           gap: spacing.md,
                         }}
@@ -234,7 +234,7 @@ export const AppHeaderMenu = () => {
                               >
                                 <View
                                   style={{
-                                    flexDirection: "row-reverse",
+                                    flexDirection: getDirectionalRow(),
                                     alignItems: "center",
                                     justifyContent: "space-between",
                                     gap: spacing.md,

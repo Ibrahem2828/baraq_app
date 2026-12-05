@@ -25,4 +25,49 @@ describe("normalizeApiError", () => {
       requestId: "request-1",
     }));
   });
+
+  it("preserves Django's email verification error code", () => {
+    jest.spyOn(axios, "isAxiosError").mockReturnValue(true);
+    const error = {
+      response: {
+        status: 400,
+        data: {
+          code: "validation_error",
+          errors: { error_code: ["email_not_verified"] },
+          error_code: ["email_not_verified"],
+        },
+        headers: {},
+      },
+    };
+
+    expect(normalizeApiError(error)).toEqual(expect.objectContaining({
+      code: "VALIDATION",
+      backendCode: "email_not_verified",
+    }));
+  });
+
+  it("preserves stable codes from Django's current error envelope", () => {
+    jest.spyOn(axios, "isAxiosError").mockReturnValue(true);
+    const error = {
+      response: {
+        status: 503,
+        data: {
+          success: false,
+          message: "Request throttling is temporarily unavailable.",
+          errors: {},
+          code: "throttle_unavailable",
+          request_id: "request-503",
+        },
+        headers: { "x-request-id": "request-503" },
+      },
+    };
+
+    expect(normalizeApiError(error)).toEqual(expect.objectContaining({
+      code: "SERVER",
+      status: 503,
+      message: "Request throttling is temporarily unavailable.",
+      backendCode: "throttle_unavailable",
+      requestId: "request-503",
+    }));
+  });
 });

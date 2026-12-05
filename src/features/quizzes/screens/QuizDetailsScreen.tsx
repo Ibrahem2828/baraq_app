@@ -9,10 +9,14 @@ import {
   AppButton,
   AppCard,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
+import type { AppIconName } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatMinutes, formatPercentage } from "../../../utils/formatters";
@@ -31,13 +35,14 @@ const difficultyMeta: Record<
   hard: { label: "صعب", tone: "red" },
 };
 
-const quizTypeMeta: Record<QuizType, string> = {
-  practice: "تدريب",
-  exam: "اختبار",
-  quick: "سريع",
+const quizTypeMeta: Record<QuizType, { label: string; icon: AppIconName }> = {
+  practice: { label: "تدريب", icon: "school-outline" },
+  exam: { label: "اختبار", icon: "document-text-outline" },
+  quick: { label: "سريع", icon: "flash-outline" },
 };
 
 export const QuizDetailsScreen = ({ navigation, route }: Props) => {
+  const { colors } = useAppTheme();
   const { quizId } = route.params;
   const quizQuery = useQuizDetailQuery(quizId);
   const startAttemptMutation = useStartQuizAttemptMutation();
@@ -77,12 +82,13 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
 
   const quiz = quizQuery.data;
   const difficulty = difficultyMeta[quiz.difficulty_level];
+  const type = quizTypeMeta[quiz.quiz_type];
 
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#1B8EF3"
+          accentColor={colors.characters.fahes}
           description="لن تظهر الإجابات الصحيحة قبل إنهاء المحاولة."
           imageSource={assets.characters.fahes.thinking}
           name="فاحص"
@@ -94,7 +100,11 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
             <AppBadge label={difficulty.label} tone={difficulty.tone} />
-            <AppBadge label={quizTypeMeta[quiz.quiz_type]} tone="blue" />
+            <AppBadge
+              icon={<AppIcon color="brand.blue" name={type.icon} size={13} />}
+              label={type.label}
+              tone="blue"
+            />
             <AppBadge label={quiz.status} tone="neutral" />
           </View>
 
@@ -115,20 +125,34 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
           </AppText>
         </AppCard>
 
-        <AppCard style={{ gap: spacing.sm }} variant="default">
-          <AppText color="text.secondary" variant="bodySmall">
-            عدد الأسئلة: {quiz.questions_count}
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            الوقت: {quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : "بدون وقت محدد"}
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            عدد المحاولات السابقة: {quiz.attempts_count}
-          </AppText>
-          {quiz.last_attempt ? (
+        <AppCard style={{ gap: spacing.md }} variant="default">
+          <BaraqSectionHeader showThread={false} title="تفاصيل الاختبار" />
+
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+            <AppIcon color="text.secondary" name="help-circle-outline" size={16} />
             <AppText color="text.secondary" variant="bodySmall">
-              آخر نتيجة: {formatPercentage(quiz.last_attempt.percentage)}
+              عدد الأسئلة: {quiz.questions_count}
             </AppText>
+          </View>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+            <AppIcon color="text.secondary" name="time-outline" size={16} />
+            <AppText color="text.secondary" variant="bodySmall">
+              الوقت: {quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : "بدون وقت محدد"}
+            </AppText>
+          </View>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+            <AppIcon color="text.secondary" name="repeat-outline" size={16} />
+            <AppText color="text.secondary" variant="bodySmall">
+              عدد المحاولات السابقة: {quiz.attempts_count}
+            </AppText>
+          </View>
+          {quiz.last_attempt ? (
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+              <AppIcon color="brand.gold" name="trophy-outline" size={16} />
+              <AppText color="text.secondary" variant="bodySmall">
+                آخر نتيجة: {formatPercentage(quiz.last_attempt.percentage)}
+              </AppText>
+            </View>
           ) : null}
         </AppCard>
 
@@ -140,6 +164,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
 
         <AppButton
           fullWidth
+          leftIcon={<AppIcon color="text.inverse" name="play-outline" size={18} />}
           loading={startAttemptMutation.isPending}
           onPress={startQuiz}
           title="ابدأ الاختبار"

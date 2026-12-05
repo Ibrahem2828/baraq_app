@@ -5,20 +5,23 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { assets } from "../../../assets/assets";
 import { FeatureCard, StatCard } from "../../../components/cards";
 import { AppShell } from "../../../components/layout";
+import { BaraqSectionHeader } from "../../../design/components";
 import {
   AppBadge,
   AppButton,
   AppCard,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import { AppStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
+import { radius, spacing, withOpacity } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import {
   useCompleteStudyTaskMutation,
@@ -51,6 +54,7 @@ type FeedbackState = {
 } | null;
 
 export const HomeScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const { studentProfile, user } = useAuth();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const todayPlanQuery = useTodayPlanQuery();
@@ -130,12 +134,12 @@ export const HomeScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <ImageBackground
-          imageStyle={{ borderRadius: 28 }}
+          imageStyle={{ borderRadius: radius["2xl"] }}
           resizeMode="cover"
           source={assets.backgrounds.homeSoftGems}
           style={{
             overflow: "hidden",
-            borderRadius: 28,
+            borderRadius: radius["2xl"],
             padding: spacing.xl,
           }}
         >
@@ -149,7 +153,11 @@ export const HomeScreen = ({ navigation }: Props) => {
               }}
             >
               <View style={{ gap: spacing.xs, flex: 1 }}>
-                <AppBadge label="Baraq Home" tone="blue" />
+                <AppBadge
+                  icon={<AppIcon color="brand.blue" name="sparkles" size={13} />}
+                  label="Baraq Home"
+                  tone="blue"
+                />
                 <AppText variant="h2" weight="bold">
                   أهلًا {firstName}
                 </AppText>
@@ -163,8 +171,8 @@ export const HomeScreen = ({ navigation }: Props) => {
                   height: 72,
                   alignItems: "center",
                   justifyContent: "center",
-                  borderRadius: 24,
-                  backgroundColor: "rgba(255,255,255,0.88)",
+                  borderRadius: radius.full,
+                  backgroundColor: withOpacity(colors.neutral.white, 88),
                 }}
               >
                 <Image
@@ -363,7 +371,7 @@ export const HomeScreen = ({ navigation }: Props) => {
             >
               <View style={{ gap: spacing.xs, flex: 1 }}>
                 <AppText variant="title" weight="bold">
-                  رفيق
+                  رشيد
                 </AppText>
                 <AppText color="text.secondary" variant="bodySmall">
                   حسّن إعداداتك وملفك وموادك بدون أي خطوات إلزامية.
@@ -432,24 +440,19 @@ export const HomeScreen = ({ navigation }: Props) => {
         </View>
 
         <View style={{ gap: spacing.md }}>
-          <View
-            style={{
-              flexDirection: getDirectionalRow(),
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: spacing.md,
-            }}
-          >
-            <AppText variant="title" weight="bold">
-              خطة اليوم
-            </AppText>
-            <AppButton
-              onPress={() => navigation.navigate("TodayTasks")}
-              size="sm"
-              title="كل المهام"
-              variant="ghost"
-            />
-          </View>
+          <BaraqSectionHeader
+            action={
+              <AppButton
+                onPress={() => navigation.navigate("TodayTasks")}
+                rightIcon={<AppIcon color="brand.primary" name="chevron-back" size={16} />}
+                size="sm"
+                title="كل المهام"
+                variant="ghost"
+              />
+            }
+            showThread={false}
+            title="خطة اليوم"
+          />
 
           {todayPlanQuery.isLoading ? (
             <AppLoading label="جاري تحميل خطة اليوم..." />
@@ -500,24 +503,19 @@ export const HomeScreen = ({ navigation }: Props) => {
         </View>
 
         <View style={{ gap: spacing.md }}>
-          <View
-            style={{
-              flexDirection: getDirectionalRow(),
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: spacing.md,
-            }}
-          >
-            <AppText variant="title" weight="bold">
-              خططي الدراسية
-            </AppText>
-            <AppButton
-              onPress={() => navigation.navigate("StudyPlans")}
-              size="sm"
-              title="عرض الكل"
-              variant="ghost"
-            />
-          </View>
+          <BaraqSectionHeader
+            action={
+              <AppButton
+                onPress={() => navigation.navigate("StudyPlans")}
+                rightIcon={<AppIcon color="brand.primary" name="chevron-back" size={16} />}
+                size="sm"
+                title="عرض الكل"
+                variant="ghost"
+              />
+            }
+            showThread={false}
+            title="خططي الدراسية"
+          />
 
           {studyPlansQuery.isLoading ? (
             <AppLoading label="جاري تحميل الخطط..." />

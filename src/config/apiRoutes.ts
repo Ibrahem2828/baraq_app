@@ -6,12 +6,19 @@ const withId = (resourcePath: string, id: ResourceId) => `${resourcePath}${id}/`
 export const apiRoutes = {
   auth: {
     register: apiRoute("auth/register/"), login: apiRoute("auth/login/"), refresh: apiRoute("auth/refresh/"), logout: apiRoute("auth/logout/"),
+    verifyEmail: apiRoute("auth/verify-email/"), resendOtp: apiRoute("auth/resend-otp/"),
     changePassword: apiRoute("auth/change-password/"), passwordReset: apiRoute("auth/password-reset/"), passwordResetConfirm: apiRoute("auth/password-reset/confirm/"),
   },
   users: { me: apiRoute("users/me/"), updateMe: apiRoute("users/me/") },
   students: { setupProfile: apiRoute("students/setup-profile/"), profile: apiRoute("students/profile/") },
   subjects: { stages: apiRoute("education-stages/"), subjects: apiRoute("subjects/"), userSubjects: apiRoute("users/subjects/"), userSubjectDetail: (id: ResourceId) => withId(apiRoute("users/subjects/"), id) },
   education: { stages: apiRoute("education-stages/") },
+  projects: {
+    list: apiRoute("projects/"), detail: (id: ResourceId) => withId(apiRoute("projects/"), id),
+    activity: (id: ResourceId) => `${withId(apiRoute("projects/"), id)}activity/`,
+    archive: (id: ResourceId) => `${withId(apiRoute("projects/"), id)}archive/`,
+    restore: (id: ResourceId) => `${withId(apiRoute("projects/"), id)}restore/`,
+  },
   studyPlans: { list: apiRoute("study-plans/"), today: apiRoute("study-plans/today/"), week: apiRoute("study-plans/week/"), detail: (id: ResourceId) => withId(apiRoute("study-plans/"), id), tasks: (id: ResourceId) => `${withId(apiRoute("study-plans/"), id)}tasks/` },
   studyTasks: { detail: (id: ResourceId) => withId(apiRoute("study-tasks/"), id), complete: (id: ResourceId) => `${withId(apiRoute("study-tasks/"), id)}complete/`, skip: (id: ResourceId) => `${withId(apiRoute("study-tasks/"), id)}skip/`, reopen: (id: ResourceId) => `${withId(apiRoute("study-tasks/"), id)}reopen/` },
   quizzes: { list: apiRoute("quizzes/"), detail: (id: ResourceId) => withId(apiRoute("quizzes/"), id), start: (id: ResourceId) => `${withId(apiRoute("quizzes/"), id)}start/`, archive: (id: ResourceId) => `${withId(apiRoute("quizzes/"), id)}archive/` },

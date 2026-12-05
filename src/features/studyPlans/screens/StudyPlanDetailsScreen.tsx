@@ -4,18 +4,22 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
+import { FadeInView } from "../../../components/animated";
 import {
   AppBadge,
   AppButton,
   AppCard,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppProgressBar,
   AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatDateRange } from "../../../utils/dates";
@@ -63,6 +67,7 @@ const generationMeta: Record<
 };
 
 export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
+  const { colors } = useAppTheme();
   const { planId } = route.params;
   const planQuery = useStudyPlanDetailQuery(planId);
   const deleteMutation = useDeleteStudyPlanMutation();
@@ -150,7 +155,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#C92A35"
+          accentColor={colors.characters.khota}
           description={formatDateRange(plan.start_date, plan.end_date)}
           imageSource={assets.characters.khota.success}
           name="خُطى"
@@ -166,49 +171,44 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
             <AppBadge label={generation.label} tone={generation.tone} />
           </View>
 
-          <View style={{ gap: spacing.xs }}>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+            <AppIcon color="brand.primary" name="book-outline" size={18} />
             <AppText variant="title" weight="bold">
               {plan.subject.name}
             </AppText>
-            <AppText color="text.secondary" variant="bodySmall">
-              {plan.description || "لا يوجد وصف إضافي لهذه الخطة."}
-            </AppText>
           </View>
+          <AppText color="text.secondary" variant="bodySmall">
+            {plan.description || "لا يوجد وصف إضافي لهذه الخطة."}
+          </AppText>
 
-          <View style={{ gap: spacing.sm }}>
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: spacing.md,
-              }}
-            >
-              <AppText color="text.secondary" variant="bodySmall">
-                {plan.completed_tasks} / {plan.total_tasks} مهام مكتملة
-              </AppText>
-              <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
-                {formatPercentage(plan.completion_percentage)}
-              </AppText>
-            </View>
-            <AppProgressBar progress={completion / 100} tone="green" />
-          </View>
+          <AppProgressBar
+            label={`${plan.completed_tasks} / ${plan.total_tasks} مهام مكتملة (${formatPercentage(plan.completion_percentage)})`}
+            progress={completion / 100}
+            tone="green"
+          />
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="default">
-          <AppText variant="title" weight="bold">
-            تفاصيل الخطة
-          </AppText>
+          <BaraqSectionHeader showThread={false} title="تفاصيل الخطة" />
           <View style={{ gap: spacing.sm }}>
-            <AppText color="text.secondary" variant="bodySmall">
-              الهدف: {plan.goal || "غير محدد"}
-            </AppText>
-            <AppText color="text.secondary" variant="bodySmall">
-              الدراسة اليومية: {formatMinutes(plan.daily_study_minutes)}
-            </AppText>
-            <AppText color="text.secondary" variant="bodySmall">
-              عدد المهام: {plan.total_tasks}
-            </AppText>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+              <AppIcon color="text.muted" name="flag-outline" size={16} />
+              <AppText color="text.secondary" variant="bodySmall">
+                الهدف: {plan.goal || "غير محدد"}
+              </AppText>
+            </View>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+              <AppIcon color="text.muted" name="time-outline" size={16} />
+              <AppText color="text.secondary" variant="bodySmall">
+                الدراسة اليومية: {formatMinutes(plan.daily_study_minutes)}
+              </AppText>
+            </View>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+              <AppIcon color="text.muted" name="list-outline" size={16} />
+              <AppText color="text.secondary" variant="bodySmall">
+                عدد المهام: {plan.total_tasks}
+              </AppText>
+            </View>
           </View>
         </AppCard>
 
@@ -231,9 +231,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <AppText variant="title" weight="bold">
-            مهام الخطة
-          </AppText>
+          <BaraqSectionHeader description={`${plan.tasks.length} مهمة`} showThread={false} title="مهام الخطة" />
           {plan.tasks.length === 0 ? (
             <AppEmptyState
               description="قد ينشئ الباك المهام بعد إنشاء الخطة أو تبقى الخطة بدون مهام حاليًا."
@@ -242,28 +240,29 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
             />
           ) : (
             <View style={{ gap: spacing.md }}>
-              {plan.tasks.map((task) => (
-                <StudyTaskListItem
-                  key={task.id}
-                  actions={
-                    <StudyTaskActionButtons
-                      isCompleting={isActionPending(task.id, "complete")}
-                      isReopening={isActionPending(task.id, "reopen")}
-                      isSkipping={isActionPending(task.id, "skip")}
-                      onComplete={() => void runTaskAction(task, "complete", "تم إكمال المهمة.")}
-                      onReopen={() => void runTaskAction(task, "reopen", "تمت إعادة فتح المهمة.")}
-                      onSkip={() => void runTaskAction(task, "skip", "تم تأجيل المهمة.")}
-                      status={task.status}
-                    />
-                  }
-                  onPress={() =>
-                    navigation.navigate("StudyTaskDetails", {
-                      taskId: task.id,
-                      planId,
-                    })
-                  }
-                  task={task}
-                />
+              {plan.tasks.map((task, index) => (
+                <FadeInView delay={index * 60} key={task.id}>
+                  <StudyTaskListItem
+                    actions={
+                      <StudyTaskActionButtons
+                        isCompleting={isActionPending(task.id, "complete")}
+                        isReopening={isActionPending(task.id, "reopen")}
+                        isSkipping={isActionPending(task.id, "skip")}
+                        onComplete={() => void runTaskAction(task, "complete", "تم إكمال المهمة.")}
+                        onReopen={() => void runTaskAction(task, "reopen", "تمت إعادة فتح المهمة.")}
+                        onSkip={() => void runTaskAction(task, "skip", "تم تأجيل المهمة.")}
+                        status={task.status}
+                      />
+                    }
+                    onPress={() =>
+                      navigation.navigate("StudyTaskDetails", {
+                        taskId: task.id,
+                        planId,
+                      })
+                    }
+                    task={task}
+                  />
+                </FadeInView>
               ))}
             </View>
           )}
@@ -276,9 +275,20 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <AppButton disabled fullWidth title="تعديل الخطة سيضاف لاحقًا" variant="secondary" />
+          <AppButton
+            disabled
+            fullWidth
+            leftIcon={<AppIcon color="text.disabled" name="create-outline" size={18} />}
+            title="تعديل الخطة سيضاف لاحقًا"
+            variant="secondary"
+          />
           <AppButton
             fullWidth
+            leftIcon={
+              !deleteMutation.isPending ? (
+                <AppIcon color="text.inverse" name="trash-outline" size={18} />
+              ) : undefined
+            }
             loading={deleteMutation.isPending}
             onPress={confirmDelete}
             title="حذف الخطة"

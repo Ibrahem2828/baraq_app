@@ -1,7 +1,8 @@
 import React from "react";
 import { View } from "react-native";
 
-import { AppButton, AppCard, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppIcon, AppText } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
 import { spacing } from "../../../theme";
 import type { SourceId, StudentSourceCollection } from "../types";
 
@@ -28,9 +29,12 @@ export const CollectionPicker = ({
         <AppText variant="label" weight="medium">
           المجلد
         </AppText>
-        <AppText variant="title" weight="bold">
-          {lockedCollectionName}
-        </AppText>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.secondary" name="folder-outline" size={16} />
+          <AppText variant="title" weight="bold">
+            {lockedCollectionName}
+          </AppText>
+        </View>
         <AppText color="text.secondary" variant="caption">
           سيتم رفع المصدر داخل هذا المجلد.
         </AppText>
@@ -57,20 +61,33 @@ export const CollectionPicker = ({
         <View style={{ gap: spacing.sm }}>
           <AppButton
             fullWidth
+            leftIcon={
+              <AppIcon color={selectedCollectionId ? "text.primary" : "text.inverse"} name="close-circle-outline" size={16} />
+            }
             onPress={() => onSelect(null)}
             title="بدون مجلد"
             variant={selectedCollectionId ? "secondary" : "primary"}
           />
-          {collections.map((collection) => (
-            <AppButton
-              fullWidth
-              key={collection.id}
-              onPress={() => onSelect(collection.id)}
-              title={collection.name}
-              variant={String(selectedCollectionId) === String(collection.id) ? "primary" : "secondary"}
-            />
-          ))}
-          <AppButton fullWidth onPress={onCreate} title="إنشاء مجلد جديد" variant="ghost" />
+          {collections.map((collection) => {
+            const isSelected = String(selectedCollectionId) === String(collection.id);
+            return (
+              <AppButton
+                fullWidth
+                key={collection.id}
+                leftIcon={<AppIcon color={isSelected ? "text.inverse" : "text.secondary"} name="folder-outline" size={16} />}
+                onPress={() => onSelect(collection.id)}
+                title={collection.name}
+                variant={isSelected ? "primary" : "secondary"}
+              />
+            );
+          })}
+          <AppButton
+            fullWidth
+            leftIcon={<AppIcon color="brand.primary" name="add-circle-outline" size={16} />}
+            onPress={onCreate}
+            title="إنشاء مجلد جديد"
+            variant="ghost"
+          />
         </View>
       )}
     </AppCard>

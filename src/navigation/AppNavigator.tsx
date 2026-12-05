@@ -37,6 +37,10 @@ import { AboutScreen } from "../features/settings/screens/AboutScreen";
 import { PrivacyPolicyScreen } from "../features/settings/screens/PrivacyPolicyScreen";
 import { SettingsScreen } from "../features/settings/screens/SettingsScreen";
 import { TermsScreen } from "../features/settings/screens/TermsScreen";
+import { ProjectCreateScreen } from "../features/projects/screens/ProjectCreateScreen";
+import { ProjectDetailsScreen } from "../features/projects/screens/ProjectDetailsScreen";
+import { ProjectEditScreen } from "../features/projects/screens/ProjectEditScreen";
+import { ProjectsScreen } from "../features/projects/screens/ProjectsScreen";
 import { CollectionCreateScreen } from "../features/sources/screens/CollectionCreateScreen";
 import { CollectionDetailsScreen } from "../features/sources/screens/CollectionDetailsScreen";
 import { CollectionEditScreen } from "../features/sources/screens/CollectionEditScreen";
@@ -53,6 +57,7 @@ import { TodayTasksScreen } from "../features/studyPlans/screens/TodayTasksScree
 import { WeekPlanScreen } from "../features/studyPlans/screens/WeekPlanScreen";
 import { SubjectsSelectionScreen } from "../features/subjects/screens/SubjectsSelectionScreen";
 import { AppStackParamList } from "./types";
+import { featureFlags } from "../config/featureFlags";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
@@ -88,9 +93,21 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       />
       <Stack.Screen component={KhotaScreen} name="Khota" options={{ title: "خُطى", animation: "slide_from_right" }} />
       <Stack.Screen component={FahesScreen} name="Fahes" options={{ title: "فاحص", animation: "slide_from_right" }} />
-      <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رفيق", animation: "slide_from_right" }} />
-      <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
-      <Stack.Screen component={SadaScreen} name="Sada" options={{ title: "صدى", animation: "fade_from_bottom" }} />
+      <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "slide_from_right" }} />
+      {featureFlags.kholasa ? (
+        <>
+          <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
+          <Stack.Screen component={SummariesScreen} name="Summaries" options={{ title: "خلاصة", animation: "slide_from_right" }} />
+          <Stack.Screen component={SummaryDetailsScreen} name="SummaryDetails" options={{ title: "تفاصيل الملخص", animation: "slide_from_right" }} />
+        </>
+      ) : null}
+      {featureFlags.sada ? (
+        <>
+          <Stack.Screen component={SadaScreen} name="Sada" options={{ title: "صدى", animation: "fade_from_bottom" }} />
+          <Stack.Screen component={TranscriptionsScreen} name="Transcriptions" options={{ title: "صدى", animation: "slide_from_right" }} />
+          <Stack.Screen component={TranscriptionDetailsScreen} name="TranscriptionDetails" options={{ title: "تفاصيل التفريغ", animation: "slide_from_right" }} />
+        </>
+      ) : null}
       <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مكتبتي الدراسية", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceUploadScreen} name="SourceUpload" options={{ title: "رفع مصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceDetailsScreen} name="SourceDetails" options={{ title: "تفاصيل المصدر", animation: "slide_from_right" }} />
@@ -98,10 +115,6 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "حالة المهمة", animation: "slide_from_right" }} />
       <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "توصيات", animation: "slide_from_right" }} />
       <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "تفاصيل التوصية", animation: "slide_from_right" }} />
-      <Stack.Screen component={SummariesScreen} name="Summaries" options={{ title: "خلاصة", animation: "slide_from_right" }} />
-      <Stack.Screen component={SummaryDetailsScreen} name="SummaryDetails" options={{ title: "تفاصيل الملخص", animation: "slide_from_right" }} />
-      <Stack.Screen component={TranscriptionsScreen} name="Transcriptions" options={{ title: "صدى", animation: "slide_from_right" }} />
-      <Stack.Screen component={TranscriptionDetailsScreen} name="TranscriptionDetails" options={{ title: "تفاصيل التفريغ", animation: "slide_from_right" }} />
       <Stack.Screen component={SubscriptionScreen} name="Subscription" options={{ title: "الخطة والاستخدام", animation: "slide_from_right" }} />
       <Stack.Screen component={NotificationsScreen} name="Notifications" options={{ title: "الإشعارات", animation: "slide_from_right" }} />
       <Stack.Screen component={SupportTicketsScreen} name="SupportTickets" options={{ title: "تذاكر الدعم", animation: "slide_from_right" }} />
@@ -112,6 +125,10 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       <Stack.Screen component={CollectionDetailsScreen} name="CollectionDetails" options={{ title: "تفاصيل المجلد", animation: "slide_from_right" }} />
       <Stack.Screen component={CollectionEditScreen} name="CollectionEdit" options={{ title: "تعديل المجلد", animation: "slide_from_right" }} />
       <Stack.Screen component={CollectionUseScreen} name="CollectionUse" options={{ title: "استخدام المجلد", animation: "slide_from_right" }} />
+      <Stack.Screen component={ProjectsScreen} name="Projects" options={{ title: "مساحات العمل", animation: "slide_from_right" }} />
+      <Stack.Screen component={ProjectCreateScreen} name="ProjectCreate" options={{ title: "مساحة عمل جديدة", animation: "slide_from_right" }} />
+      <Stack.Screen component={ProjectDetailsScreen} name="ProjectDetails" options={{ title: "مساحة العمل", animation: "slide_from_right" }} />
+      <Stack.Screen component={ProjectEditScreen} name="ProjectEdit" options={{ title: "تعديل مساحة العمل", animation: "slide_from_right" }} />
       <Stack.Screen
         component={ProfileSetupScreen}
         name="ProfileSetup"

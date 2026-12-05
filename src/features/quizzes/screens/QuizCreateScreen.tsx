@@ -14,12 +14,15 @@ import {
   AppChip,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
-import { colors, radius, spacing } from "../../../theme";
+import { radius, spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import type { UserSubject } from "../../subjects/types";
@@ -119,6 +122,7 @@ const getSubjectLabel = (userSubject?: UserSubject) =>
     : undefined;
 
 export const QuizCreateScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createQuizMutation = useCreateQuizMutation();
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
@@ -220,7 +224,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#1B8EF3"
+          accentColor={colors.characters.fahes}
           description="حدّد المادة ونوع الاختبار وعدد الأسئلة ثم دع فاحص يبني النسخة الأولى."
           imageSource={assets.characters.fahes.quiz}
           name="فاحص"
@@ -230,6 +234,8 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
         />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
+          <BaraqSectionHeader showThread={false} title="بيانات الاختبار" />
+
           <Controller
             control={control}
             name="subject"
@@ -247,41 +253,49 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
 
           {isSubjectPickerOpen ? (
             <View style={{ gap: spacing.sm }}>
-              {userSubjects.map((userSubject) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={userSubject.id}
-                  onPress={() => {
-                    setValue("subject", userSubject.subject.id, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
-                    setIsSubjectPickerOpen(false);
-                  }}
-                  style={({ pressed }) => [
-                    {
-                      gap: spacing.xs,
-                      borderRadius: radius.lg,
-                      borderWidth: 1,
-                      borderColor:
-                        userSubject.subject.id === selectedSubjectId
-                          ? colors.brand.primary
-                          : colors.surface.border,
-                      backgroundColor: colors.surface.card,
-                      padding: spacing.lg,
-                      opacity: pressed ? 0.9 : 1,
-                    },
-                  ]}
-                >
-                  <AppText variant="title" weight="semiBold">
-                    {userSubject.subject.name}
-                  </AppText>
-                  <AppText color="text.secondary" variant="caption">
-                    {userSubject.subject.education_stage_name}
-                    {userSubject.subject.grade_level ? ` - ${userSubject.subject.grade_level}` : ""}
-                  </AppText>
-                </Pressable>
-              ))}
+              {userSubjects.map((userSubject) => {
+                const isSelected = userSubject.subject.id === selectedSubjectId;
+
+                return (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={userSubject.id}
+                    onPress={() => {
+                      setValue("subject", userSubject.subject.id, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      });
+                      setIsSubjectPickerOpen(false);
+                    }}
+                    style={({ pressed }) => [
+                      {
+                        flexDirection: getDirectionalRow(),
+                        alignItems: "center",
+                        gap: spacing.sm,
+                        borderRadius: radius.lg,
+                        borderWidth: 1,
+                        borderColor: isSelected ? colors.brand.primary : colors.surface.border,
+                        backgroundColor: colors.surface.card,
+                        padding: spacing.lg,
+                        opacity: pressed ? 0.9 : 1,
+                      },
+                    ]}
+                  >
+                    <View style={{ flex: 1, gap: spacing.xs }}>
+                      <AppText variant="title" weight="semiBold">
+                        {userSubject.subject.name}
+                      </AppText>
+                      <AppText color="text.secondary" variant="caption">
+                        {userSubject.subject.education_stage_name}
+                        {userSubject.subject.grade_level ? ` - ${userSubject.subject.grade_level}` : ""}
+                      </AppText>
+                    </View>
+                    {isSelected ? (
+                      <AppIcon color="brand.primary" name="checkmark-circle" size={20} />
+                    ) : null}
+                  </Pressable>
+                );
+              })}
             </View>
           ) : null}
 
@@ -455,6 +469,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
 
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="text.inverse" name="sparkles-outline" size={18} />}
             loading={createQuizMutation.isPending}
             onPress={onSubmit}
             title="إنشاء الاختبار"

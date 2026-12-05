@@ -1,12 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { PressableScale } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
-import { AppButton, AppCard, AppErrorState, AppLoading, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppErrorState, AppIcon, AppLoading, AppText } from "../../../components/ui";
 import { AppTextInput } from "../../../components/forms";
+import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
+import { radius, spacing } from "../../../theme";
 import {
   useSourceCollectionQuery,
   useUpdateSourceCollectionMutation,
@@ -14,11 +18,15 @@ import {
 
 type Props = NativeStackScreenProps<AppStackParamList, "CollectionEdit">;
 
-const colorPresets = ["#1B8EF3", "#1FA463", "#C92A35", "#7B3FF2", "#EF6AA5"];
 const iconPresets = ["م", "ك", "خ", "ب", "ع"];
 
 export const CollectionEditScreen = ({ navigation, route }: Props) => {
   const { collectionId } = route.params;
+  const { colors } = useAppTheme();
+  const colorPresets = useMemo(
+    () => [colors.brand.blue, colors.brand.green, colors.brand.red, colors.brand.purple, colors.brand.pink],
+    [colors],
+  );
   const collectionQuery = useSourceCollectionQuery(collectionId);
   const updateMutation = useUpdateSourceCollectionMutation();
   const [name, setName] = useState("");
@@ -34,6 +42,7 @@ export const CollectionEditScreen = ({ navigation, route }: Props) => {
       setColor(collectionQuery.data.color ?? colorPresets[0]);
       setIcon(collectionQuery.data.icon ?? iconPresets[0]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collectionQuery.data]);
 
   const submit = async () => {
@@ -83,14 +92,10 @@ export const CollectionEditScreen = ({ navigation, route }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            تعديل المجلد
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            عدّل الاسم والوصف والشكل بدون تغيير المصادر داخله.
-          </AppText>
-        </View>
+        <BaraqSectionHeader
+          description="عدّل الاسم والوصف والشكل بدون تغيير المصادر داخله."
+          title="تعديل المجلد"
+        />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <AppTextInput label="اسم المجلد" onChangeText={setName} required value={name} />
@@ -99,24 +104,40 @@ export const CollectionEditScreen = ({ navigation, route }: Props) => {
             <AppText variant="label" weight="medium">
               اللون
             </AppText>
-            <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
-              {colorPresets.map((item) => (
-                <AppButton
-                  key={item}
-                  onPress={() => setColor(item)}
-                  size="sm"
-                  title={color === item ? "مختار" : "لون"}
-                  variant={color === item ? "primary" : "secondary"}
-                  style={{ borderColor: item }}
-                />
-              ))}
+            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+              {colorPresets.map((item) => {
+                const isSelected = color === item;
+                return (
+                  <PressableScale
+                    accessibilityLabel="اختيار لون المجلد"
+                    accessibilityRole="button"
+                    key={item}
+                    onPress={() => setColor(item)}
+                  >
+                    <View
+                      style={{
+                        width: 40,
+                        height: 40,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: radius.full,
+                        backgroundColor: item,
+                        borderWidth: isSelected ? 3 : 1,
+                        borderColor: isSelected ? colors.text.primary : colors.surface.border,
+                      }}
+                    >
+                      {isSelected ? <AppIcon color="text.inverse" name="checkmark" size={18} /> : null}
+                    </View>
+                  </PressableScale>
+                );
+              })}
             </View>
           </View>
           <View style={{ gap: spacing.sm }}>
             <AppText variant="label" weight="medium">
               الأيقونة
             </AppText>
-            <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
+            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {iconPresets.map((item) => (
                 <AppButton
                   key={item}
@@ -138,7 +159,13 @@ export const CollectionEditScreen = ({ navigation, route }: Props) => {
           />
         ) : null}
 
-        <AppButton fullWidth loading={updateMutation.isPending} onPress={submit} title="حفظ التعديل" />
+        <AppButton
+          fullWidth
+          leftIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={18} />}
+          loading={updateMutation.isPending}
+          onPress={submit}
+          title="حفظ التعديل"
+        />
       </View>
     </AppShell>
   );

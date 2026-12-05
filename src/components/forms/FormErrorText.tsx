@@ -14,7 +14,7 @@ export const FormErrorText = ({ message, style }: FormErrorTextProps) => {
   }
 
   return (
-    <AppText color="semantic.error" style={style} variant="caption" weight="medium">
+    <AppText accessibilityRole="alert" color="semantic.error" style={style} variant="caption" weight="medium">
       {message}
     </AppText>
   );

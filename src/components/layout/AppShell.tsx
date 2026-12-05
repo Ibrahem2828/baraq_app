@@ -1,5 +1,6 @@
 import React, { PropsWithChildren } from "react";
 import { ScrollViewProps, StyleProp, View, ViewStyle } from "react-native";
+import type { AppScreenRefreshControl } from "../ui/AppScreen";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedScreen } from "../animated";
@@ -21,6 +22,7 @@ type AppShellProps = PropsWithChildren<{
   title?: string;
   subtitle?: string;
   showTopHeader?: boolean;
+  refreshControl?: AppScreenRefreshControl;
 }>;
 
 export const AppShell = ({
@@ -29,6 +31,7 @@ export const AppShell = ({
   children,
   contentContainerStyle,
   padding = true,
+  refreshControl,
   scroll = false,
   showCharacterBar = true,
   showTopHeader = false,
@@ -69,6 +72,7 @@ export const AppShell = ({
           contentContainerStyle,
         ]}
         padding={padding}
+        refreshControl={refreshControl}
         scroll={scroll}
         style={style}
       >

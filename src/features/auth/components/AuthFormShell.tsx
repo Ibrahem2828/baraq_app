@@ -10,11 +10,15 @@ import {
 
 import { assets } from "../../../assets/assets";
 import { BaraqLogoMark } from "../../../components/brand";
-import { AppBadge, AppText } from "../../../components/ui";
-import { spacing } from "../../../theme";
+import { AppBadge, AppIcon, AppIconName, AppText } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { useAppTheme } from "../../../hooks/useAppTheme";
+import { radius, spacing, withOpacity } from "../../../theme";
+import { BaraqSectionHeader } from "../../../design/components";
 
 type AuthFormShellProps = {
   badgeLabel?: string;
+  icon?: AppIconName;
   title: string;
   description: string;
   children: React.ReactNode;
@@ -27,9 +31,11 @@ export const AuthFormShell = ({
   children,
   description,
   footer,
+  icon,
   previewAction,
   title,
 }: AuthFormShellProps) => {
+  const { colors } = useAppTheme();
   const keyboardBehavior = Platform.OS === "ios" ? "padding" : "height";
 
   return (
@@ -58,16 +64,31 @@ export const AuthFormShell = ({
           showsVerticalScrollIndicator={false}
         >
           <View style={{ gap: spacing.lg }}>
-            <BaraqLogoMark align="flex-start" size="sm" showTagline />
-            {badgeLabel ? <AppBadge label={badgeLabel} tone="blue" /> : null}
-            <View style={{ gap: spacing.sm }}>
-              <AppText variant="h1" weight="bold">
-                {title}
-              </AppText>
-              <AppText color="text.secondary" variant="body">
-                {description}
-              </AppText>
+            <View
+              style={{
+                flexDirection: getDirectionalRow(),
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <BaraqLogoMark align="flex-start" size="sm" showTagline />
+              {icon ? (
+                <View
+                  style={{
+                    width: 48,
+                    height: 48,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: radius.full,
+                    backgroundColor: withOpacity(colors.brand.primary, 12),
+                  }}
+                >
+                  <AppIcon color="brand.primary" name={icon} size={22} />
+                </View>
+              ) : null}
             </View>
+            {badgeLabel ? <AppBadge label={badgeLabel} tone="blue" /> : null}
+            <BaraqSectionHeader description={description} title={title} />
           </View>
 
           {children}

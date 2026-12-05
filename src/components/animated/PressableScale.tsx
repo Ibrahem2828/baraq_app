@@ -8,6 +8,7 @@ type PressableScaleProps = PropsWithChildren<
     style?: PressableProps["style"];
     containerStyle?: StyleProp<ViewStyle>;
     scaleTo?: number;
+    haptic?: boolean;
   }
 >;
 

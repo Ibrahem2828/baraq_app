@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Pressable } from "react-native";
 
-import { AppText } from "../ui";
+import { AppIcon } from "../ui";
 import { AppTextInput } from "./AppTextInput";
 
 type AppPasswordInputProps = Omit<
@@ -19,11 +19,15 @@ export const AppPasswordInput = (props: AppPasswordInputProps) => {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={isVisible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          hitSlop={8}
           onPress={() => setIsVisible((current) => !current)}
+          style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
         >
-          <AppText color="brand.primary" variant="label" weight="medium">
-            {isVisible ? "إخفاء" : "إظهار"}
-          </AppText>
+          <AppIcon
+            color="text.secondary"
+            name={isVisible ? "eye-off-outline" : "eye-outline"}
+            size={20}
+          />
         </Pressable>
       }
       secureTextEntry={!isVisible}

@@ -6,7 +6,8 @@ import { View } from "react-native";
 import { z } from "zod";
 
 import { AppSelectField, AppTextInput } from "../../../components/forms";
-import { AppButton, AppCard, AppErrorState, AppLoading, AppScreen, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppErrorState, AppIcon, AppLoading, AppScreen, AppText } from "../../../components/ui";
+import { BaraqSectionHeader } from "../../../design/components";
 import { AppStackParamList } from "../../../navigation/types";
 import { useAuth } from "../../../hooks/useAuth";
 import { spacing } from "../../../theme";
@@ -124,14 +125,10 @@ export const EditProfileScreen = ({ navigation }: Props) => {
   return (
     <AppScreen backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            تعديل الملف الشخصي
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            حدّث بيانات حسابك وملفك الدراسي دون كسر تدفق الإعداد الأولي.
-          </AppText>
-        </View>
+        <BaraqSectionHeader
+          description="حدّث بيانات حسابك وملفك الدراسي دون كسر تدفق الإعداد الأولي."
+          title="تعديل الملف الشخصي"
+        />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller
@@ -141,6 +138,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.full_name?.message}
                 label="الاسم الكامل"
+                leftElement={<AppIcon color="text.secondary" name="person-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
@@ -156,6 +154,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
                 error={errors.phone_number?.message}
                 keyboardType="phone-pad"
                 label="رقم الهاتف"
+                leftElement={<AppIcon color="text.secondary" name="call-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value ?? ""}
@@ -170,6 +169,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
               <AppSelectField
                 error={errors.education_stage?.message}
                 label="المرحلة الدراسية"
+                leftElement={<AppIcon color="text.secondary" name="school-outline" size={18} />}
                 onPress={() => setIsStagePickerOpen((value) => !value)}
                 required
                 value={selectedStage?.name}
@@ -179,20 +179,27 @@ export const EditProfileScreen = ({ navigation }: Props) => {
 
           {isStagePickerOpen ? (
             <View style={{ gap: spacing.sm }}>
-              {educationStagesQuery.data?.map((stage) => (
-                <AppButton
-                  key={stage.id}
-                  onPress={() => {
-                    setValue("education_stage", stage.id, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
-                    setIsStagePickerOpen(false);
-                  }}
-                  title={stage.name}
-                  variant={stage.id === selectedStageId ? "primary" : "secondary"}
-                />
-              ))}
+              {educationStagesQuery.data?.map((stage) => {
+                const isSelected = stage.id === selectedStageId;
+
+                return (
+                  <AppButton
+                    key={stage.id}
+                    leftIcon={
+                      isSelected ? <AppIcon color="text.inverse" name="checkmark-circle" size={16} /> : undefined
+                    }
+                    onPress={() => {
+                      setValue("education_stage", stage.id, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      });
+                      setIsStagePickerOpen(false);
+                    }}
+                    title={stage.name}
+                    variant={isSelected ? "primary" : "secondary"}
+                  />
+                );
+              })}
             </View>
           ) : null}
 
@@ -203,6 +210,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.grade_level?.message}
                 label="الصف الدراسي"
+                leftElement={<AppIcon color="text.secondary" name="layers-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value}
@@ -217,6 +225,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.specialization?.message}
                 label="التخصص"
+                leftElement={<AppIcon color="text.secondary" name="ribbon-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value ?? ""}
@@ -231,6 +240,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.study_goal?.message}
                 label="الهدف الدراسي"
+                leftElement={<AppIcon color="text.secondary" name="flag-outline" size={18} />}
                 multiline
                 onBlur={onBlur}
                 onChangeText={onChange}
@@ -247,6 +257,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
                 error={errors.daily_study_hours?.message}
                 keyboardType="number-pad"
                 label="ساعات الدراسة اليومية"
+                leftElement={<AppIcon color="text.secondary" name="time-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 value={value ?? ""}
@@ -268,6 +279,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
 
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={18} />}
             loading={
               updateCurrentUserMutation.isPending || updateStudentProfileMutation.isPending
             }

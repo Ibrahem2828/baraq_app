@@ -1,7 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 
-import { AppCard, AppProgressBar, AppText } from "../../../components/ui";
+import { AppCard, AppIcon, AppProgressBar, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { spacing } from "../../../theme";
 import { formatMinutes } from "../../../utils/formatters";
@@ -36,25 +36,34 @@ export const TodaySummaryCard = ({ summary }: TodaySummaryCardProps) => {
         }}
       >
         <View style={{ minWidth: 84, gap: spacing.xs }}>
-          <AppText color="brand.primary" variant="h3" weight="bold">
-            {summary.total_tasks}
-          </AppText>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+            <AppIcon color="brand.primary" name="list-outline" size={14} />
+            <AppText color="brand.primary" variant="h3" weight="bold">
+              {summary.total_tasks}
+            </AppText>
+          </View>
           <AppText color="text.secondary" variant="caption">
             كل المهام
           </AppText>
         </View>
         <View style={{ minWidth: 84, gap: spacing.xs }}>
-          <AppText color="semantic.success" variant="h3" weight="bold">
-            {summary.completed_tasks}
-          </AppText>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+            <AppIcon color="semantic.success" name="checkmark-circle-outline" size={14} />
+            <AppText color="semantic.success" variant="h3" weight="bold">
+              {summary.completed_tasks}
+            </AppText>
+          </View>
           <AppText color="text.secondary" variant="caption">
             مكتملة
           </AppText>
         </View>
         <View style={{ minWidth: 84, gap: spacing.xs }}>
-          <AppText color="semantic.warning" variant="h3" weight="bold">
-            {summary.pending_tasks}
-          </AppText>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+            <AppIcon color="semantic.warning" name="time-outline" size={14} />
+            <AppText color="semantic.warning" variant="h3" weight="bold">
+              {summary.pending_tasks}
+            </AppText>
+          </View>
           <AppText color="text.secondary" variant="caption">
             متبقية
           </AppText>

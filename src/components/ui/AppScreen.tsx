@@ -9,8 +9,11 @@ import {
 } from "react-native";
 import { Edge, SafeAreaView } from "react-native-safe-area-context";
 
+import { AnimatedScreen, type AnimatedScreenVariant } from "../animated/AnimatedScreen";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { spacing } from "../../theme";
+
+export type AppScreenRefreshControl = ScrollViewProps["refreshControl"];
 
 type AppScreenProps = PropsWithChildren<
   Omit<ViewProps, "style"> & {
@@ -21,6 +24,10 @@ type AppScreenProps = PropsWithChildren<
     style?: StyleProp<ViewStyle>;
     padding?: boolean;
     edges?: Edge[];
+    /** Subtle fade/slide-in for the screen's content on mount. Defaults to on. */
+    animate?: boolean;
+    animateVariant?: AnimatedScreenVariant;
+    refreshControl?: AppScreenRefreshControl;
   }
 >;
 
@@ -30,11 +37,14 @@ const defaultPaddingStyle: ViewStyle = {
 };
 
 export const AppScreen = ({
+  animate = true,
+  animateVariant = "default",
   backgroundColor = "surface.background",
   children,
   contentContainerStyle,
   edges = ["top", "right", "bottom", "left"],
   padding = true,
+  refreshControl,
   safe = true,
   scroll = false,
   style,
@@ -48,6 +58,12 @@ export const AppScreen = ({
   };
 
   const screenStyle = [baseStyle, !scroll && padding ? defaultPaddingStyle : null, style];
+
+  const content = animate ? (
+    <AnimatedScreen variant={animateVariant}>{children}</AnimatedScreen>
+  ) : (
+    children
+  );
 
   if (scroll) {
     const Wrapper = safe ? SafeAreaView : View;
@@ -64,9 +80,10 @@ export const AppScreen = ({
             contentContainerStyle,
           ]}
           keyboardShouldPersistTaps="handled"
+          refreshControl={refreshControl}
           showsVerticalScrollIndicator={false}
         >
-          {children}
+          {content}
         </ScrollView>
       </Wrapper>
     );
@@ -75,14 +92,14 @@ export const AppScreen = ({
   if (safe) {
     return (
       <SafeAreaView edges={edges} {...rest} style={screenStyle}>
-        {children}
+        {content}
       </SafeAreaView>
     );
   }
 
   return (
     <View {...rest} style={screenStyle}>
-      {children}
+      {content}
     </View>
   );
 };

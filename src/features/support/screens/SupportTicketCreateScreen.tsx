@@ -4,7 +4,9 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AppTextInput } from "../../../components/forms";
 import { AppShell } from "../../../components/layout";
-import { AppButton, AppChip, AppErrorState, AppText } from "../../../components/ui";
+import { AppButton, AppChip, AppErrorState, AppIcon, AppText, type AppIconName } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
 import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { spacing } from "../../../theme";
@@ -13,13 +15,13 @@ import { useCreateSupportTicketMutation } from "../api/supportQueries";
 type Props = NativeStackScreenProps<AppStackParamList, "SupportTicketCreate">;
 
 const ticketCategories = [
-  { value: "technical", label: "تقني" },
-  { value: "account", label: "الحساب" },
-  { value: "billing", label: "الفوترة" },
-  { value: "content", label: "المحتوى" },
-  { value: "ai_result", label: "نتيجة ذكية" },
-  { value: "other", label: "أخرى" },
-] as const;
+  { value: "technical", label: "تقني", icon: "construct-outline" },
+  { value: "account", label: "الحساب", icon: "person-outline" },
+  { value: "billing", label: "الفوترة", icon: "card-outline" },
+  { value: "content", label: "المحتوى", icon: "document-text-outline" },
+  { value: "ai_result", label: "نتيجة ذكية", icon: "sparkles-outline" },
+  { value: "other", label: "أخرى", icon: "ellipsis-horizontal-outline" },
+] as const satisfies { value: string; label: string; icon: AppIconName }[];
 
 export const SupportTicketCreateScreen = ({ navigation }: Props) => {
   const createTicket = useCreateSupportTicketMutation();
@@ -52,20 +54,28 @@ export const SupportTicketCreateScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background">
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ gap: spacing.lg }} keyboardShouldPersistTaps="handled">
-          <AppText variant="h2" weight="bold">إنشاء تذكرة دعم</AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            لا تضع كلمات مرور أو رموز دخول في الرسالة.
-          </AppText>
+          <BaraqSectionHeader
+            description="لا تضع كلمات مرور أو رموز دخول في الرسالة."
+            showThread={false}
+            title="إنشاء تذكرة دعم"
+          />
 
           <AppTextInput label="العنوان" onChangeText={setSubject} required value={subject} />
 
           <View style={{ gap: spacing.xs }}>
             <AppText variant="label" weight="medium">التصنيف</AppText>
-            <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
+            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {ticketCategories.map((item) => (
                 <AppChip
                   key={item.value}
                   label={item.label}
+                  leftIcon={
+                    <AppIcon
+                      color={category === item.value ? "brand.primary" : "text.secondary"}
+                      name={item.icon}
+                      size={15}
+                    />
+                  }
                   onPress={() => setCategory(item.value)}
                   selected={category === item.value}
                 />
@@ -78,6 +88,7 @@ export const SupportTicketCreateScreen = ({ navigation }: Props) => {
           <AppButton
             disabled={createTicket.isPending}
             fullWidth
+            leftIcon={<AppIcon color="text.inverse" name="send-outline" size={17} />}
             loading={createTicket.isPending}
             onPress={() => void submit()}
             title="إرسال التذكرة"

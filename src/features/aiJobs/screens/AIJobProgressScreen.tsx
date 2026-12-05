@@ -4,7 +4,8 @@ import { useNetInfo } from "@react-native-community/netinfo";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AppShell } from "../../../components/layout";
-import { AppButton, AppCard, AppLoading, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppIcon, AppLoading, AppText } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
 import {
   BaraqGoldThread,
   BaraqLiveIcon,
@@ -108,7 +109,7 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
         {isOffline ? <BaraqOfflineState /> : null}
         <AIJobStatusCard job={job} label={label} />
         <AppCard style={{ gap: spacing.md }} variant="default">
-          <View style={{ alignItems: "center", flexDirection: "row-reverse", gap: spacing.sm }}>
+          <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.sm }}>
             <BaraqLiveIcon label="مؤشر حالة المهمة" state={iconStateFor(job.status)} />
             <View style={{ flex: 1, gap: spacing.xs }}>
               <AppText variant="title" weight="bold">التقدم المباشر</AppText>
@@ -131,12 +132,39 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
         {notice ? <BaraqToast message={notice} tone="error" /> : null}
         {active ? (
           <View style={{ gap: spacing.sm }}>
-            <AppButton fullWidth loading={refreshMutation.isPending} onPress={() => void refresh()} title="تحديث حالة المهمة" variant="secondary" />
-            <AppButton fullWidth loading={cancelMutation.isPending} onPress={() => void cancel()} title="إلغاء المهمة" variant="ghost" />
+            <AppButton
+              fullWidth
+              leftIcon={<AppIcon color="text.primary" name="refresh-outline" size={17} />}
+              loading={refreshMutation.isPending}
+              onPress={() => void refresh()}
+              title="تحديث حالة المهمة"
+              variant="secondary"
+            />
+            <AppButton
+              fullWidth
+              leftIcon={<AppIcon color="brand.primary" name="close-circle-outline" size={17} />}
+              loading={cancelMutation.isPending}
+              onPress={() => void cancel()}
+              title="إلغاء المهمة"
+              variant="ghost"
+            />
           </View>
         ) : null}
-        {job.status === "completed" && job.result_id ? <AppButton fullWidth onPress={openResult} title="فتح النتيجة" /> : null}
-        <AppButton fullWidth onPress={() => navigation.goBack()} title="العودة" variant="ghost" />
+        {job.status === "completed" && job.result_id ? (
+          <AppButton
+            fullWidth
+            leftIcon={<AppIcon color="text.inverse" name="open-outline" size={17} />}
+            onPress={openResult}
+            title="فتح النتيجة"
+          />
+        ) : null}
+        <AppButton
+          fullWidth
+          leftIcon={<AppIcon color="brand.primary" name="arrow-back-outline" size={17} />}
+          onPress={() => navigation.goBack()}
+          title="العودة"
+          variant="ghost"
+        />
       </ScrollView>
     </AppShell>
   );

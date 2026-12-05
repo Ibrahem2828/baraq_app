@@ -1,8 +1,14 @@
+import { Appearance } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { create } from "zustand";
 import { createJSONStorage, persist, StateStorage } from "zustand/middleware";
 
 import type { AppThemeMode } from "../theme/themes";
+
+// Respects the device's dark-mode setting on first install, before the user
+// has ever made an explicit choice in Settings -- persisted state below
+// still overrides this on every later launch once they do.
+const systemDefaultMode: AppThemeMode = Appearance.getColorScheme() === "dark" ? "dark" : "light";
 
 const secureStoreStorage: StateStorage = {
   getItem: async (name) => (await SecureStore.getItemAsync(name)) ?? null,
@@ -26,7 +32,7 @@ type ThemeState = {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      mode: "light",
+      mode: systemDefaultMode,
       motionEnabled: true,
       hasHydrated: false,
       setMode: (mode) => set({ mode }),

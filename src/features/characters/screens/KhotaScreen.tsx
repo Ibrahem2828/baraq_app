@@ -4,13 +4,15 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
+import { FadeInView } from "../../../components/animated";
 import {
   AppButton,
   AppEmptyState,
   AppErrorState,
   AppLoading,
-  AppText,
 } from "../../../components/ui";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/studyPlansQueries";
@@ -21,17 +23,19 @@ import { CharacterHeroCard } from "../components/CharacterHeroCard";
 type Props = NativeStackScreenProps<AppStackParamList, "Khota">;
 
 export const KhotaScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const todayPlanQuery = useTodayPlanQuery();
   const studyPlansQuery = useStudyPlansQuery({ page_size: 2, ordering: "-created_at" });
 
   const latestPlans = studyPlansQuery.data?.results ?? [];
   const todayPlan = todayPlanQuery.data;
+  const accentColor = colors.characters.khota;
 
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#C92A35"
+          accentColor={accentColor}
           description="أنا خُطى، أساعدك في تنظيم يومك الدراسي."
           imageSource={assets.characters.khota.pointing}
           name="خُطى"
@@ -41,38 +45,52 @@ export const KhotaScreen = ({ navigation }: Props) => {
         />
 
         <View style={{ gap: spacing.md }}>
-          <CharacterActionCard
-            actionLabel="مهام اليوم"
-            description="عرض المهام المجدولة لليوم الحالي."
-            onPress={() => navigation.navigate("TodayTasks")}
-            title="اليوم"
-          />
-          <CharacterActionCard
-            actionLabel="خطة الأسبوع"
-            description="استعرض توزيع مهامك خلال هذا الأسبوع."
-            onPress={() => navigation.navigate("WeekPlan")}
-            title="الأسبوع"
-          />
-          <CharacterActionCard
-            actionLabel="خططي الدراسية"
-            description="راجع خططك الحالية أو انتقل مباشرة إلى شاشة الإنشاء."
-            onPress={() => navigation.navigate("StudyPlans")}
-            onSecondaryAction={() => navigation.navigate("StudyPlanCreate")}
-            secondaryActionLabel="إنشاء خطة"
-            title="الخطط"
-          />
-          <CharacterActionCard
-            actionLabel="اختيار من مكتبتي"
-            description="حوّل مجلدًا دراسيًا كاملًا إلى خطة مذاكرة من شاشة المكتبة."
-            onPress={() => navigation.navigate("Sources")}
-            title="حوّل مجلدًا دراسيًا إلى خطة"
-          />
+          <FadeInView delay={0}>
+            <CharacterActionCard
+              accentColor={accentColor}
+              actionLabel="مهام اليوم"
+              description="عرض المهام المجدولة لليوم الحالي."
+              icon="today-outline"
+              onPress={() => navigation.navigate("TodayTasks")}
+              title="اليوم"
+            />
+          </FadeInView>
+          <FadeInView delay={60}>
+            <CharacterActionCard
+              accentColor={accentColor}
+              actionLabel="خطة الأسبوع"
+              description="استعرض توزيع مهامك خلال هذا الأسبوع."
+              icon="calendar-outline"
+              onPress={() => navigation.navigate("WeekPlan")}
+              title="الأسبوع"
+            />
+          </FadeInView>
+          <FadeInView delay={120}>
+            <CharacterActionCard
+              accentColor={accentColor}
+              actionLabel="خططي الدراسية"
+              description="راجع خططك الحالية أو انتقل مباشرة إلى شاشة الإنشاء."
+              icon="list-outline"
+              onPress={() => navigation.navigate("StudyPlans")}
+              onSecondaryAction={() => navigation.navigate("StudyPlanCreate")}
+              secondaryActionLabel="إنشاء خطة"
+              title="الخطط"
+            />
+          </FadeInView>
+          <FadeInView delay={180}>
+            <CharacterActionCard
+              accentColor={accentColor}
+              actionLabel="اختيار من مكتبتي"
+              description="حوّل مجلدًا دراسيًا كاملًا إلى خطة مذاكرة من شاشة المكتبة."
+              icon="folder-open-outline"
+              onPress={() => navigation.navigate("Sources")}
+              title="حوّل مجلدًا دراسيًا إلى خطة"
+            />
+          </FadeInView>
         </View>
 
         <View style={{ gap: spacing.md }}>
-          <AppText variant="title" weight="bold">
-            ملخص سريع
-          </AppText>
+          <BaraqSectionHeader title="ملخص سريع" />
 
           {todayPlanQuery.isLoading ? (
             <AppLoading label="جاري تحميل ملخص اليوم..." />
@@ -99,24 +117,17 @@ export const KhotaScreen = ({ navigation }: Props) => {
         </View>
 
         <View style={{ gap: spacing.md }}>
-          <View
-            style={{
-              flexDirection: "row-reverse",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: spacing.md,
-            }}
-          >
-            <AppText variant="title" weight="bold">
-              أحدث الخطط
-            </AppText>
-            <AppButton
-              onPress={() => navigation.navigate("StudyPlans")}
-              size="sm"
-              title="عرض الكل"
-              variant="ghost"
-            />
-          </View>
+          <BaraqSectionHeader
+            action={
+              <AppButton
+                onPress={() => navigation.navigate("StudyPlans")}
+                size="sm"
+                title="عرض الكل"
+                variant="ghost"
+              />
+            }
+            title="أحدث الخطط"
+          />
 
           {studyPlansQuery.isLoading ? (
             <AppLoading label="جاري تحميل الخطط..." />
@@ -130,12 +141,13 @@ export const KhotaScreen = ({ navigation }: Props) => {
             />
           ) : latestPlans.length > 0 ? (
             <View style={{ gap: spacing.md }}>
-              {latestPlans.map((plan) => (
-                <StudyPlanCard
-                  key={plan.id}
-                  onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
-                  plan={plan}
-                />
+              {latestPlans.map((plan, index) => (
+                <FadeInView key={plan.id} delay={index * 60}>
+                  <StudyPlanCard
+                    onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
+                    plan={plan}
+                  />
+                </FadeInView>
               ))}
             </View>
           ) : (

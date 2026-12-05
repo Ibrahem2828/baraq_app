@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
+import { FadeInView } from "../../../components/animated";
 import { AppTextInput } from "../../../components/forms";
 import { AppShell } from "../../../components/layout";
 import {
@@ -10,13 +11,15 @@ import {
   AppChip,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import type { AppStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
+import { radius, spacing } from "../../../theme";
 import {
   CollectionCard,
   CollectionHero,
@@ -87,7 +90,20 @@ export const SourcesScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <AppShell backgroundColor="surface.background" contentContainerStyle={{ gap: spacing["2xl"] }} scroll>
+    <AppShell
+      backgroundColor="surface.background"
+      contentContainerStyle={{ gap: spacing["2xl"] }}
+      refreshControl={
+        <RefreshControl
+          onRefresh={() => {
+            void collectionsQuery.refetch();
+            void sourcesQuery.refetch();
+          }}
+          refreshing={collectionsQuery.isRefetching || sourcesQuery.isRefetching}
+        />
+      }
+      scroll
+    >
       <CollectionHero />
 
       <LibraryQuickActions
@@ -96,7 +112,11 @@ export const SourcesScreen = ({ navigation }: Props) => {
       />
 
       {isLoading ? (
-        <AppLoading label="جارٍ تحميل مكتبتك الدراسية..." size="large" />
+        <View style={{ gap: spacing.md }}>
+          <BaraqSkeleton height={110} style={{ borderRadius: radius.xl }} />
+          <BaraqSkeleton height={110} style={{ borderRadius: radius.xl }} />
+          <BaraqSkeleton height={110} style={{ borderRadius: radius.xl }} />
+        </View>
       ) : hasError ? (
         <AppErrorState
           description={collectionsQuery.error?.message ?? sourcesQuery.error?.message}
@@ -120,10 +140,19 @@ export const SourcesScreen = ({ navigation }: Props) => {
       ) : (
         <>
           <View style={{ gap: spacing.md }}>
-            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", justifyContent: "space-between" }}>
-              <AppText variant="title" weight="bold">مجلداتي</AppText>
-              <AppButton onPress={() => navigation.navigate("CollectionCreate")} size="sm" title="إنشاء مجلد" variant="ghost" />
-            </View>
+            <BaraqSectionHeader
+              action={
+                <AppButton
+                  leftIcon={<AppIcon color="brand.primary" name="add-circle-outline" size={16} />}
+                  onPress={() => navigation.navigate("CollectionCreate")}
+                  size="sm"
+                  title="إنشاء مجلد"
+                  variant="ghost"
+                />
+              }
+              showThread={false}
+              title="مجلداتي"
+            />
 
             {collections.length === 0 ? (
               <AppEmptyState
@@ -134,21 +163,31 @@ export const SourcesScreen = ({ navigation }: Props) => {
                 title="لا توجد مجلدات بعد"
               />
             ) : (
-              collections.map((collection) => (
-                <CollectionCard
-                  collection={collection}
-                  key={collection.id}
-                  onPress={() => navigation.navigate("CollectionDetails", { collectionId: collection.id })}
-                />
+              collections.map((collection, index) => (
+                <FadeInView delay={index * 60} key={collection.id}>
+                  <CollectionCard
+                    collection={collection}
+                    onPress={() => navigation.navigate("CollectionDetails", { collectionId: collection.id })}
+                  />
+                </FadeInView>
               ))
             )}
           </View>
 
           <View style={{ gap: spacing.md }}>
-            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", justifyContent: "space-between" }}>
-              <AppText variant="title" weight="bold">المصادر</AppText>
-              <AppButton onPress={() => navigation.navigate("SourceUpload")} size="sm" title="رفع مصدر" variant="ghost" />
-            </View>
+            <BaraqSectionHeader
+              action={
+                <AppButton
+                  leftIcon={<AppIcon color="brand.primary" name="cloud-upload-outline" size={16} />}
+                  onPress={() => navigation.navigate("SourceUpload")}
+                  size="sm"
+                  title="رفع مصدر"
+                  variant="ghost"
+                />
+              }
+              showThread={false}
+              title="المصادر"
+            />
 
             <AppTextInput
               accessibilityLabel="البحث في المصادر"
@@ -159,7 +198,7 @@ export const SourcesScreen = ({ navigation }: Props) => {
 
             <View style={{ gap: spacing.xs }}>
               <AppText color="text.secondary" variant="caption">نوع المصدر</AppText>
-              <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
+              <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
                 {sourceTypeFilters.map((filter) => (
                   <AppChip
                     key={filter.value}
@@ -173,7 +212,7 @@ export const SourcesScreen = ({ navigation }: Props) => {
 
             <View style={{ gap: spacing.xs }}>
               <AppText color="text.secondary" variant="caption">حالة المعالجة</AppText>
-              <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
+              <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
                 {sourceStatusFilters.map((filter) => (
                   <AppChip
                     key={filter.value}
@@ -196,12 +235,13 @@ export const SourcesScreen = ({ navigation }: Props) => {
                 title={hasFilters ? "لا توجد نتائج" : "لا توجد مصادر بعد"}
               />
             ) : (
-              sources.map((source) => (
-                <SourceCard
-                  key={source.id}
-                  onPress={() => navigation.navigate("SourceDetails", { sourceId: source.id })}
-                  source={source}
-                />
+              sources.map((source, index) => (
+                <FadeInView delay={index * 60} key={source.id}>
+                  <SourceCard
+                    onPress={() => navigation.navigate("SourceDetails", { sourceId: source.id })}
+                    source={source}
+                  />
+                </FadeInView>
               ))
             )}
 
@@ -210,7 +250,7 @@ export const SourcesScreen = ({ navigation }: Props) => {
                 <AppText color="text.secondary" variant="caption">
                   صفحة {page} · {resultCount} مصدرًا
                 </AppText>
-                <View style={{ flexDirection: "row-reverse", gap: spacing.sm }}>
+                <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm }}>
                   <AppButton
                     disabled={!sourcesQuery.data?.previous || sourcesQuery.isFetching}
                     onPress={() => setPage((current) => Math.max(1, current - 1))}

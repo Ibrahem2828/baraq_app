@@ -88,6 +88,8 @@ export const AppTextInput = ({
         {leftElement}
         <TextInput
           {...rest}
+          accessibilityLabel={rest.accessibilityLabel ?? label}
+          accessibilityState={{ ...rest.accessibilityState, disabled }}
           autoCapitalize={autoCapitalize}
           editable={!disabled}
           keyboardType={keyboardType}

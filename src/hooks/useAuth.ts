@@ -5,8 +5,8 @@ import {
   getStudentProfileApi,
   logoutApi,
 } from "../features/auth/api/authApi";
-import { useLoginMutation, useRegisterMutation } from "../features/auth/api/authQueries";
-import type { LoginRequest, RegisterRequest, StudentProfile } from "../features/auth/types";
+import { useLoginMutation, useRegisterMutation, useVerifyEmailOTPMutation } from "../features/auth/api/authQueries";
+import type { LoginRequest, RegisterRequest, StudentProfile, VerifyEmailOTPRequest } from "../features/auth/types";
 import { clearLocalSession } from "../services/auth/sessionCleanup";
 import { normalizeApiError, type NormalizedApiError } from "../services/api/errorNormalizer";
 import { getAccessToken, getRefreshToken, getTokens, saveTokens } from "../services/api/tokenStorage";
@@ -42,6 +42,7 @@ export const useAuth = () => {
   const resetSubjectsSelection = useAppStore((state) => state.resetSubjectsSelection);
   const loginMutation = useLoginMutation();
   const registerMutation = useRegisterMutation();
+  const verifyEmailMutation = useVerifyEmailOTPMutation();
   const [error, setError] = useState<NormalizedApiError | null>(null);
 
   const login = useCallback(
@@ -67,8 +68,25 @@ export const useAuth = () => {
     async (payload: RegisterRequest) => {
       setError(null);
       try {
-        const response = await registerMutation.mutateAsync(payload);
-        await login({ email: payload.email, password: payload.password });
+        return await registerMutation.mutateAsync(payload);
+      } catch (unknownError) {
+        const normalized = normalizeApiError(unknownError);
+        setError(normalized);
+        throw normalized;
+      }
+    },
+    [registerMutation],
+  );
+
+  const verifyEmail = useCallback(
+    async (payload: VerifyEmailOTPRequest) => {
+      setError(null);
+      try {
+        const response = await verifyEmailMutation.mutateAsync(payload);
+        const tokens = { accessToken: response.access, refreshToken: response.refresh };
+        await saveTokens(tokens);
+        setSession({ ...tokens, user: response.user });
+        setStudentProfile(await fetchProfileOrNull());
         return response;
       } catch (unknownError) {
         const normalized = normalizeApiError(unknownError);
@@ -76,7 +94,7 @@ export const useAuth = () => {
         throw normalized;
       }
     },
-    [login, registerMutation],
+    [setSession, setStudentProfile, verifyEmailMutation],
   );
 
   const logout = useCallback(async () => {
@@ -163,11 +181,12 @@ export const useAuth = () => {
     accessToken,
     refreshToken,
     isAuthenticated,
-    isLoading: loginMutation.isPending || registerMutation.isPending || isSessionRestoring,
+    isLoading: loginMutation.isPending || registerMutation.isPending || verifyEmailMutation.isPending || isSessionRestoring,
     isSessionRestoring,
     error,
     login,
     register,
+    verifyEmail,
     logout,
     restoreSession,
     refreshSession,

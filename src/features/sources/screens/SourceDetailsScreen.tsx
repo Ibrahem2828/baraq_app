@@ -8,11 +8,13 @@ import {
   AppButton,
   AppCard,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { SourceFileMeta, SourceStatusBadge, SourceTypeBadge } from "../components";
@@ -132,9 +134,7 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="default">
-          <AppText variant="title" weight="bold">
-            بيانات الملف
-          </AppText>
+          <BaraqSectionHeader showThread={false} title="بيانات الملف" />
           <SourceFileMeta source={source} />
           {source.collection_name ? (
             <View style={{ gap: spacing.xs }}>
@@ -150,14 +150,13 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
 
         {collectionId ? (
           <AppCard style={{ gap: spacing.md }} variant="muted">
-            <AppText variant="title" weight="bold">
-              هذا المصدر داخل مجلد
-            </AppText>
+            <BaraqSectionHeader showThread={false} title="هذا المصدر داخل مجلد" />
             <AppText color="text.secondary" variant="bodySmall">
               يمكنك استخدام هذا المصدر وحده أو استخدام المجلد كاملًا.
             </AppText>
             <AppButton
               fullWidth
+              leftIcon={<AppIcon color="text.primary" name="folder-open-outline" size={16} />}
               onPress={() => navigation.navigate("CollectionDetails", { collectionId })}
               title="فتح المجلد"
               variant="secondary"
@@ -167,9 +166,7 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
 
         {source.extracted_text_preview ? (
           <AppCard style={{ gap: spacing.md }} variant="muted">
-            <AppText variant="title" weight="bold">
-              معاينة النص المستخرج
-            </AppText>
+            <BaraqSectionHeader showThread={false} title="معاينة النص المستخرج" />
             <AppText color="text.secondary" variant="bodySmall">
               {source.extracted_text_preview}
             </AppText>
@@ -194,17 +191,31 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
 
         <View style={{ gap: spacing.sm }}>
           {canProcess ? (
-            <AppButton fullWidth loading={processMutation.isPending} onPress={processSource} title="معالجة المصدر" />
+            <AppButton
+              fullWidth
+              leftIcon={<AppIcon color="text.inverse" name="sync-outline" size={16} />}
+              loading={processMutation.isPending}
+              onPress={processSource}
+              title="معالجة المصدر"
+            />
           ) : null}
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="text.primary" name="sparkles-outline" size={16} />}
             onPress={() => navigation.navigate("SourceUse", { sourceId })}
             title="استخدام مع الشخصيات"
             variant="secondary"
           />
-          <AppButton fullWidth onPress={openFile} title="فتح الملف" variant="ghost" />
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="brand.primary" name="open-outline" size={16} />}
+            onPress={openFile}
+            title="فتح الملف"
+            variant="ghost"
+          />
+          <AppButton
+            fullWidth
+            leftIcon={<AppIcon color="text.primary" name="arrow-back-outline" size={16} />}
             onPress={() =>
               collectionId
                 ? navigation.navigate("CollectionDetails", { collectionId })
@@ -215,6 +226,7 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
           />
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="text.inverse" name="trash-outline" size={16} />}
             loading={deleteMutation.isPending}
             onPress={confirmDelete}
             title="حذف المصدر"

@@ -13,9 +13,13 @@ import {
   AppCard,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
+import { BaraqSelectableCard } from "../../../design/components";
+import { getDirectionalRow } from "../../../config/rtl";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { useAppStore } from "../../../store/appStore";
 import { spacing } from "../../../theme";
@@ -67,6 +71,7 @@ const buildProfilePayload = (values: ProfileSetupFormValues): StudentProfileRequ
 };
 
 export const ProfileSetupScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const stagesQuery = useEducationStagesQuery();
   const setupMutation = useSetupStudentProfileMutation();
   const resetSubjectsSelection = useAppStore((state) => state.resetSubjectsSelection);
@@ -145,10 +150,10 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#1FA463"
+          accentColor={colors.characters.rasheed}
           description="يمكنك إكمال ملفك الدراسي لتحصل على خطط واختبارات أدق، ويمكنك العودة إليه لاحقًا."
           imageSource={assets.characters.rasheed.success}
-          name="رفيق"
+          name="رشيد"
           role="الإرشاد وتحسين التجربة"
           statusLabel="متاح جزئيًا"
           title="إعداد الملف الدراسي"
@@ -162,6 +167,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
               <AppSelectField
                 error={errors.education_stage?.message}
                 label="المرحلة الدراسية"
+                leftElement={<AppIcon color="text.secondary" name="school-outline" size={18} />}
                 onPress={() => setIsStagePickerOpen((value) => !value)}
                 placeholder="اختر المرحلة"
                 required
@@ -172,23 +178,34 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
 
           {isStagePickerOpen ? (
             <View style={{ gap: spacing.sm }}>
-              {stagesQuery.data.map((stage) => (
-                <AppCard
-                  key={stage.id}
-                  onPress={() => selectStage(stage)}
-                  style={{ gap: spacing.xs }}
-                  variant={stage.id === selectedStageId ? "outline" : "default"}
-                >
-                  <AppText variant="title" weight="semiBold">
-                    {stage.name}
-                  </AppText>
-                  {stage.description ? (
-                    <AppText color="text.secondary" variant="caption">
-                      {stage.description}
-                    </AppText>
-                  ) : null}
-                </AppCard>
-              ))}
+              {stagesQuery.data.map((stage) => {
+                const isSelected = stage.id === selectedStageId;
+
+                return (
+                  <BaraqSelectableCard key={stage.id} onPress={() => selectStage(stage)} selected={isSelected}>
+                    <View style={{ gap: spacing.xs }}>
+                      <View
+                        style={{
+                          flexDirection: getDirectionalRow(),
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: spacing.sm,
+                        }}
+                      >
+                        <AppText variant="title" weight="semiBold">
+                          {stage.name}
+                        </AppText>
+                        {isSelected ? <AppIcon color="brand.primary" name="checkmark-circle" size={20} /> : null}
+                      </View>
+                      {stage.description ? (
+                        <AppText color="text.secondary" variant="caption">
+                          {stage.description}
+                        </AppText>
+                      ) : null}
+                    </View>
+                  </BaraqSelectableCard>
+                );
+              })}
             </View>
           ) : null}
 
@@ -199,6 +216,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.grade_level?.message}
                 label="الصف الدراسي"
+                leftElement={<AppIcon color="text.secondary" name="layers-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 placeholder="مثال: Grade 12"
@@ -215,6 +233,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.specialization?.message}
                 label="التخصص"
+                leftElement={<AppIcon color="text.secondary" name="ribbon-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 placeholder="اختياري"
@@ -230,6 +249,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.study_goal?.message}
                 label="هدفك الدراسي"
+                leftElement={<AppIcon color="text.secondary" name="flag-outline" size={18} />}
                 multiline
                 onBlur={onBlur}
                 onChangeText={onChange}
@@ -247,6 +267,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
                 error={errors.daily_study_hours?.message}
                 keyboardType="number-pad"
                 label="ساعات الدراسة اليومية"
+                leftElement={<AppIcon color="text.secondary" name="time-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 placeholder="من 1 إلى 24"
@@ -263,6 +284,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
 
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={18} />}
             loading={setupMutation.isPending}
             onPress={onSubmit}
             title="حفظ ومتابعة"

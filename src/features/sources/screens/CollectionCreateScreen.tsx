@@ -2,20 +2,28 @@ import React, { useMemo, useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
+import { PressableScale } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
-import { AppButton, AppCard, AppErrorState, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppErrorState, AppIcon, AppText } from "../../../components/ui";
 import { AppTextInput } from "../../../components/forms";
+import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
+import { radius, spacing } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import { useCreateSourceCollectionMutation } from "../api/sourceCollectionsQueries";
 
 type Props = NativeStackScreenProps<AppStackParamList, "CollectionCreate">;
 
-const colorPresets = ["#1B8EF3", "#1FA463", "#C92A35", "#7B3FF2", "#EF6AA5"];
 const iconPresets = ["م", "ك", "خ", "ب", "ع"];
 
 export const CollectionCreateScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
+  const colorPresets = useMemo(
+    () => [colors.brand.blue, colors.brand.green, colors.brand.red, colors.brand.purple, colors.brand.pink],
+    [colors],
+  );
   const subjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createMutation = useCreateSourceCollectionMutation();
   const [name, setName] = useState("");
@@ -56,14 +64,10 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            إنشاء مجلد دراسي
-          </AppText>
-          <AppText color="text.secondary" variant="body">
-            استخدم المجلد لتنظيم مصادر مادة أو مشروع.
-          </AppText>
-        </View>
+        <BaraqSectionHeader
+          description="استخدم المجلد لتنظيم مصادر مادة أو مشروع."
+          title="إنشاء مجلد دراسي"
+        />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <AppTextInput label="اسم المجلد" onChangeText={setName} placeholder="مثال: الرياضيات" required value={name} />
@@ -81,19 +85,24 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
             </AppText>
             <AppButton
               fullWidth
+              leftIcon={<AppIcon color={subjectId ? "text.primary" : "text.inverse"} name="close-circle-outline" size={16} />}
               onPress={() => setSubjectId(null)}
               title={subjectId ? "إلغاء ربط المادة" : "بدون مادة"}
               variant={subjectId ? "secondary" : "primary"}
             />
-            {subjects.map((item) => (
-              <AppButton
-                fullWidth
-                key={item.id}
-                onPress={() => setSubjectId(item.subject.id)}
-                title={item.subject.name}
-                variant={String(subjectId) === String(item.subject.id) ? "primary" : "secondary"}
-              />
-            ))}
+            {subjects.map((item) => {
+              const isSelected = String(subjectId) === String(item.subject.id);
+              return (
+                <AppButton
+                  fullWidth
+                  key={item.id}
+                  leftIcon={<AppIcon color={isSelected ? "text.inverse" : "text.secondary"} name="book-outline" size={16} />}
+                  onPress={() => setSubjectId(item.subject.id)}
+                  title={item.subject.name}
+                  variant={isSelected ? "primary" : "secondary"}
+                />
+              );
+            })}
             {selectedSubjectName ? (
               <AppText color="text.secondary" variant="caption">
                 المادة المختارة: {selectedSubjectName}
@@ -105,17 +114,33 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
             <AppText variant="label" weight="medium">
               اللون
             </AppText>
-            <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
-              {colorPresets.map((item) => (
-                <AppButton
-                  key={item}
-                  onPress={() => setColor(item)}
-                  size="sm"
-                  title={color === item ? "مختار" : "لون"}
-                  variant={color === item ? "primary" : "secondary"}
-                  style={{ borderColor: item }}
-                />
-              ))}
+            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+              {colorPresets.map((item) => {
+                const isSelected = color === item;
+                return (
+                  <PressableScale
+                    accessibilityLabel="اختيار لون المجلد"
+                    accessibilityRole="button"
+                    key={item}
+                    onPress={() => setColor(item)}
+                  >
+                    <View
+                      style={{
+                        width: 40,
+                        height: 40,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: radius.full,
+                        backgroundColor: item,
+                        borderWidth: isSelected ? 3 : 1,
+                        borderColor: isSelected ? colors.text.primary : colors.surface.border,
+                      }}
+                    >
+                      {isSelected ? <AppIcon color="text.inverse" name="checkmark" size={18} /> : null}
+                    </View>
+                  </PressableScale>
+                );
+              })}
             </View>
           </View>
 
@@ -123,7 +148,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
             <AppText variant="label" weight="medium">
               الأيقونة
             </AppText>
-            <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
+            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {iconPresets.map((item) => (
                 <AppButton
                   key={item}
@@ -145,7 +170,13 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
           />
         ) : null}
 
-        <AppButton fullWidth loading={createMutation.isPending} onPress={submit} title="إنشاء المجلد" />
+        <AppButton
+          fullWidth
+          leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
+          loading={createMutation.isPending}
+          onPress={submit}
+          title="إنشاء المجلد"
+        />
       </View>
     </AppShell>
   );

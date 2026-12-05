@@ -11,6 +11,7 @@ export interface AppError {
   fieldErrors?: ApiFieldErrors;
   requestId?: string;
   retryAfterSeconds?: number;
+  backendCode?: string;
 }
 
 export type NormalizedApiError = AppError;
@@ -47,6 +48,19 @@ const toFieldErrors = (data: unknown): ApiFieldErrors | undefined => {
 };
 
 const firstFieldMessage = (fieldErrors?: ApiFieldErrors): string | undefined => fieldErrors ? Object.values(fieldErrors).flat().find(Boolean) : undefined;
+const readBackendCode = (data: unknown): string | undefined => {
+  if (!isRecord(data)) return undefined;
+  const direct = data.error_code;
+  if (typeof direct === "string") return direct;
+  if (Array.isArray(direct)) return direct.find((value): value is string => typeof value === "string");
+  if (isRecord(data.errors)) {
+    const nested = data.errors.error_code;
+    if (typeof nested === "string") return nested;
+    if (Array.isArray(nested)) return nested.find((value): value is string => typeof value === "string");
+  }
+  // Django's canonical error envelope exposes its stable domain/status code here.
+  return asString(data.code);
+};
 const codeForStatus = (status?: number): AppErrorCode => {
   if (status === 400 || status === 422) return "VALIDATION";
   if (status === 401) return "UNAUTHORIZED";
@@ -82,6 +96,7 @@ export const normalizeApiError = (error: unknown): AppError => {
       fieldErrors,
       requestId: asString(headers["x-request-id"]) ?? asString(headers["x-correlation-id"]),
       retryAfterSeconds: retryAfterSeconds(asString(headers["retry-after"])),
+      backendCode: readBackendCode(error.response.data),
       message: (code === "VALIDATION" ? firstFieldMessage(fieldErrors) : undefined) ?? readMessage(error.response.data) ?? messages[code],
     };
   }

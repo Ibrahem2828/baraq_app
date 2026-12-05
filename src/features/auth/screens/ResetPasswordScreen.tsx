@@ -3,10 +3,12 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AppPasswordInput } from "../../../components/forms";
-import { AppButton, AppCard, AppScreen, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppIcon, AppScreen, AppText } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AuthStackParamList } from "../../../navigation/types";
 import { normalizeApiError } from "../../../services/api/errorNormalizer";
-import { spacing } from "../../../theme";
+import { radius, spacing, withOpacity } from "../../../theme";
 import { usePasswordResetConfirmMutation } from "../api/authQueries";
 import { AuthFormShell } from "../components/AuthFormShell";
 
@@ -15,6 +17,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, "ResetPassword">;
 const isValidResetParameter = (value: string): boolean => /^[A-Za-z0-9_-]{1,256}$/.test(value);
 
 export const ResetPasswordScreen = ({ navigation, route }: Props) => {
+  const { colors } = useAppTheme();
   const mutation = usePasswordResetConfirmMutation();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -58,14 +61,27 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
       <AuthFormShell
         badgeLabel="كلمة مرور جديدة"
         description="اختر كلمة مرور قوية لا تقل عن 10 أحرف."
+        icon="lock-closed-outline"
         title="تعيين كلمة المرور"
       >
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <ScrollView keyboardShouldPersistTaps="handled">
             <AppCard style={{ gap: spacing.lg }} variant="elevated">
               {completed ? (
-                <View style={{ gap: spacing.md }}>
-                  <AppText variant="body">تم تعيين كلمة المرور بنجاح.</AppText>
+                <View style={{ alignItems: "center", gap: spacing.md }}>
+                  <View
+                    style={{
+                      width: 56,
+                      height: 56,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: radius.full,
+                      backgroundColor: colors.semantic.successLight,
+                    }}
+                  >
+                    <AppIcon color="semantic.success" name="checkmark-circle-outline" size={28} />
+                  </View>
+                  <AppText align="center" variant="body">تم تعيين كلمة المرور بنجاح.</AppText>
                   <AppButton
                     fullWidth
                     onPress={() => navigation.reset({ index: 0, routes: [{ name: "Login" }] })}
@@ -74,9 +90,21 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
                 </View>
               ) : !hasValidLink ? (
                 <View style={{ gap: spacing.md }}>
-                  <AppText color="semantic.error" variant="body">
-                    رابط إعادة التعيين غير صالح. اطلب رابطاً جديداً من شاشة تسجيل الدخول.
-                  </AppText>
+                  <View
+                    style={{
+                      flexDirection: getDirectionalRow(),
+                      alignItems: "center",
+                      gap: spacing.sm,
+                      borderRadius: radius.lg,
+                      padding: spacing.md,
+                      backgroundColor: withOpacity(colors.semantic.error, 10),
+                    }}
+                  >
+                    <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
+                    <AppText color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
+                      رابط إعادة التعيين غير صالح. اطلب رابطاً جديداً من شاشة تسجيل الدخول.
+                    </AppText>
+                  </View>
                   <AppButton
                     fullWidth
                     onPress={() => navigation.reset({ index: 0, routes: [{ name: "ForgotPassword" }] })}
@@ -88,12 +116,14 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
                 <>
                   <AppPasswordInput
                     label="كلمة المرور الجديدة"
+                    leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                     onChangeText={setPassword}
                     required
                     value={password}
                   />
                   <AppPasswordInput
                     label="تأكيد كلمة المرور"
+                    leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                     onChangeText={setConfirmation}
                     required
                     value={confirmation}
@@ -105,11 +135,22 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
                     onPress={() => void submit()}
                     title="حفظ كلمة المرور"
                   />
-                  {localError ? (
-                    <AppText color="semantic.error" variant="bodySmall">{localError}</AppText>
-                  ) : null}
-                  {mutation.isError ? (
-                    <AppText color="semantic.error" variant="bodySmall">{mutation.error.message}</AppText>
+                  {localError ?? mutation.error?.message ? (
+                    <View
+                      style={{
+                        flexDirection: getDirectionalRow(),
+                        alignItems: "center",
+                        gap: spacing.sm,
+                        borderRadius: radius.lg,
+                        padding: spacing.md,
+                        backgroundColor: withOpacity(colors.semantic.error, 10),
+                      }}
+                    >
+                      <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
+                      <AppText color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
+                        {localError ?? mutation.error?.message}
+                      </AppText>
+                    </View>
                   ) : null}
                 </>
               )}

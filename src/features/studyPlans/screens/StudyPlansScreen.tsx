@@ -1,19 +1,23 @@
 import React, { useMemo, useState } from "react";
-import { View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppTextInput } from "../../../components/forms";
 import { AppShell } from "../../../components/layout";
+import { FadeInView } from "../../../components/animated";
 import {
   AppButton,
   AppChip,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
@@ -34,6 +38,7 @@ const statusFilters: { label: string; value: StatusFilter }[] = [
 ];
 
 export const StudyPlansScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
 
@@ -52,10 +57,16 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
   const hasFilters = Boolean(search.trim()) || status !== "all";
 
   return (
-    <AppShell backgroundColor="surface.background" scroll>
+    <AppShell
+      backgroundColor="surface.background"
+      refreshControl={
+        <RefreshControl onRefresh={() => void studyPlansQuery.refetch()} refreshing={studyPlansQuery.isRefetching} />
+      }
+      scroll
+    >
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#C92A35"
+          accentColor={colors.characters.khota}
           description="تابع خططك الحالية وأنشئ خطة جديدة بحسب موادك المختارة."
           imageSource={assets.characters.khota.full}
           name="خُطى"
@@ -66,16 +77,16 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
 
         <AppButton
           fullWidth
+          leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
           onPress={() => navigation.navigate("StudyPlanCreate")}
           title="إنشاء خطة جديدة"
         />
 
         <View style={{ gap: spacing.md }}>
-          <AppText variant="title" weight="bold">
-            تصفية الخطط
-          </AppText>
+          <BaraqSectionHeader showThread={false} title="تصفية الخطط" />
           <AppTextInput
             label="بحث"
+            leftElement={<AppIcon color="text.muted" name="search-outline" size={18} />}
             onChangeText={setSearch}
             placeholder="ابحث بعنوان الخطة أو المادة"
             value={search}
@@ -98,6 +109,7 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
           </AppText>
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="brand.primary" name="close-circle-outline" size={16} />}
             onPress={() => setSearch("")}
             size="sm"
             title="مسح البحث"
@@ -130,12 +142,14 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
           />
         ) : (
           <View style={{ gap: spacing.md }}>
-            {plans.map((plan) => (
-              <StudyPlanCard
-                key={plan.id}
-                onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
-                plan={plan}
-              />
+            <BaraqSectionHeader description={`${plans.length} خطة`} showThread={false} title="خططي الدراسية" />
+            {plans.map((plan, index) => (
+              <FadeInView delay={index * 60} key={plan.id}>
+                <StudyPlanCard
+                  onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
+                  plan={plan}
+                />
+              </FadeInView>
             ))}
           </View>
         )}

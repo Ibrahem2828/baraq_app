@@ -1,4 +1,5 @@
 import type { NavigationProp } from "@react-navigation/native";
+import { isCharacterAvailable } from "../../../config/featureFlags";
 import type { AppStackParamList } from "../../../navigation/types";
 import { trackEvent } from "../../../services/observability";
 import type { AIJob } from "../types";
@@ -14,8 +15,18 @@ export const openAIResultReference = (navigation: NavigationProp<AppStackParamLi
     case "study_plan": navigation.navigate("StudyPlanDetails", { planId: resultId }); return { opened: true };
     case "quiz": navigation.navigate("QuizDetails", { quizId: resultId }); return { opened: true };
     case "recommendation": navigation.navigate("RecommendationDetails", { recommendationId: resultId }); return { opened: true };
-    case "summary": navigation.navigate("SummaryDetails", { summaryId: resultId }); return { opened: true };
-    case "transcription": navigation.navigate("TranscriptionDetails", { transcriptionId: resultId }); return { opened: true };
+    case "summary":
+      if (!isCharacterAvailable("kholasa")) {
+        return { opened: false, message: "هذه النتيجة غير متاحة في إصدار التطبيق الحالي." };
+      }
+      navigation.navigate("SummaryDetails", { summaryId: resultId });
+      return { opened: true };
+    case "transcription":
+      if (!isCharacterAvailable("sada")) {
+        return { opened: false, message: "هذه النتيجة غير متاحة في إصدار التطبيق الحالي." };
+      }
+      navigation.navigate("TranscriptionDetails", { transcriptionId: resultId });
+      return { opened: true };
     default: return { opened: false, message: "نوع النتيجة غير مدعوم في هذا الإصدار." };
   }
 };

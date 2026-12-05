@@ -65,3 +65,15 @@ export const resolveColor = (
   const tokens = buildColorTokens(themeColors);
   return isThemeColorPath(value) ? tokens[value] : value;
 };
+
+/**
+ * Applies alpha transparency to a `#rrggbb` hex color, e.g. withOpacity("#17233B", 12) → "#17233B1F".
+ * Use instead of ad-hoc string concatenation like `${hex}12` (which appends decimal digits, not a valid alpha channel).
+ */
+export const withOpacity = (hexColor: string, alphaPercent: number): string => {
+  const clamped = Math.max(0, Math.min(100, alphaPercent));
+  const alphaHex = Math.round((clamped / 100) * 255)
+    .toString(16)
+    .padStart(2, "0");
+  return `${hexColor}${alphaHex}`;
+};

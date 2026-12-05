@@ -4,13 +4,10 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
-import {
-  AppEmptyState,
-  AppErrorState,
-  AppLoading,
-  AppSuccessState,
-  AppText,
-} from "../../../components/ui";
+import { FadeInView } from "../../../components/animated";
+import { AppEmptyState, AppErrorState, AppLoading, AppSuccessState } from "../../../components/ui";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
@@ -38,6 +35,7 @@ type FeedbackState = {
 } | null;
 
 export const TodayTasksScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const todayPlanQuery = useTodayPlanQuery();
   const completeMutation = useCompleteStudyTaskMutation();
   const skipMutation = useSkipStudyTaskMutation();
@@ -121,7 +119,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#C92A35"
+          accentColor={colors.characters.khota}
           description="نفّذ مهامك اليومية وحدّث حالتها مباشرة من هنا."
           imageSource={assets.characters.khota.happy}
           name="خُطى"
@@ -156,32 +154,31 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <AppText variant="title" weight="bold">
-            قائمة المهام
-          </AppText>
-          {todayPlan.tasks.map((task) => (
-            <StudyTaskListItem
-              key={task.id}
-              actions={
-                <StudyTaskActionButtons
-                  isCompleting={isActionPending(task.id, "complete")}
-                  isReopening={isActionPending(task.id, "reopen")}
-                  isSkipping={isActionPending(task.id, "skip")}
-                  onComplete={() => void runAction(task, "complete", "مكتملة")}
-                  onReopen={() => void runAction(task, "reopen", "بانتظارك")}
-                  onSkip={() => void runAction(task, "skip", "مؤجلة")}
-                  status={task.status}
-                />
-              }
-              onPress={() =>
-                navigation.navigate("StudyTaskDetails", {
-                  taskId: task.id,
-                  planId: task.plan.id,
-                })
-              }
-              showPlan
-              task={task}
-            />
+          <BaraqSectionHeader description={`${todayPlan.tasks.length} مهمة`} showThread={false} title="قائمة المهام" />
+          {todayPlan.tasks.map((task, index) => (
+            <FadeInView delay={index * 60} key={task.id}>
+              <StudyTaskListItem
+                actions={
+                  <StudyTaskActionButtons
+                    isCompleting={isActionPending(task.id, "complete")}
+                    isReopening={isActionPending(task.id, "reopen")}
+                    isSkipping={isActionPending(task.id, "skip")}
+                    onComplete={() => void runAction(task, "complete", "مكتملة")}
+                    onReopen={() => void runAction(task, "reopen", "بانتظارك")}
+                    onSkip={() => void runAction(task, "skip", "مؤجلة")}
+                    status={task.status}
+                  />
+                }
+                onPress={() =>
+                  navigation.navigate("StudyTaskDetails", {
+                    taskId: task.id,
+                    planId: task.plan.id,
+                  })
+                }
+                showPlan
+                task={task}
+              />
+            </FadeInView>
           ))}
         </View>
       </View>

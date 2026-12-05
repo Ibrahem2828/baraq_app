@@ -5,26 +5,40 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
+import { FadeInView } from "../../../components/animated";
 import {
   AppButton,
   AppCard,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
+  AppListRow,
   AppLoading,
+  AppProgressBar,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatApiDate, formatDateRange } from "../../../utils/dates";
 import { formatMinutes } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useWeekPlanQuery } from "../api/studyPlansQueries";
-import { StudyTaskListItem } from "../components";
+import type { StudyTaskStatus } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "WeekPlan">;
 
+const taskStatusIconMeta: Record<StudyTaskStatus, { icon: React.ComponentProps<typeof AppIcon>["name"]; color: string }> = {
+  pending: { icon: "ellipse-outline", color: "semantic.warning" },
+  in_progress: { icon: "play-circle-outline", color: "semantic.info" },
+  completed: { icon: "checkmark-circle", color: "semantic.success" },
+  skipped: { icon: "arrow-redo-circle-outline", color: "text.muted" },
+};
+
 export const WeekPlanScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const [startDate, setStartDate] = useState<string | undefined>(undefined);
   const weekPlanQuery = useWeekPlanQuery(startDate);
 
@@ -71,12 +85,14 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
   }
 
   const totalWeekTasks = weekPlan.days.reduce((sum, day) => sum + day.summary.total_tasks, 0);
+  const completedWeekTasks = weekPlan.days.reduce((sum, day) => sum + day.summary.completed_tasks, 0);
+  const weekProgress = totalWeekTasks > 0 ? completedWeekTasks / totalWeekTasks : 0;
 
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#C92A35"
+          accentColor={colors.characters.khota}
           description={formatDateRange(weekPlan.start_date, weekPlan.end_date)}
           imageSource={assets.characters.khota.thinking}
           name="خُطى"
@@ -86,69 +102,88 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
         />
 
         <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-          <AppButton onPress={() => shiftWeek(-1)} size="sm" title="الأسبوع السابق" variant="secondary" />
+          <AppButton
+            leftIcon={<AppIcon color="text.primary" name="chevron-forward-outline" size={16} />}
+            onPress={() => shiftWeek(-1)}
+            size="sm"
+            title="الأسبوع السابق"
+            variant="secondary"
+          />
           <AppButton onPress={() => setStartDate(undefined)} size="sm" title="الأسبوع الحالي" />
-          <AppButton onPress={() => shiftWeek(1)} size="sm" title="الأسبوع التالي" variant="secondary" />
+          <AppButton
+            onPress={() => shiftWeek(1)}
+            rightIcon={<AppIcon color="text.primary" name="chevron-back-outline" size={16} />}
+            size="sm"
+            title="الأسبوع التالي"
+            variant="secondary"
+          />
         </View>
 
-        <AppCard style={{ gap: spacing.sm }} variant="elevated">
-          <AppText variant="title" weight="bold">
-            ملخص الأسبوع
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            {totalWeekTasks} مهام مجدولة خلال هذا الأسبوع
-          </AppText>
+        <AppCard style={{ gap: spacing.md }} variant="elevated">
+          <BaraqSectionHeader showThread={false} title="ملخص الأسبوع" />
+          <AppProgressBar
+            label={`${completedWeekTasks} / ${totalWeekTasks} مهام مكتملة خلال هذا الأسبوع`}
+            progress={weekProgress}
+            tone="blue"
+          />
         </AppCard>
 
         <View style={{ gap: spacing.md }}>
-          {weekPlan.days.map((day) => (
-            <AppCard key={day.date} style={{ gap: spacing.md }} variant="default">
-              <View style={{ gap: spacing.xs }}>
-                <AppText variant="title" weight="semiBold">
-                  {dayjs(day.date).format("dddd")}
-                </AppText>
-                <AppText color="text.secondary" variant="caption">
-                  {day.date}
-                </AppText>
-              </View>
-
-              <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
-                <AppText color="text.secondary" variant="bodySmall">
-                  {day.summary.total_tasks} مهام
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  {day.summary.completed_tasks} مكتملة
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  {day.summary.pending_tasks} متبقية
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  {formatMinutes(day.summary.total_estimated_minutes)}
-                </AppText>
-              </View>
-
-              {day.tasks.length === 0 ? (
-                <AppText color="text.muted" variant="caption">
-                  لا توجد مهام لهذا اليوم.
-                </AppText>
-              ) : (
-                <View style={{ gap: spacing.sm }}>
-                  {day.tasks.slice(0, 3).map((task) => (
-                    <StudyTaskListItem
-                      key={task.id}
-                      onPress={() =>
-                        navigation.navigate("StudyTaskDetails", {
-                          taskId: task.id,
-                          planId: task.plan.id,
-                        })
-                      }
-                      showPlan
-                      task={task}
-                    />
-                  ))}
+          {weekPlan.days.map((day, index) => (
+            <FadeInView delay={index * 60} key={day.date}>
+              <AppCard style={{ gap: spacing.md }} variant="default">
+                <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+                  <AppIcon color="brand.primary" name="calendar-outline" size={18} />
+                  <View style={{ gap: 2 }}>
+                    <AppText variant="title" weight="semiBold">
+                      {dayjs(day.date).format("dddd")}
+                    </AppText>
+                    <AppText color="text.secondary" variant="caption">
+                      {day.date}
+                    </AppText>
+                  </View>
                 </View>
-              )}
-            </AppCard>
+
+                <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
+                  <AppText color="text.secondary" variant="bodySmall">
+                    {day.summary.total_tasks} مهام
+                  </AppText>
+                  <AppText color="text.secondary" variant="bodySmall">
+                    {day.summary.completed_tasks} مكتملة
+                  </AppText>
+                  <AppText color="text.secondary" variant="bodySmall">
+                    {day.summary.pending_tasks} متبقية
+                  </AppText>
+                  <AppText color="text.secondary" variant="bodySmall">
+                    {formatMinutes(day.summary.total_estimated_minutes)}
+                  </AppText>
+                </View>
+
+                {day.tasks.length === 0 ? (
+                  <AppText color="text.muted" variant="caption">
+                    لا توجد مهام لهذا اليوم.
+                  </AppText>
+                ) : (
+                  <View>
+                    {day.tasks.slice(0, 3).map((task) => (
+                      <AppListRow
+                        description={`${task.plan.subject.name} • ${formatMinutes(task.estimated_minutes)}`}
+                        icon={taskStatusIconMeta[task.status].icon}
+                        iconColor={taskStatusIconMeta[task.status].color}
+                        key={task.id}
+                        label={task.title}
+                        onPress={() =>
+                          navigation.navigate("StudyTaskDetails", {
+                            taskId: task.id,
+                            planId: task.plan.id,
+                          })
+                        }
+                      />
+                    ))}
+                  </View>
+                )}
+              </AppCard>
+            </FadeInView>
           ))}
         </View>
       </View>

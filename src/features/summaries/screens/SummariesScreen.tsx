@@ -1,11 +1,161 @@
 import React from "react";
-import { FlatList, RefreshControl } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+
+import { assets } from "../../../assets/assets";
+import { AnimatedCard } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
-import { AppCard, AppEmptyState, AppErrorState, AppLoading, AppText } from "../../../components/ui";
+import { AppBadge, AppEmptyState, AppErrorState, AppIcon, AppText } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
+import { spacing, withOpacity } from "../../../theme";
 import { useSummariesQuery } from "../api/summariesQueries";
+import type { Summary } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Summaries">;
-export const SummariesScreen = ({ navigation }: Props) => { const query = useSummariesQuery(); if (query.isLoading) return <AppShell backgroundColor="surface.background"><AppLoading label="جارٍ تحميل الملخصات..." size="large" style={{ flex: 1 }} /></AppShell>; if (query.isError) return <AppShell backgroundColor="surface.background"><AppErrorState description={query.error.message} onAction={() => void query.refetch()} title="تعذر تحميل الملخصات" /></AppShell>; return <AppShell backgroundColor="surface.background" padding={false}><FlatList data={query.data?.results ?? []} keyExtractor={(item) => String(item.id)} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }} refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />} ListEmptyComponent={<AppEmptyState description="أنشئ ملخصًا من مصدر مدعوم ليظهر هنا." title="لا توجد ملخصات" />} ListHeaderComponent={<AppText variant="h2" weight="bold" style={{ marginBottom: spacing.md }}>خلاصة</AppText>} renderItem={({ item }) => <AppCard onPress={() => navigation.navigate("SummaryDetails", { summaryId: item.id })} style={{ gap: spacing.sm }} variant="elevated"><AppText variant="title" weight="bold">{item.title}</AppText><AppText color="text.secondary" numberOfLines={3} variant="bodySmall">{item.short_summary}</AppText><AppText color="text.muted" variant="caption">{new Date(item.created_at).toLocaleDateString("ar")}</AppText></AppCard>} /></AppShell>; };
+
+const SummaryStatusBadge = ({ summary }: { summary: Summary }) =>
+  summary.quality_score === null ? (
+    <AppBadge
+      icon={<AppIcon color="brand.gold" name="time-outline" size={12} />}
+      label="قيد المعالجة"
+      tone="gold"
+    />
+  ) : (
+    <AppBadge
+      icon={<AppIcon color="semantic.success" name="checkmark-circle" size={12} />}
+      label="جاهز"
+      tone="green"
+    />
+  );
+
+const ListHeader = () => {
+  const { colors } = useAppTheme();
+  return (
+    <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.sm, marginBottom: spacing.md }}>
+      <View
+        style={{
+          alignItems: "center",
+          backgroundColor: withOpacity(colors.brand.blue, 14),
+          borderRadius: 999,
+          height: 40,
+          justifyContent: "center",
+          width: 40,
+        }}
+      >
+        <AppIcon color="brand.blue" name="document-text" size={20} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <BaraqSectionHeader description="ملخصات ذكية لمصادرك الدراسية." showThread={false} title="خلاصة" />
+      </View>
+    </View>
+  );
+};
+
+const SummariesSkeletonList = () => (
+  <View style={{ gap: spacing.md, padding: spacing.lg }}>
+    <ListHeader />
+    {[0, 1, 2].map((index) => (
+      <View key={index} style={{ gap: spacing.sm }}>
+        <BaraqSkeleton height={18} width="60%" />
+        <BaraqSkeleton height={14} />
+        <BaraqSkeleton height={14} width="80%" />
+      </View>
+    ))}
+  </View>
+);
+
+export const SummariesScreen = ({ navigation }: Props) => {
+  const query = useSummariesQuery();
+
+  if (query.isLoading) {
+    return (
+      <AppShell backgroundColor="surface.background" padding={false}>
+        <SummariesSkeletonList />
+      </AppShell>
+    );
+  }
+
+  if (query.isError) {
+    return (
+      <AppShell backgroundColor="surface.background">
+        <AppErrorState
+          description={query.error.message}
+          imageSource={assets.empty.apiError}
+          onAction={() => void query.refetch()}
+          title="تعذر تحميل الملخصات"
+        />
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell backgroundColor="surface.background" padding={false}>
+      <FlatList
+        contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+        data={query.data?.results ?? []}
+        keyExtractor={(item) => String(item.id)}
+        ListEmptyComponent={
+          <AppEmptyState
+            description="أنشئ ملخصًا من مصدر مدعوم ليظهر هنا."
+            imageSource={assets.empty.noResults}
+            title="لا توجد ملخصات"
+          />
+        }
+        ListHeaderComponent={<ListHeader />}
+        refreshControl={<RefreshControl onRefresh={() => void query.refetch()} refreshing={query.isRefetching} />}
+        renderItem={({ item, index }) => (
+          <AnimatedCard
+            delay={index * 60}
+            onPress={() => navigation.navigate("SummaryDetails", { summaryId: item.id })}
+            style={{ gap: spacing.sm }}
+            variant="elevated"
+          >
+            <View
+              style={{
+                alignItems: "flex-start",
+                flexDirection: getDirectionalRow(),
+                gap: spacing.sm,
+                justifyContent: "space-between",
+              }}
+            >
+              <AppText style={{ flex: 1 }} variant="title" weight="bold">
+                {item.title}
+              </AppText>
+              <SummaryStatusBadge summary={item} />
+            </View>
+            <AppText color="text.secondary" numberOfLines={3} variant="bodySmall">
+              {item.short_summary}
+            </AppText>
+            <View
+              style={{
+                alignItems: "center",
+                flexDirection: getDirectionalRow(),
+                gap: spacing.sm,
+                justifyContent: "space-between",
+              }}
+            >
+              <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
+                <AppIcon
+                  color="text.muted"
+                  name={item.source ? "link-outline" : "document-outline"}
+                  size={13}
+                />
+                <AppText color="text.muted" variant="caption">
+                  {new Date(item.created_at).toLocaleDateString("ar")}
+                </AppText>
+              </View>
+              {item.key_points.length ? (
+                <AppText color="text.muted" variant="caption">
+                  {item.key_points.length} نقاط أساسية
+                </AppText>
+              ) : null}
+            </View>
+          </AnimatedCard>
+        )}
+      />
+    </AppShell>
+  );
+};

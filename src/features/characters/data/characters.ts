@@ -1,7 +1,7 @@
 import type { CharacterKey } from "../../../config/constants";
 import type { AppStackParamList } from "../../../navigation/types";
 import { assets } from "../../../assets/assets";
-import { colors } from "../../../theme";
+import { isCharacterAvailable } from "../../../config/featureFlags";
 
 export type CharacterRouteName =
   | "CharactersHub"
@@ -17,7 +17,6 @@ export type CharacterDefinition = {
   name: string;
   role: string;
   shortDescription: string;
-  accentColor: string;
   image: ReturnType<typeof getCharacterImage>;
   thumbnail: ReturnType<typeof getCharacterThumbnail>;
 };
@@ -32,7 +31,6 @@ export const characterDefinitions: CharacterDefinition[] = [
     name: "خُطى",
     role: "تنظيم اليوم والخطط",
     shortDescription: "ترتّب مهامك اليومية والأسبوعية وتربطك بخططك الدراسية.",
-    accentColor: colors.characters.khota,
     image: getCharacterImage("khota"),
     thumbnail: getCharacterThumbnail("khota"),
   },
@@ -42,7 +40,6 @@ export const characterDefinitions: CharacterDefinition[] = [
     name: "فاحص",
     role: "الاختبارات والمراجعة",
     shortDescription: "يساعدك على إنشاء الاختبارات ومراجعة نتائجك بعد كل محاولة.",
-    accentColor: colors.characters.fahes,
     image: getCharacterImage("fahes"),
     thumbnail: getCharacterThumbnail("fahes"),
   },
@@ -52,17 +49,15 @@ export const characterDefinitions: CharacterDefinition[] = [
     name: "خلاصة",
     role: "التلخيص والمراجعة السريعة",
     shortDescription: "تُتاح للمصادر والمجموعات التي يحددها الخادم.",
-    accentColor: colors.characters.kholasa,
     image: getCharacterImage("kholasa"),
     thumbnail: getCharacterThumbnail("kholasa"),
   },
   {
     key: "rasheed",
     route: "Rasheed",
-    name: "رفيق",
+    name: "رشيد",
     role: "الإرشاد والتوصيات",
     shortDescription: "يوجهك لإكمال الملف الدراسي واختيار المواد وتحسين استخدام التطبيق.",
-    accentColor: colors.characters.rasheed,
     image: getCharacterImage("rasheed"),
     thumbnail: getCharacterThumbnail("rasheed"),
   },
@@ -72,11 +67,15 @@ export const characterDefinitions: CharacterDefinition[] = [
     name: "صدى",
     role: "الصوت والمحادثة",
     shortDescription: "تُتاح للمصادر الصوتية المدعومة بحسب الخادم.",
-    accentColor: colors.characters.sada,
     image: getCharacterImage("sada"),
     thumbnail: getCharacterThumbnail("sada"),
   },
 ];
+
+/** Student-facing roster for this release. Full definitions stay for future releases. */
+export const availableCharacterDefinitions = characterDefinitions.filter((character) =>
+  isCharacterAvailable(character.key),
+);
 
 export const characterRouteByAppRoute: Partial<Record<keyof AppStackParamList, CharacterKey>> = {
   Khota: "khota",

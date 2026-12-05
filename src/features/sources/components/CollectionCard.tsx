@@ -1,10 +1,10 @@
 import React from "react";
 import { View } from "react-native";
 
-import { AppButton, AppCard, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppIcon, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { useAppTheme } from "../../../hooks/useAppTheme";
-import { radius, spacing } from "../../../theme";
+import { radius, spacing, withOpacity } from "../../../theme";
 import type { StudentSourceCollection } from "../types";
 import { formatFileSize, formatSourceDate } from "../utils/sourceFormatters";
 
@@ -27,7 +27,7 @@ export const CollectionCard = ({ collection, onPress }: Props) => {
             alignItems: "center",
             justifyContent: "center",
             borderRadius: radius.lg,
-            backgroundColor: `${accent}18`,
+            backgroundColor: withOpacity(accent, 12),
             borderColor: accent,
             borderWidth: 1,
           }}
@@ -37,9 +37,12 @@ export const CollectionCard = ({ collection, onPress }: Props) => {
           </AppText>
         </View>
         <View style={{ flex: 1, gap: spacing.xs }}>
-          <AppText variant="title" weight="bold">
-            {collection.name}
-          </AppText>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+            <AppIcon color="text.muted" name="folder-outline" size={15} />
+            <AppText variant="title" weight="bold">
+              {collection.name}
+            </AppText>
+          </View>
           {collection.description ? (
             <AppText color="text.secondary" numberOfLines={2} variant="bodySmall">
               {collection.description}
@@ -54,18 +57,34 @@ export const CollectionCard = ({ collection, onPress }: Props) => {
       </View>
 
       <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
-        <AppText color="text.secondary" variant="caption">
-          {collection.source_count ?? 0} مصادر
-        </AppText>
-        <AppText color="text.secondary" variant="caption">
-          {formatFileSize(collection.total_file_size)}
-        </AppText>
-        <AppText color="text.secondary" variant="caption">
-          {formatSourceDate(collection.last_source_at ?? collection.updated_at)}
-        </AppText>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.muted" name="documents-outline" size={13} />
+          <AppText color="text.secondary" variant="caption">
+            {collection.source_count ?? 0} مصادر
+          </AppText>
+        </View>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.muted" name="server-outline" size={13} />
+          <AppText color="text.secondary" variant="caption">
+            {formatFileSize(collection.total_file_size)}
+          </AppText>
+        </View>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.muted" name="time-outline" size={13} />
+          <AppText color="text.secondary" variant="caption">
+            {formatSourceDate(collection.last_source_at ?? collection.updated_at)}
+          </AppText>
+        </View>
       </View>
 
-      <AppButton fullWidth onPress={onPress} size="sm" title="فتح" variant="secondary" />
+      <AppButton
+        fullWidth
+        onPress={onPress}
+        rightIcon={<AppIcon color="text.primary" name="chevron-back" size={16} />}
+        size="sm"
+        title="فتح"
+        variant="secondary"
+      />
     </AppCard>
   );
 };

@@ -1,18 +1,23 @@
 import React, { useState } from "react";
-import { View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
+import { FadeInView } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppChip,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
+import type { AppIconName } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
@@ -24,14 +29,15 @@ type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
 type QuizTypeFilter = "all" | QuizType;
 
-const quizTypeFilters: { label: string; value: QuizTypeFilter }[] = [
-  { label: "الكل", value: "all" },
-  { label: "تدريب", value: "practice" },
-  { label: "اختبار", value: "exam" },
-  { label: "سريع", value: "quick" },
+const quizTypeFilters: { label: string; value: QuizTypeFilter; icon: AppIconName }[] = [
+  { label: "الكل", value: "all", icon: "apps-outline" },
+  { label: "تدريب", value: "practice", icon: "school-outline" },
+  { label: "اختبار", value: "exam", icon: "document-text-outline" },
+  { label: "سريع", value: "quick", icon: "flash-outline" },
 ];
 
 export const QuizListScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const [quizType, setQuizType] = useState<QuizTypeFilter>("all");
 
   const quizzesQuery = useQuizzesQuery({
@@ -43,10 +49,16 @@ export const QuizListScreen = ({ navigation }: Props) => {
   const quizzes = quizzesQuery.data?.results ?? [];
 
   return (
-    <AppShell backgroundColor="surface.background" scroll>
+    <AppShell
+      backgroundColor="surface.background"
+      refreshControl={
+        <RefreshControl onRefresh={() => void quizzesQuery.refetch()} refreshing={quizzesQuery.isRefetching} />
+      }
+      scroll
+    >
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#1B8EF3"
+          accentColor={colors.characters.fahes}
           description="أنشئ اختبارًا جديدًا أو ابدأ من اختباراتك السابقة عبر فاحص."
           imageSource={assets.characters.fahes.quiz}
           name="فاحص"
@@ -57,6 +69,7 @@ export const QuizListScreen = ({ navigation }: Props) => {
 
         <AppButton
           fullWidth
+          leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
           onPress={() => navigation.navigate("QuizCreate")}
           title="إنشاء اختبار"
         />
@@ -70,6 +83,13 @@ export const QuizListScreen = ({ navigation }: Props) => {
               <AppChip
                 key={filter.value}
                 label={filter.label}
+                leftIcon={
+                  <AppIcon
+                    color={quizType === filter.value ? "brand.primary" : "text.secondary"}
+                    name={filter.icon}
+                    size={14}
+                  />
+                }
                 onPress={() => setQuizType(filter.value)}
                 selected={quizType === filter.value}
               />
@@ -96,12 +116,18 @@ export const QuizListScreen = ({ navigation }: Props) => {
           />
         ) : (
           <View style={{ gap: spacing.md }}>
-            {quizzes.map((quiz) => (
-              <QuizCard
-                key={quiz.id}
-                onPress={() => navigation.navigate("QuizDetails", { quizId: quiz.id })}
-                quiz={quiz}
-              />
+            <BaraqSectionHeader
+              description={`${quizzes.length} اختبار متاح`}
+              showThread={false}
+              title="اختباراتي"
+            />
+            {quizzes.map((quiz, index) => (
+              <FadeInView delay={index * 60} fromY={12} key={quiz.id}>
+                <QuizCard
+                  onPress={() => navigation.navigate("QuizDetails", { quizId: quiz.id })}
+                  quiz={quiz}
+                />
+              </FadeInView>
             ))}
           </View>
         )}

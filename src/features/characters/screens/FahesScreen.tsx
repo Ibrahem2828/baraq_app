@@ -4,13 +4,10 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
-import {
-  AppButton,
-  AppEmptyState,
-  AppErrorState,
-  AppLoading,
-  AppText,
-} from "../../../components/ui";
+import { FadeInView } from "../../../components/animated";
+import { AppButton, AppEmptyState, AppErrorState, AppLoading } from "../../../components/ui";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
@@ -21,18 +18,20 @@ import { CharacterHeroCard } from "../components/CharacterHeroCard";
 type Props = NativeStackScreenProps<AppStackParamList, "Fahes">;
 
 export const FahesScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const quizzesQuery = useQuizzesQuery({
     page_size: 3,
     ordering: "-created_at",
   });
 
   const quizzes = quizzesQuery.data?.results ?? [];
+  const accentColor = colors.characters.fahes;
 
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#1B8EF3"
+          accentColor={accentColor}
           description="أنا فاحص، أساعدك في اختبار فهمك."
           imageSource={assets.characters.fahes.quiz}
           name="فاحص"
@@ -42,45 +41,50 @@ export const FahesScreen = ({ navigation }: Props) => {
         />
 
         <View style={{ gap: spacing.md }}>
-          <CharacterActionCard
-            actionLabel="اختباراتي"
-            description="استعرض الاختبارات الحالية وابدأ أي محاولة جاهزة."
-            onPress={() => navigation.navigate("QuizList")}
-            title="سجل الاختبارات"
-          />
-          <CharacterActionCard
-            actionLabel="إنشاء اختبار"
-            description="ابدأ اختبارًا جديدًا اعتمادًا على المواد المختارة."
-            onPress={() => navigation.navigate("QuizCreate")}
-            title="اختبار جديد"
-          />
-          <CharacterActionCard
-            actionLabel="اختيار من مكتبتي"
-            description="أنشئ اختبارًا من مجلد دراسي كامل من شاشة المكتبة."
-            onPress={() => navigation.navigate("Sources")}
-            title="أنشئ اختبارًا من مجلد دراسي"
-          />
+          <FadeInView delay={0}>
+            <CharacterActionCard
+              accentColor={accentColor}
+              actionLabel="اختباراتي"
+              description="استعرض الاختبارات الحالية وابدأ أي محاولة جاهزة."
+              icon="reader-outline"
+              onPress={() => navigation.navigate("QuizList")}
+              title="سجل الاختبارات"
+            />
+          </FadeInView>
+          <FadeInView delay={60}>
+            <CharacterActionCard
+              accentColor={accentColor}
+              actionLabel="إنشاء اختبار"
+              description="ابدأ اختبارًا جديدًا اعتمادًا على المواد المختارة."
+              icon="add-circle-outline"
+              onPress={() => navigation.navigate("QuizCreate")}
+              title="اختبار جديد"
+            />
+          </FadeInView>
+          <FadeInView delay={120}>
+            <CharacterActionCard
+              accentColor={accentColor}
+              actionLabel="اختيار من مكتبتي"
+              description="أنشئ اختبارًا من مجلد دراسي كامل من شاشة المكتبة."
+              icon="folder-open-outline"
+              onPress={() => navigation.navigate("Sources")}
+              title="أنشئ اختبارًا من مجلد دراسي"
+            />
+          </FadeInView>
         </View>
 
         <View style={{ gap: spacing.md }}>
-          <View
-            style={{
-              flexDirection: "row-reverse",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: spacing.md,
-            }}
-          >
-            <AppText variant="title" weight="bold">
-              آخر الاختبارات
-            </AppText>
-            <AppButton
-              onPress={() => navigation.navigate("QuizList")}
-              size="sm"
-              title="عرض الكل"
-              variant="ghost"
-            />
-          </View>
+          <BaraqSectionHeader
+            action={
+              <AppButton
+                onPress={() => navigation.navigate("QuizList")}
+                size="sm"
+                title="عرض الكل"
+                variant="ghost"
+              />
+            }
+            title="آخر الاختبارات"
+          />
 
           {quizzesQuery.isLoading ? (
             <AppLoading label="جاري تحميل الاختبارات..." />
@@ -103,12 +107,13 @@ export const FahesScreen = ({ navigation }: Props) => {
             />
           ) : (
             <View style={{ gap: spacing.md }}>
-              {quizzes.map((quiz) => (
-                <QuizCard
-                  key={quiz.id}
-                  onPress={() => navigation.navigate("QuizDetails", { quizId: quiz.id })}
-                  quiz={quiz}
-                />
+              {quizzes.map((quiz, index) => (
+                <FadeInView key={quiz.id} delay={index * 60}>
+                  <QuizCard
+                    onPress={() => navigation.navigate("QuizDetails", { quizId: quiz.id })}
+                    quiz={quiz}
+                  />
+                </FadeInView>
               ))}
             </View>
           )}

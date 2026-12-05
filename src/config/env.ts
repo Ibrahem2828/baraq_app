@@ -61,5 +61,10 @@ export const env = {
   API_BASE_URL,
   APP_ENV,
   APP_NAME: process.env.EXPO_PUBLIC_APP_NAME ?? "Baraq",
-  APP_VERSION: process.env.EXPO_PUBLIC_APP_VERSION ?? "1.0.0",
+  APP_VERSION: process.env.EXPO_PUBLIC_APP_VERSION ?? "1.0.1",
+  // Optional: a collector endpoint (e.g. a Sentry ingest URL, or your own
+  // logging endpoint) that receives error reports in production. Errors are
+  // only ever logged locally when this is unset -- see
+  // src/services/observability/setup.ts.
+  ERROR_REPORTING_URL: process.env.EXPO_PUBLIC_ERROR_REPORTING_URL ?? "",
 } as const;

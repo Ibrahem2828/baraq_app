@@ -9,6 +9,7 @@ import {
   AppButton,
   AppCard,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppProgressBar,
   AppText,
@@ -353,23 +354,32 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           <AppText variant="h2" weight="bold">
             {attempt.quiz.title}
           </AppText>
-          <AppText color="text.secondary" variant="body">
-            السؤال {currentIndex + 1} من {questions.length}
-          </AppText>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+            <AppIcon color="text.secondary" name="list-outline" size={14} />
+            <AppText color="text.secondary" variant="body">
+              السؤال {currentIndex + 1} من {questions.length}
+            </AppText>
+          </View>
           <AppProgressBar progress={progress} tone="blue" />
           {remainingSeconds !== null ? (
-            <AppText color="brand.red" variant="bodySmall" weight="semiBold">
-              الوقت المتبقي: {Math.floor(remainingSeconds / 60)}:
-              {String(remainingSeconds % 60).padStart(2, "0")}
-            </AppText>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+              <AppIcon color="brand.red" name="time-outline" size={14} />
+              <AppText color="brand.red" variant="bodySmall" weight="semiBold">
+                الوقت المتبقي: {Math.floor(remainingSeconds / 60)}:
+                {String(remainingSeconds % 60).padStart(2, "0")}
+              </AppText>
+            </View>
           ) : null}
         </View>
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
-            <AppText color="brand.blue" variant="label" weight="bold">
-              فاحص
-            </AppText>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+              <AppIcon color="brand.blue" name="help-circle-outline" size={16} />
+              <AppText color="brand.blue" variant="label" weight="bold">
+                فاحص
+              </AppText>
+            </View>
             <View style={{ flex: 1 }}>
               <AppText variant="title" weight="bold">
                 {currentQuestion.text}
@@ -403,6 +413,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
         <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
           <AppButton
             disabled={currentIndex === 0}
+            leftIcon={<AppIcon color="text.secondary" name="chevron-forward" size={16} />}
             onPress={() => void moveToQuestion(currentIndex - 1)}
             size="sm"
             title="السابق"
@@ -412,6 +423,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
             <AppButton
               loading={saveAnswerMutation.isPending}
               onPress={() => void moveToQuestion(currentIndex + 1)}
+              rightIcon={<AppIcon color="text.inverse" name="chevron-back" size={16} />}
               size="sm"
               title="التالي"
             />
@@ -419,6 +431,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
             <AppButton
               loading={submitQuizMutation.isPending}
               onPress={() => void handleSubmitQuiz()}
+              rightIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={16} />}
               size="sm"
               title="تسليم"
             />

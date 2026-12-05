@@ -16,8 +16,6 @@ describe("openAIResultReference", () => {
     ["study_plan", 11, "StudyPlanDetails", { planId: 11 }],
     ["quiz", 12, "QuizDetails", { quizId: 12 }],
     ["recommendation", 13, "RecommendationDetails", { recommendationId: 13 }],
-    ["summary", 14, "SummaryDetails", { summaryId: 14 }],
-    ["transcription", 15, "TranscriptionDetails", { transcriptionId: 15 }],
   ] as const)("opens %s results", (resultType, resultId, route, params) => {
     const { navigate, navigation } = createNavigation();
 
@@ -25,6 +23,15 @@ describe("openAIResultReference", () => {
 
     expect(result).toEqual({ opened: true });
     expect(navigate).toHaveBeenCalledWith(route, params);
+  });
+
+  it.each(["summary", "transcription"])("does not open %s results in mobile V1", (resultType) => {
+    const { navigate, navigation } = createNavigation();
+
+    const result = openAIResultReference(navigation, { result_type: resultType, result_id: 14 });
+
+    expect(result).toEqual({ opened: false, message: "هذه النتيجة غير متاحة في إصدار التطبيق الحالي." });
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("does not navigate when the backend omits a valid result reference", () => {

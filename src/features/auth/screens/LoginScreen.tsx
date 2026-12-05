@@ -6,12 +6,13 @@ import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { AppPasswordInput, AppTextInput } from "../../../components/forms";
-import { AppButton, AppCard, AppScreen, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppIcon, AppScreen, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { normalizeApiError } from "../../../services/api/errorNormalizer";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import { AuthStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
+import { radius, spacing, withOpacity } from "../../../theme";
 import { AuthFormShell } from "../components/AuthFormShell";
 
 const loginSchema = z.object({
@@ -24,6 +25,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
 export const LoginScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const { error, isLoading, login } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const visibleError = submitError ?? error?.message;
@@ -43,7 +45,12 @@ export const LoginScreen = ({ navigation }: Props) => {
     try {
       await login(values);
     } catch (error) {
-      setSubmitError(normalizeApiError(error).message);
+      const normalized = normalizeApiError(error);
+      if (normalized.backendCode === "email_not_verified") {
+        navigation.navigate("VerifyEmail", { email: values.email.trim().toLowerCase() });
+        return;
+      }
+      setSubmitError(normalized.message);
     }
   });
 
@@ -70,6 +77,7 @@ export const LoginScreen = ({ navigation }: Props) => {
             </Pressable>
           </View>
         }
+        icon="log-in-outline"
         title="مرحبًا بعودتك"
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
@@ -82,6 +90,7 @@ export const LoginScreen = ({ navigation }: Props) => {
                 error={errors.email?.message}
                 keyboardType="email-address"
                 label="البريد الإلكتروني"
+                leftElement={<AppIcon color="text.secondary" name="mail-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 placeholder="student@example.com"
@@ -97,6 +106,7 @@ export const LoginScreen = ({ navigation }: Props) => {
               <AppPasswordInput
                 error={errors.password?.message}
                 label="كلمة المرور"
+                leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
                 placeholder="••••••••"
@@ -112,9 +122,21 @@ export const LoginScreen = ({ navigation }: Props) => {
           </Pressable>
 
           {visibleError ? (
-            <AppText color="semantic.error" variant="bodySmall">
-              {visibleError}
-            </AppText>
+            <View
+              style={{
+                flexDirection: getDirectionalRow(),
+                alignItems: "center",
+                gap: spacing.sm,
+                borderRadius: radius.lg,
+                padding: spacing.md,
+                backgroundColor: withOpacity(colors.semantic.error, 10),
+              }}
+            >
+              <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
+              <AppText color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
+                {visibleError}
+              </AppText>
+            </View>
           ) : null}
 
           <AppButton

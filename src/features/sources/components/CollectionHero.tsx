@@ -2,7 +2,7 @@ import React from "react";
 import { Image, View } from "react-native";
 
 import { assets } from "../../../assets/assets";
-import { AppCard, AppText } from "../../../components/ui";
+import { AppBadge, AppCard, AppIcon, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { spacing } from "../../../theme";
 
@@ -13,11 +13,16 @@ type Props = {
 
 export const CollectionHero = ({
   title = "مكتبتي الدراسية",
-  description = "أنشئ مجلدًا لكل مادة، فارفع داخله ملفاتك فمحاضراتك، ثم دع خُطى وفاحص ورفيق يساعدونك.",
+  description = "أنشئ مجلدًا لكل مادة، وارفع محاضراتك ومصادرك، ثم استخدم خُطى وفاحص ورشيد لدعم دراستك.",
 }: Props) => (
   <AppCard style={{ gap: spacing.md }} variant="elevated">
     <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.lg }}>
       <View style={{ flex: 1, gap: spacing.sm }}>
+        <AppBadge
+          icon={<AppIcon color="brand.blue" name="folder-open-outline" size={13} />}
+          label="مكتبتي"
+          tone="blue"
+        />
         <AppText variant="h2" weight="bold">
           {title}
         </AppText>

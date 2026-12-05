@@ -2,7 +2,9 @@ import React from "react";
 import { Image, ImageSourcePropType, View } from "react-native";
 
 import { AppBadge, AppCard, AppText } from "../../../components/ui";
-import { colors, radius, spacing } from "../../../theme";
+import { getDirectionalRow } from "../../../config/rtl";
+import { useAppTheme } from "../../../hooks/useAppTheme";
+import { radius, spacing, withOpacity } from "../../../theme";
 
 type CharacterHeroCardProps = {
   name: string;
@@ -22,46 +24,50 @@ export const CharacterHeroCard = ({
   role,
   statusLabel,
   title,
-}: CharacterHeroCardProps) => (
-  <AppCard
-    style={{
-      gap: spacing.lg,
-      backgroundColor: colors.neutral.white,
-      borderColor: accentColor,
-    }}
-    variant="elevated"
-  >
-    <View
-      style={{
-        overflow: "hidden",
-        borderRadius: radius.xl,
-        backgroundColor: `${accentColor}12`,
-      }}
-    >
-      <Image
-        resizeMode="contain"
-        source={imageSource}
-        style={{
-          width: "100%",
-          height: 220,
-        }}
-      />
-    </View>
+}: CharacterHeroCardProps) => {
+  const { colors } = useAppTheme();
 
-    <View style={{ gap: spacing.sm }}>
-      <View style={{ flexDirection: "row-reverse", flexWrap: "wrap", gap: spacing.sm }}>
-        <AppBadge label={role} tone="neutral" />
-        {statusLabel ? <AppBadge label={statusLabel} tone="blue" /> : null}
+  return (
+    <AppCard
+      style={{
+        gap: spacing.lg,
+        backgroundColor: colors.surface.card,
+        borderColor: accentColor,
+      }}
+      variant="elevated"
+    >
+      <View
+        style={{
+          overflow: "hidden",
+          borderRadius: radius.xl,
+          backgroundColor: withOpacity(accentColor, 12),
+        }}
+      >
+        <Image
+          resizeMode="contain"
+          source={imageSource}
+          style={{
+            width: "100%",
+            height: 220,
+          }}
+        />
       </View>
-      <AppText color={accentColor} variant="label" weight="bold">
-        {name}
-      </AppText>
-      <AppText variant="h2" weight="bold">
-        {title}
-      </AppText>
-      <AppText color="text.secondary" variant="body">
-        {description}
-      </AppText>
-    </View>
-  </AppCard>
-);
+
+      <View style={{ gap: spacing.sm }}>
+        <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+          <AppBadge label={role} tone="neutral" />
+          {statusLabel ? <AppBadge label={statusLabel} tone="blue" /> : null}
+        </View>
+        <AppText color={accentColor} variant="label" weight="bold">
+          {name}
+        </AppText>
+        <AppText variant="h2" weight="bold">
+          {title}
+        </AppText>
+        <AppText color="text.secondary" variant="body">
+          {description}
+        </AppText>
+      </View>
+    </AppCard>
+  );
+};

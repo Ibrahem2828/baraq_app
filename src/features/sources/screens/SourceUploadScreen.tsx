@@ -5,7 +5,7 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AppTextInput } from "../../../components/forms";
 import { AppShell } from "../../../components/layout";
-import { AppButton, AppCard, AppErrorState, AppText } from "../../../components/ui";
+import { AppButton, AppCard, AppErrorState, AppIcon, AppText } from "../../../components/ui";
 import {
   BaraqCoachMark,
   BaraqFirstTimePulse,
@@ -186,19 +186,24 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
               <View style={{ gap: spacing.sm }}>
                 <AppButton
                   fullWidth
+                  leftIcon={<AppIcon color="text.primary" name="close-circle-outline" size={16} />}
                   onPress={() => setSubjectId(null)}
                   title={subjectId ? "إلغاء ربط المادة" : "بدون مادة"}
                   variant={subjectId ? "ghost" : "secondary"}
                 />
-                {userSubjects.map((item) => (
-                  <AppButton
-                    key={item.id}
-                    fullWidth
-                    onPress={() => setSubjectId(item.subject.id)}
-                    title={item.subject.name}
-                    variant={subjectId === item.subject.id ? "primary" : "secondary"}
-                  />
-                ))}
+                {userSubjects.map((item) => {
+                  const isSelected = subjectId === item.subject.id;
+                  return (
+                    <AppButton
+                      key={item.id}
+                      fullWidth
+                      leftIcon={<AppIcon color={isSelected ? "text.inverse" : "text.secondary"} name="book-outline" size={16} />}
+                      onPress={() => setSubjectId(item.subject.id)}
+                      title={item.subject.name}
+                      variant={isSelected ? "primary" : "secondary"}
+                    />
+                  );
+                })}
               </View>
             )}
             {selectedSubjectName ? (
@@ -211,7 +216,13 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
         {uploadMutation.isError ? (
           <AppErrorState compact description={uploadMutation.error.message} title="تعذر رفع المصدر" />
         ) : null}
-        <AppButton fullWidth loading={uploadMutation.isPending} onPress={() => void upload()} title="رفع المصدر" />
+        <AppButton
+          fullWidth
+          leftIcon={<AppIcon color="text.inverse" name="cloud-upload-outline" size={18} />}
+          loading={uploadMutation.isPending}
+          onPress={() => void upload()}
+          title="رفع المصدر"
+        />
       </View>
     </AppShell>
   );

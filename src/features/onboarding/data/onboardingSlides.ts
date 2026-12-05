@@ -40,7 +40,7 @@ export const onboardingSlides: OnboardingSlideData[] = [
     title: "تابع تقدّمك",
     description: "شاهد النتائج والاختبارات والإشعارات والحصص بوضوح.",
     characterKey: "rasheed",
-    badgeLabel: "رفيق | الإرشاد والتوصيات",
+    badgeLabel: "رشيد | الإرشاد والتوصيات",
     imageSource: assets.images.onboarding.learningCompanions,
     backgroundSource: assets.images.backgrounds.onboardingGradient,
     tone: "purple",

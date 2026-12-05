@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleProp, View, ViewStyle } from "react-native";
 
+import { getDirectionalRow } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { radius, spacing } from "../../theme";
 import { AppText } from "./AppText";
@@ -23,10 +24,12 @@ type AppBadgeProps = {
   label: string;
   tone?: BadgeTone;
   variant?: "soft" | "solid";
+  icon?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 };
 
 export const AppBadge = ({
+  icon,
   label,
   style,
   tone = "neutral",
@@ -92,6 +95,9 @@ export const AppBadge = ({
       style={[
         {
           alignSelf: "flex-start",
+          flexDirection: getDirectionalRow(),
+          alignItems: "center",
+          gap: spacing.xs,
           borderRadius: radius.full,
           paddingHorizontal: spacing.md,
           paddingVertical: spacing.xs,
@@ -100,6 +106,7 @@ export const AppBadge = ({
         style,
       ]}
     >
+      {icon}
       <AppText color={palette.textColor} variant="caption" weight="semiBold">
         {label}
       </AppText>

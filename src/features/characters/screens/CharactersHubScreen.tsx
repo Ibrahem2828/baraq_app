@@ -3,46 +3,42 @@ import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AppShell } from "../../../components/layout";
-import { AppCard, AppText } from "../../../components/ui";
+import { FadeInView } from "../../../components/animated";
 import { CharacterCard } from "../../../components/cards";
+import { BaraqSectionHeader } from "../../../design/components";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { characterDefinitions } from "../data/characters";
+import { availableCharacterDefinitions } from "../data/characters";
 
 type Props = NativeStackScreenProps<AppStackParamList, "CharactersHub">;
 
-export const CharactersHubScreen = ({ navigation }: Props) => (
-  <AppShell backgroundColor="surface.background" scroll>
-    <View style={{ gap: spacing["2xl"] }}>
-      <View style={{ gap: spacing.sm }}>
-        <AppText variant="h2" weight="bold">
-          شخصيات برّاق
-        </AppText>
-        <AppText color="text.secondary" variant="body">
-          افتح أي شخصية، ثم اختر مصدرًا أو مجموعة لمعرفة ما يتيحه الخادم لحسابك.
-        </AppText>
-      </View>
+export const CharactersHubScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
 
-      <View style={{ gap: spacing.md }}>
-        {characterDefinitions.map((character) => (
-          <AppCard
-            key={character.key}
-            onPress={() => navigation.navigate(character.route)}
-            style={{ gap: spacing.md }}
-            variant="elevated"
-          >
-            <CharacterCard
-              color={character.accentColor}
-              imageSource={character.thumbnail}
-              name={character.name}
-              role={character.role}
-            />
-            <AppText color="text.secondary" variant="bodySmall">
-              {character.shortDescription}
-            </AppText>
-          </AppCard>
-        ))}
+  return (
+    <AppShell backgroundColor="surface.background" scroll>
+      <View style={{ gap: spacing["2xl"] }}>
+        <BaraqSectionHeader
+          description="افتح أي شخصية، ثم اختر مصدرًا أو مجموعة لمعرفة ما يتيحه الخادم لحسابك."
+          title="شخصيات برّاق"
+        />
+
+        <View style={{ gap: spacing.md }}>
+          {availableCharacterDefinitions.map((character, index) => (
+            <FadeInView key={character.key} delay={index * 60} fromScale={0.985} fromY={10}>
+              <CharacterCard
+                color={colors.characters[character.key]}
+                description={character.shortDescription}
+                imageSource={character.thumbnail}
+                name={character.name}
+                onPress={() => navigation.navigate(character.route)}
+                role={character.role}
+              />
+            </FadeInView>
+          ))}
+        </View>
       </View>
-    </View>
-  </AppShell>
-);
+    </AppShell>
+  );
+};

@@ -18,7 +18,7 @@ type AppIconButtonProps = Omit<React.ComponentProps<typeof PressableScale>, "sty
 };
 
 const sizeMap: Record<AppIconButtonSize, number> = {
-  sm: 40,
+  sm: 44,
   md: 44,
   lg: 52,
 };
@@ -63,6 +63,7 @@ export const AppIconButton = ({
       accessibilityRole="button"
       scaleTo={0.96}
       {...rest}
+      accessibilityLabel={rest.accessibilityLabel ?? label}
       style={({ pressed }) => [
         {
           width: dimension,

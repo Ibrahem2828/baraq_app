@@ -5,12 +5,16 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
 import {
+  AppBadge,
   AppCard,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppSuccessState,
   AppText,
 } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatDate } from "../../../utils/dates";
@@ -23,6 +27,26 @@ import {
   useStudyTaskDetailQuery,
 } from "../api/studyPlansQueries";
 import { StudyTaskActionButtons } from "../components";
+import type { StudyTaskPriority, StudyTaskStatus } from "../types";
+
+const statusMeta: Record<
+  StudyTaskStatus,
+  { label: string; tone: React.ComponentProps<typeof AppBadge>["tone"] }
+> = {
+  pending: { label: "بانتظارك", tone: "warning" },
+  in_progress: { label: "قيد التنفيذ", tone: "info" },
+  completed: { label: "مكتملة", tone: "success" },
+  skipped: { label: "مؤجلة", tone: "neutral" },
+};
+
+const priorityMeta: Record<
+  StudyTaskPriority,
+  { label: string; tone: React.ComponentProps<typeof AppBadge>["tone"] }
+> = {
+  low: { label: "أولوية منخفضة", tone: "neutral" },
+  medium: { label: "أولوية متوسطة", tone: "blue" },
+  high: { label: "أولوية عالية", tone: "red" },
+};
 
 type Props = NativeStackScreenProps<AppStackParamList, "StudyTaskDetails">;
 
@@ -34,6 +58,7 @@ type FeedbackState = {
 } | null;
 
 export const StudyTaskDetailsScreen = ({ route }: Props) => {
+  const { colors } = useAppTheme();
   const { planId, taskId } = route.params;
   const taskQuery = useStudyTaskDetailQuery(taskId);
   const completeMutation = useCompleteStudyTaskMutation();
@@ -95,7 +120,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#C92A35"
+          accentColor={colors.characters.khota}
           description="تحديث حالة المهمة ينعكس تلقائيًا على اليوم والأسبوع والخطة."
           imageSource={assets.characters.khota.success}
           name="خُطى"
@@ -113,22 +138,32 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           </AppText>
         </AppCard>
 
-        <AppCard style={{ gap: spacing.sm }} variant="default">
-          <AppText color="text.secondary" variant="bodySmall">
-            التاريخ: {formatDate(task.task_date)}
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            المدة التقديرية: {formatMinutes(task.estimated_minutes)}
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            الأولوية: {task.priority}
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            الحالة: {task.status}
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            أُنجزت في: {task.completed_at || "لم تكتمل بعد"}
-          </AppText>
+        <AppCard style={{ gap: spacing.md }} variant="default">
+          <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+            <AppBadge label={statusMeta[task.status].label} tone={statusMeta[task.status].tone} />
+            <AppBadge label={priorityMeta[task.priority].label} tone={priorityMeta[task.priority].tone} />
+          </View>
+
+          <View style={{ gap: spacing.sm }}>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+              <AppIcon color="text.muted" name="calendar-outline" size={16} />
+              <AppText color="text.secondary" variant="bodySmall">
+                التاريخ: {formatDate(task.task_date)}
+              </AppText>
+            </View>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+              <AppIcon color="text.muted" name="time-outline" size={16} />
+              <AppText color="text.secondary" variant="bodySmall">
+                المدة التقديرية: {formatMinutes(task.estimated_minutes)}
+              </AppText>
+            </View>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+              <AppIcon color="text.muted" name="checkmark-done-outline" size={16} />
+              <AppText color="text.secondary" variant="bodySmall">
+                أُنجزت في: {task.completed_at ? formatDate(task.completed_at) : "لم تكتمل بعد"}
+              </AppText>
+            </View>
+          </View>
         </AppCard>
 
         {feedback?.type === "success" ? (

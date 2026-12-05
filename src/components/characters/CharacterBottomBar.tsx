@@ -7,10 +7,10 @@ import { PressableScale } from "../animated";
 import { getDirectionalRow } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../navigation/types";
-import { radius, spacing } from "../../theme";
-import { AppBadge, AppText } from "../ui";
+import { radius, spacing, withOpacity } from "../../theme";
+import { AppText } from "../ui";
 import {
-  characterDefinitions,
+  availableCharacterDefinitions,
   characterRouteByAppRoute,
 } from "../../features/characters/data/characters";
 
@@ -24,11 +24,11 @@ export const CharacterBottomBar = () => {
     characterRouteByAppRoute[route.name as keyof AppStackParamList] ?? null;
 
   const activeBackgroundMap = {
-    khota: `${colors.characters.khota}18`,
-    fahes: `${colors.characters.fahes}18`,
-    kholasa: `${colors.characters.kholasa}18`,
-    rasheed: `${colors.characters.rasheed}18`,
-    sada: `${colors.characters.sada}18`,
+    khota: withOpacity(colors.characters.khota, 18),
+    fahes: withOpacity(colors.characters.fahes, 18),
+    kholasa: withOpacity(colors.characters.kholasa, 18),
+    rasheed: withOpacity(colors.characters.rasheed, 18),
+    sada: withOpacity(colors.characters.sada, 18),
   } as const;
 
   return (
@@ -47,9 +47,9 @@ export const CharacterBottomBar = () => {
         gap: spacing.xs,
       }}
     >
-      {characterDefinitions.map((character) => {
+      {availableCharacterDefinitions.map((character) => {
         const isActive = activeCharacterKey === character.key;
-        const isSoon = character.route === "Kholasa" || character.route === "Sada";
+        const accentColor = colors.characters[character.key];
 
         return (
           <PressableScale
@@ -80,7 +80,7 @@ export const CharacterBottomBar = () => {
                   borderRadius: radius.full,
                   overflow: "hidden",
                   borderWidth: isActive ? 2 : 1,
-                  borderColor: isActive ? character.accentColor : colors.surface.border,
+                  borderColor: isActive ? accentColor : colors.surface.border,
                   backgroundColor: colors.surface.card,
                 }}
               >
@@ -90,13 +90,10 @@ export const CharacterBottomBar = () => {
                   style={{ width: 44, height: 44 }}
                 />
               </View>
-              {isSoon ? (
-                <AppBadge label="قريبًا" style={{ paddingHorizontal: 6, paddingVertical: 2 }} tone="purple" />
-              ) : null}
             </View>
             <AppText
               align="center"
-              color={isActive ? character.accentColor : "text.secondary"}
+              color={isActive ? accentColor : "text.secondary"}
               style={{ fontSize: 11, lineHeight: 14 }}
               weight={isActive ? "bold" : "medium"}
             >

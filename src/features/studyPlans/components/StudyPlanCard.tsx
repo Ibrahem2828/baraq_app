@@ -1,9 +1,10 @@
 import React from "react";
 import { View } from "react-native";
 
-import { AppBadge, AppCard, AppProgressBar, AppText } from "../../../components/ui";
+import { AppBadge, AppCard, AppIcon, AppProgressBar, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
-import { spacing } from "../../../theme";
+import { useAppTheme } from "../../../hooks/useAppTheme";
+import { radius, spacing, withOpacity } from "../../../theme";
 import { formatDateRange } from "../../../utils/dates";
 import { formatPercentage, parsePercentage } from "../../../utils/formatters";
 import type { DifficultyLevel, StudyPlanListItem } from "../types";
@@ -24,6 +25,7 @@ type StudyPlanCardProps = {
 };
 
 export const StudyPlanCard = ({ onPress, plan }: StudyPlanCardProps) => {
+  const { colors } = useAppTheme();
   const completion = parsePercentage(plan.completion_percentage);
   const difficulty = difficultyMeta[plan.difficulty_level];
 
@@ -35,16 +37,33 @@ export const StudyPlanCard = ({ onPress, plan }: StudyPlanCardProps) => {
           <AppBadge label={difficulty.label} tone={difficulty.tone} />
         </View>
 
-        <View style={{ gap: spacing.xs }}>
-          <AppText variant="title" weight="bold">
-            {plan.title}
-          </AppText>
-          <AppText color="text.secondary" variant="bodySmall">
-            {plan.subject.name}
-          </AppText>
-          <AppText color="text.muted" variant="caption">
-            {formatDateRange(plan.start_date, plan.end_date)}
-          </AppText>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: radius.md,
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: withOpacity(colors.brand.primary, 12),
+            }}
+          >
+            <AppIcon color="brand.primary" name="book-outline" size={18} />
+          </View>
+          <View style={{ flex: 1, gap: spacing.xs }}>
+            <AppText variant="title" weight="bold">
+              {plan.title}
+            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">
+              {plan.subject.name}
+            </AppText>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+              <AppIcon color="text.muted" name="calendar-outline" size={13} />
+              <AppText color="text.muted" variant="caption">
+                {formatDateRange(plan.start_date, plan.end_date)}
+              </AppText>
+            </View>
+          </View>
         </View>
       </View>
 

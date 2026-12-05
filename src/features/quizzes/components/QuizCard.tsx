@@ -1,7 +1,8 @@
 import React from "react";
 import { View } from "react-native";
 
-import { AppBadge, AppCard, AppProgressBar, AppText } from "../../../components/ui";
+import { AppBadge, AppCard, AppIcon, AppProgressBar, AppText } from "../../../components/ui";
+import type { AppIconName } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { spacing } from "../../../theme";
 import { formatMinutes, formatPercentage, parsePercentage } from "../../../utils/formatters";
@@ -21,19 +22,19 @@ const difficultyMeta: Record<
   hard: { label: "صعب", tone: "red" },
 };
 
-const typeMeta: Record<QuizType, string> = {
-  practice: "تدريب",
-  exam: "اختبار",
-  quick: "سريع",
+const typeMeta: Record<QuizType, { label: string; icon: AppIconName }> = {
+  practice: { label: "تدريب", icon: "school-outline" },
+  exam: { label: "اختبار", icon: "document-text-outline" },
+  quick: { label: "سريع", icon: "flash-outline" },
 };
 
 const statusMeta: Record<
   QuizStatus,
-  { label: string; tone: React.ComponentProps<typeof AppBadge>["tone"] }
+  { label: string; tone: React.ComponentProps<typeof AppBadge>["tone"]; icon: AppIconName }
 > = {
-  draft: { label: "مسودة", tone: "neutral" },
-  published: { label: "منشور", tone: "success" },
-  archived: { label: "مؤرشف", tone: "warning" },
+  draft: { label: "مسودة", tone: "neutral", icon: "create-outline" },
+  published: { label: "منشور", tone: "success", icon: "checkmark-circle-outline" },
+  archived: { label: "مؤرشف", tone: "warning", icon: "archive-outline" },
 };
 
 type QuizCardProps = {
@@ -50,12 +51,22 @@ export const QuizCard = ({ lastAttemptPercentage, onPress, quiz }: QuizCardProps
       ? parsePercentage(lastAttemptPercentage) / 100
       : null;
 
+  const type = typeMeta[quiz.quiz_type];
+
   return (
     <AppCard onPress={onPress} style={{ gap: spacing.lg }} variant="elevated">
       <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-        <AppBadge label={status.label} tone={status.tone} />
+        <AppBadge
+          icon={<AppIcon color="text.secondary" name={status.icon} size={13} />}
+          label={status.label}
+          tone={status.tone}
+        />
         <AppBadge label={difficulty.label} tone={difficulty.tone} />
-        <AppBadge label={typeMeta[quiz.quiz_type]} tone="blue" />
+        <AppBadge
+          icon={<AppIcon color="brand.blue" name={type.icon} size={13} />}
+          label={type.label}
+          tone="blue"
+        />
       </View>
 
       <View style={{ gap: spacing.xs }}>
@@ -71,12 +82,18 @@ export const QuizCard = ({ lastAttemptPercentage, onPress, quiz }: QuizCardProps
       </View>
 
       <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
-        <AppText color="text.secondary" variant="bodySmall">
-          {quiz.questions_count} أسئلة
-        </AppText>
-        <AppText color="text.secondary" variant="bodySmall">
-          {quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : "بدون وقت محدد"}
-        </AppText>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.secondary" name="help-circle-outline" size={14} />
+          <AppText color="text.secondary" variant="bodySmall">
+            {quiz.questions_count} أسئلة
+          </AppText>
+        </View>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.secondary" name="time-outline" size={14} />
+          <AppText color="text.secondary" variant="bodySmall">
+            {quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : "بدون وقت محدد"}
+          </AppText>
+        </View>
       </View>
 
       {progress !== null ? (

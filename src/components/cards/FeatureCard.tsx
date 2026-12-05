@@ -1,7 +1,8 @@
 import React from "react";
 import { View } from "react-native";
 
-import { colors, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { spacing } from "../../theme";
 import { AppBadge, AppButton, AppCard, AppText } from "../ui";
 
 type FeatureCardTone = "blue" | "green" | "purple" | "gold" | "neutral";
@@ -14,15 +15,6 @@ type FeatureCardProps = {
   onPress?: () => void;
 };
 
-const toneMap: Record<FeatureCardTone, { badgeTone: React.ComponentProps<typeof AppBadge>["tone"]; borderColor: string }> =
-  {
-    blue: { badgeTone: "blue", borderColor: colors.brand.blue },
-    green: { badgeTone: "green", borderColor: colors.brand.green },
-    purple: { badgeTone: "purple", borderColor: colors.brand.purple },
-    gold: { badgeTone: "gold", borderColor: colors.brand.gold },
-    neutral: { badgeTone: "primary", borderColor: colors.surface.border },
-  };
-
 export const FeatureCard = ({
   actionLabel,
   description,
@@ -30,6 +22,17 @@ export const FeatureCard = ({
   title,
   tone = "neutral",
 }: FeatureCardProps) => {
+  const { colors } = useAppTheme();
+
+  const toneMap: Record<FeatureCardTone, { badgeTone: React.ComponentProps<typeof AppBadge>["tone"]; borderColor: string }> =
+    {
+      blue: { badgeTone: "blue", borderColor: colors.brand.blue },
+      green: { badgeTone: "green", borderColor: colors.brand.green },
+      purple: { badgeTone: "purple", borderColor: colors.brand.purple },
+      gold: { badgeTone: "gold", borderColor: colors.brand.gold },
+      neutral: { badgeTone: "primary", borderColor: colors.surface.border },
+    };
+
   const palette = toneMap[tone];
 
   return (

@@ -1,10 +1,12 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
 import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
-import type { AuthMessageResponse, ChangePasswordRequest, LoginRequest, LoginResponse, PasswordResetConfirmRequest, PasswordResetRequest, RefreshResponse, RegisterRequest, RegisterResponse, StudentProfile, User, UserUpdateRequest } from "../types";
+import type { AuthMessageResponse, ChangePasswordRequest, LoginRequest, LoginResponse, PasswordResetConfirmRequest, PasswordResetRequest, RefreshResponse, RegisterRequest, RegisterResponse, ResendEmailOTPRequest, StudentProfile, User, UserUpdateRequest, VerifyEmailOTPRequest } from "../types";
 
 export const loginApi = async (payload: LoginRequest): Promise<LoginResponse> => unwrapEnvelope((await apiClient.post<LoginResponse>(apiRoutes.auth.login, payload)).data);
 export const registerApi = async (payload: RegisterRequest): Promise<RegisterResponse> => unwrapEnvelope((await apiClient.post<RegisterResponse>(apiRoutes.auth.register, payload)).data);
+export const verifyEmailOTPApi = async (payload: VerifyEmailOTPRequest): Promise<LoginResponse> => unwrapEnvelope((await apiClient.post<LoginResponse>(apiRoutes.auth.verifyEmail, payload)).data);
+export const resendEmailOTPApi = async (payload: ResendEmailOTPRequest): Promise<AuthMessageResponse> => unwrapEnvelope((await apiClient.post<AuthMessageResponse>(apiRoutes.auth.resendOtp, payload)).data);
 export const refreshTokenApi = async (refresh: string): Promise<RefreshResponse> => unwrapEnvelope((await apiClient.post<RefreshResponse>(apiRoutes.auth.refresh, { refresh })).data);
 export const logoutApi = async (refresh: string): Promise<void> => { await apiClient.post(apiRoutes.auth.logout, { refresh }, { skipAuthRefresh: true }); };
 export const getCurrentUserApi = async (): Promise<User> => unwrapEnvelope((await apiClient.get<User>(apiRoutes.users.me)).data);

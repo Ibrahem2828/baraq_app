@@ -1,7 +1,8 @@
 import React from "react";
 import { View } from "react-native";
 
-import { colors, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { spacing, withOpacity } from "../../theme";
 import { AppCard, AppText } from "../ui";
 
 type StatCardTone = "blue" | "green" | "red" | "purple" | "gold" | "neutral";
@@ -13,21 +14,23 @@ type StatCardProps = {
   tone?: StatCardTone;
 };
 
-const toneStyles: Record<StatCardTone, { accent: string; background: string }> = {
-  blue: { accent: colors.brand.blue, background: colors.semantic.infoLight },
-  green: { accent: colors.brand.green, background: colors.semantic.successLight },
-  red: { accent: colors.brand.red, background: colors.semantic.errorLight },
-  purple: { accent: colors.brand.purple, background: "#EFE7FE" },
-  gold: { accent: colors.brand.gold, background: "#FFF5D9" },
-  neutral: { accent: colors.brand.primary, background: colors.surface.card },
-};
-
 export const StatCard = ({
   subtitle,
   title,
   tone = "neutral",
   value,
 }: StatCardProps) => {
+  const { colors } = useAppTheme();
+
+  const toneStyles: Record<StatCardTone, { accent: string; background: string }> = {
+    blue: { accent: colors.brand.blue, background: colors.semantic.infoLight },
+    green: { accent: colors.brand.green, background: colors.semantic.successLight },
+    red: { accent: colors.brand.red, background: colors.semantic.errorLight },
+    purple: { accent: colors.brand.purple, background: withOpacity(colors.brand.purple, 14) },
+    gold: { accent: colors.brand.gold, background: withOpacity(colors.brand.gold, 14) },
+    neutral: { accent: colors.brand.primary, background: colors.surface.card },
+  };
+
   const palette = toneStyles[tone];
 
   return (

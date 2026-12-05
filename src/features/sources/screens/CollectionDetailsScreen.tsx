@@ -3,11 +3,21 @@ import { Alert, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
+import { FadeInView } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
-import { AppButton, AppCard, AppEmptyState, AppErrorState, AppLoading, AppText } from "../../../components/ui";
+import {
+  AppButton,
+  AppCard,
+  AppEmptyState,
+  AppErrorState,
+  AppIcon,
+  AppLoading,
+  AppText,
+} from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import { AppStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
+import { radius, spacing } from "../../../theme";
 import { CollectionStats, SourceCard } from "../components";
 import {
   useDeleteSourceCollectionMutation,
@@ -72,9 +82,12 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="h2" weight="bold">
-              {collection.name}
-            </AppText>
+            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+              <AppIcon color="text.muted" name="folder-outline" size={18} />
+              <AppText variant="h2" weight="bold">
+                {collection.name}
+              </AppText>
+            </View>
             {collection.description ? (
               <AppText color="text.secondary" variant="body">
                 {collection.description}
@@ -93,11 +106,13 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
         <View style={{ gap: spacing.sm }}>
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="text.inverse" name="cloud-upload-outline" size={16} />}
             onPress={() => navigation.navigate("SourceUpload", { collectionId })}
             title="رفع مصدر داخل هذا المجلد"
           />
           <AppButton
             fullWidth
+            leftIcon={<AppIcon color="text.primary" name="sparkles-outline" size={16} />}
             onPress={() => navigation.navigate("CollectionUse", { collectionId })}
             title="استخدام مع الشخصيات"
             variant="secondary"
@@ -106,6 +121,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
             <View style={{ flex: 1 }}>
               <AppButton
                 fullWidth
+                leftIcon={<AppIcon color="brand.primary" name="create-outline" size={16} />}
                 onPress={() => navigation.navigate("CollectionEdit", { collectionId })}
                 title="تعديل"
                 variant="ghost"
@@ -114,6 +130,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
             <View style={{ flex: 1 }}>
               <AppButton
                 fullWidth
+                leftIcon={<AppIcon color="text.inverse" name="trash-outline" size={16} />}
                 loading={deleteMutation.isPending}
                 onPress={confirmDelete}
                 title="حذف"
@@ -128,11 +145,12 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <AppText variant="title" weight="bold">
-            مصادر المجلد
-          </AppText>
+          <BaraqSectionHeader showThread={false} title="مصادر المجلد" />
           {sourcesQuery.isLoading ? (
-            <AppLoading label="جاري تحميل مصادر المجلد..." />
+            <View style={{ gap: spacing.md }}>
+              <BaraqSkeleton height={100} style={{ borderRadius: radius.xl }} />
+              <BaraqSkeleton height={100} style={{ borderRadius: radius.xl }} />
+            </View>
           ) : sourcesQuery.isError ? (
             <AppErrorState
               compact
@@ -149,12 +167,13 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
               title="هذا المجلد فارغ"
             />
           ) : (
-            sources.map((source) => (
-              <SourceCard
-                key={source.id}
-                onPress={() => navigation.navigate("SourceDetails", { sourceId: source.id })}
-                source={source}
-              />
+            sources.map((source, index) => (
+              <FadeInView delay={index * 60} key={source.id}>
+                <SourceCard
+                  onPress={() => navigation.navigate("SourceDetails", { sourceId: source.id })}
+                  source={source}
+                />
+              </FadeInView>
             ))
           )}
         </View>

@@ -56,6 +56,7 @@ export const AppSelectField = ({
         disabled={disabled}
         scaleTo={0.99}
         {...rest}
+        accessibilityLabel={rest.accessibilityLabel ?? label}
         style={({ pressed }) => [
           {
             minHeight: 52,

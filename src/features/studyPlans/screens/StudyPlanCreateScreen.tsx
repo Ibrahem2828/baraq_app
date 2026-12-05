@@ -15,12 +15,14 @@ import {
   AppChip,
   AppEmptyState,
   AppErrorState,
+  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
-import { colors, radius, spacing } from "../../../theme";
+import { radius, spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { formatApiDate, isValidApiDate } from "../../../utils/dates";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
@@ -71,15 +73,15 @@ const studyPlanCreateSchema = z
 
 type StudyPlanCreateFormValues = z.infer<typeof studyPlanCreateSchema>;
 
-const difficultyOptions: { label: string; value: DifficultyLevel }[] = [
-  { label: "سهل", value: "easy" },
-  { label: "متوسط", value: "medium" },
-  { label: "صعب", value: "hard" },
+const difficultyOptions: { label: string; value: DifficultyLevel; icon: React.ComponentProps<typeof AppIcon>["name"] }[] = [
+  { label: "سهل", value: "easy", icon: "leaf-outline" },
+  { label: "متوسط", value: "medium", icon: "speedometer-outline" },
+  { label: "صعب", value: "hard", icon: "flash-outline" },
 ];
 
-const generationOptions: { label: string; value: GenerationType }[] = [
-  { label: "يدوي", value: "manual" },
-  { label: "ذكاء اصطناعي", value: "ai" },
+const generationOptions: { label: string; value: GenerationType; icon: React.ComponentProps<typeof AppIcon>["name"] }[] = [
+  { label: "يدوي", value: "manual", icon: "create-outline" },
+  { label: "ذكاء اصطناعي", value: "ai", icon: "sparkles-outline" },
 ];
 
 const toOptionalString = (value?: string) => {
@@ -105,6 +107,7 @@ const getSubjectLabel = (userSubject?: UserSubject) =>
     : undefined;
 
 export const StudyPlanCreateScreen = ({ navigation }: Props) => {
+  const { colors } = useAppTheme();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createMutation = useCreateStudyPlanMutation();
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
@@ -197,7 +200,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
-          accentColor="#C92A35"
+          accentColor={colors.characters.khota}
           description="ابنِ خطة واضحة لمادة واحدة، مع مدة يومية ومستوى صعوبة مناسب."
           imageSource={assets.characters.khota.pointing}
           name="خُطى"
@@ -224,35 +227,45 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
 
           {isSubjectPickerOpen ? (
             <View style={{ gap: spacing.sm }}>
-              {userSubjects.map((userSubject) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={userSubject.id}
-                  onPress={() => selectSubject(userSubject)}
-                  style={({ pressed }) => [
-                    {
-                      gap: spacing.xs,
-                      borderRadius: radius.lg,
-                      borderWidth: 1,
-                      borderColor:
-                        userSubject.subject.id === selectedSubjectId
-                          ? colors.brand.primary
-                          : colors.surface.border,
-                      backgroundColor: colors.surface.card,
-                      padding: spacing.lg,
-                      opacity: pressed ? 0.9 : 1,
-                    },
-                  ]}
-                >
-                  <AppText variant="title" weight="semiBold">
-                    {userSubject.subject.name}
-                  </AppText>
-                  <AppText color="text.secondary" variant="caption">
-                    {userSubject.subject.education_stage_name}
-                    {userSubject.subject.grade_level ? ` - ${userSubject.subject.grade_level}` : ""}
-                  </AppText>
-                </Pressable>
-              ))}
+              {userSubjects.map((userSubject) => {
+                const isSelected = userSubject.subject.id === selectedSubjectId;
+
+                return (
+                  <Pressable
+                    accessibilityRole="button"
+                    key={userSubject.id}
+                    onPress={() => selectSubject(userSubject)}
+                    style={({ pressed }) => [
+                      {
+                        flexDirection: getDirectionalRow(),
+                        alignItems: "center",
+                        gap: spacing.sm,
+                        borderRadius: radius.lg,
+                        borderWidth: 1,
+                        borderColor: isSelected ? colors.brand.primary : colors.surface.border,
+                        backgroundColor: colors.surface.card,
+                        padding: spacing.lg,
+                        opacity: pressed ? 0.9 : 1,
+                      },
+                    ]}
+                  >
+                    <AppIcon
+                      color={isSelected ? "brand.primary" : "text.muted"}
+                      name={isSelected ? "checkmark-circle" : "ellipse-outline"}
+                      size={20}
+                    />
+                    <View style={{ flex: 1, gap: spacing.xs }}>
+                      <AppText variant="title" weight="semiBold">
+                        {userSubject.subject.name}
+                      </AppText>
+                      <AppText color="text.secondary" variant="caption">
+                        {userSubject.subject.education_stage_name}
+                        {userSubject.subject.grade_level ? ` - ${userSubject.subject.grade_level}` : ""}
+                      </AppText>
+                    </View>
+                  </Pressable>
+                );
+              })}
             </View>
           ) : null}
 
@@ -362,6 +375,13 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
                 <AppChip
                   key={option.value}
                   label={option.label}
+                  leftIcon={
+                    <AppIcon
+                      color={selectedDifficulty === option.value ? "brand.primary" : "text.secondary"}
+                      name={option.icon}
+                      size={14}
+                    />
+                  }
                   onPress={() =>
                     setValue("difficulty_level", option.value, {
                       shouldDirty: true,
@@ -388,6 +408,13 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
                 <AppChip
                   key={option.value}
                   label={option.label}
+                  leftIcon={
+                    <AppIcon
+                      color={selectedGenerationType === option.value ? "brand.primary" : "text.secondary"}
+                      name={option.icon}
+                      size={14}
+                    />
+                  }
                   onPress={() =>
                     setValue("generation_type", option.value, {
                       shouldDirty: true,
@@ -416,6 +443,11 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
 
           <AppButton
             fullWidth
+            leftIcon={
+              !createMutation.isPending ? (
+                <AppIcon color="text.inverse" name="add-circle-outline" size={18} />
+              ) : undefined
+            }
             loading={createMutation.isPending}
             onPress={onSubmit}
             title="إنشاء الخطة"

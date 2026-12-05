@@ -1,7 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 
-import { AppBadge, AppCard, AppText } from "../../../components/ui";
+import { AppBadge, AppCard, AppIcon, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqGoldThread } from "../../../design";
 import { spacing } from "../../../theme";
@@ -80,15 +80,21 @@ export const StudyTaskListItem = ({
         style={{
           flexDirection: getDirectionalRow(),
           flexWrap: "wrap",
-          gap: spacing.sm,
+          gap: spacing.md,
         }}
       >
-        <AppText color="text.muted" variant="caption">
-          {formatDate(task.task_date)}
-        </AppText>
-        <AppText color="text.muted" variant="caption">
-          {formatMinutes(task.estimated_minutes)}
-        </AppText>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.muted" name="calendar-outline" size={13} />
+          <AppText color="text.muted" variant="caption">
+            {formatDate(task.task_date)}
+          </AppText>
+        </View>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon color="text.muted" name="time-outline" size={13} />
+          <AppText color="text.muted" variant="caption">
+            {formatMinutes(task.estimated_minutes)}
+          </AppText>
+        </View>
       </View>
 
       {showPhaseSevenHint ? (

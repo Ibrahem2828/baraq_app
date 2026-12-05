@@ -3,7 +3,7 @@ import { StyleProp, ViewStyle } from "react-native";
 
 import { FadeInView } from "./FadeInView";
 
-type AnimatedScreenVariant = "default" | "quiz" | "character" | "result";
+export type AnimatedScreenVariant = "default" | "quiz" | "character" | "result";
 
 type AnimatedScreenProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;

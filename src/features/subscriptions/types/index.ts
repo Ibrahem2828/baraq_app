@@ -42,6 +42,8 @@ export type SubscriptionUsage = {
 export type MySubscription = {
   plan: SubscriptionPlan;
   subscription: UserSubscription;
+  /** Whether the stored status and timestamps currently grant plan benefits. */
+  has_entitlement: boolean;
   usage: SubscriptionUsage;
   limits: Record<string, number | string | null>;
   features: Record<string, boolean | string | number>;

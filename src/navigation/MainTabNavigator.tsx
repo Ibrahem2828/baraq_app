@@ -1,10 +1,10 @@
 import React from "react";
-import { Text } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { HeaderActions } from "../components/layout/HeaderActions";
+import { AppIcon, type AppIconName } from "../components/ui/AppIcon";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import { QuizListScreen } from "../features/quizzes/screens/QuizListScreen";
@@ -41,12 +41,15 @@ const AccountTab = () => {
   return <SettingsScreen navigation={navigation} />;
 };
 
-const tabMeta: Record<keyof AppTabParamList, { icon: string; title: string }> = {
-  Home: { icon: "⌂", title: "الرئيسية" },
-  Plans: { icon: "✓", title: "خطتي" },
-  Quizzes: { icon: "?", title: "فاحص" },
-  Library: { icon: "▤", title: "مكتبتي" },
-  Account: { icon: "●", title: "حسابي" },
+const tabMeta: Record<
+  keyof AppTabParamList,
+  { icon: AppIconName; iconActive: AppIconName; title: string }
+> = {
+  Home: { icon: "home-outline", iconActive: "home", title: "الرئيسية" },
+  Plans: { icon: "checkmark-circle-outline", iconActive: "checkmark-circle", title: "خطتي" },
+  Quizzes: { icon: "help-circle-outline", iconActive: "help-circle", title: "فاحص" },
+  Library: { icon: "library-outline", iconActive: "library", title: "مكتبتي" },
+  Account: { icon: "person-circle-outline", iconActive: "person-circle", title: "حسابي" },
 };
 
 export const MainTabNavigator = () => {
@@ -73,10 +76,8 @@ export const MainTabNavigator = () => {
             borderTopColor: colors.surface.border,
             paddingTop: 6,
           },
-          tabBarIcon: ({ color }) => (
-            <Text accessibilityElementsHidden style={{ color, fontSize: 20, lineHeight: 22 }}>
-              {meta.icon}
-            </Text>
+          tabBarIcon: ({ color, focused }) => (
+            <AppIcon color={color} name={focused ? meta.iconActive : meta.icon} size={22} />
           ),
         };
       }}
