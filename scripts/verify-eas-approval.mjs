@@ -6,8 +6,8 @@ const fail = (message) => {
   process.exit(1);
 };
 
-if (!action || !["preview", "production", "submit", "update"].includes(action)) {
-  fail("use preview, production, submit, or update.");
+if (!action || !["staging", "preview", "production", "submit", "update"].includes(action)) {
+  fail("use staging, preview, production, submit, or update.");
 }
 
 if (!approved("EAS_EXTERNAL_UPLOAD_APPROVED")) {

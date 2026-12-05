@@ -5,6 +5,18 @@
     "requireCommit": true
   },
   "build": {
+    "staging": {
+      "distribution": "internal",
+      "environment": "preview",
+      "node": "20.19.6",
+      "channel": "staging",
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "staging"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
     "development": {
       "developmentClient": true,
       "distribution": "internal",

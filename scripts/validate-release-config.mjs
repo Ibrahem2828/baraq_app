@@ -39,6 +39,13 @@ if (!baseUrl) {
     if ((environment === "production" || environment === "staging") && rejectedValues.some((item) => value.includes(item))) {
       fail("production API URL contains a forbidden host or placeholder.");
     }
+    const productionHosts = ["baraqapp.com", "www.baraqapp.com", "api.baraqapp.com", "web.baraqapp.com", "dashboard.baraqapp.com"];
+    if (environment === "staging" && productionHosts.includes(parsed.hostname.toLowerCase())) {
+      fail("staging must use an approved non-production host.");
+    }
+    if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+      fail("API URL must not contain credentials, a query string, or a fragment.");
+    }
     if (parsed.pathname !== "/" && parsed.pathname !== "") {
       fail("EXPO_PUBLIC_API_BASE_URL must not include /api/v1 or another path.");
     }
