@@ -32,6 +32,7 @@ type AppTextInputProps = Omit<TextInputProps, "style" | "value" | "onChangeText"
   leftElement?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
+  inputDirection?: "ltr" | "rtl";
 };
 
 export const AppTextInput = ({
@@ -40,6 +41,7 @@ export const AppTextInput = ({
   error,
   helperText,
   inputStyle,
+  inputDirection,
   keyboardType = "default",
   label,
   leftElement,
@@ -55,6 +57,9 @@ export const AppTextInput = ({
 }: AppTextInputProps) => {
   const { colors } = useAppTheme();
   const hasError = Boolean(error);
+  const isLeftToRight = inputDirection
+    ? inputDirection === "ltr"
+    : secureTextEntry || ["email-address", "phone-pad", "number-pad", "decimal-pad", "numeric", "url"].includes(keyboardType);
 
   return (
     <View style={[{ gap: spacing.xs }, style]}>
@@ -104,8 +109,8 @@ export const AppTextInput = ({
               color: colors.text.primary,
               fontSize: 16,
               lineHeight: 24,
-              textAlign: getTextAlign("auto"),
-              writingDirection: getWritingDirection(),
+              textAlign: isLeftToRight ? "left" : inputDirection === "rtl" ? "right" : getTextAlign("auto"),
+              writingDirection: isLeftToRight ? "ltr" : inputDirection ?? getWritingDirection(),
               textAlignVertical: multiline ? "top" : "center",
             },
             inputStyle,

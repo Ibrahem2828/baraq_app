@@ -1,7 +1,14 @@
 import React from "react";
 import { render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { AppTextInput } from "../AppTextInput";
+
+jest.mock("../../../config/rtl", () => ({
+  getDirectionalRow: () => "row-reverse",
+  getTextAlign: () => "right",
+  getWritingDirection: () => "rtl",
+}));
 
 describe("AppTextInput", () => {
   it("links the label to the input via accessibilityLabel", () => {
@@ -46,5 +53,25 @@ describe("AppTextInput", () => {
     const alert = getByRole("alert");
     expect(alert).toBeTruthy();
     expect(getByText("هذا الحقل مطلوب")).toBeTruthy();
+  });
+
+  it.each([
+    { keyboardType: "email-address" as const },
+    { keyboardType: "phone-pad" as const },
+    { secureTextEntry: true },
+  ])("keeps email, phone and password entry left-to-right in RTL layouts", (props) => {
+    const { getByLabelText } = render(
+      <AppTextInput {...props} label="بيانات الحساب" onChangeText={jest.fn()} value="" />,
+    );
+    const style = StyleSheet.flatten(getByLabelText("بيانات الحساب").props.style);
+    expect(style.writingDirection).toBe("ltr");
+    expect(style.textAlign).toBe("left");
+  });
+
+  it("keeps ordinary Arabic text right-to-left", () => {
+    const { getByLabelText } = render(
+      <AppTextInput label="الاسم" onChangeText={jest.fn()} value="" />,
+    );
+    expect(StyleSheet.flatten(getByLabelText("الاسم").props.style).writingDirection).toBe("rtl");
   });
 });

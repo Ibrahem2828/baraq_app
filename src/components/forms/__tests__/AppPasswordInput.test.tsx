@@ -1,5 +1,6 @@
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 
 import { AppPasswordInput } from "../AppPasswordInput";
 
@@ -11,11 +12,13 @@ describe("AppPasswordInput", () => {
 
     const input = getByLabelText("كلمة المرور");
     expect(input.props.secureTextEntry).toBe(true);
+    expect(StyleSheet.flatten(input.props.style).writingDirection).toBe("ltr");
 
     const toggle = getByRole("button", { name: "إظهار كلمة المرور" });
     fireEvent.press(toggle);
 
     expect(input.props.secureTextEntry).toBe(false);
+    expect(StyleSheet.flatten(input.props.style).writingDirection).toBe("ltr");
     expect(getByRole("button", { name: "إخفاء كلمة المرور" })).toBeTruthy();
   });
 

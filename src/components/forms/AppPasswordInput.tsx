@@ -15,6 +15,7 @@ export const AppPasswordInput = (props: AppPasswordInputProps) => {
   return (
     <AppTextInput
       {...props}
+      inputDirection="ltr"
       rightElement={
         <Pressable
           accessibilityRole="button"
