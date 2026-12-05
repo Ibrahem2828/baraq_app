@@ -15,7 +15,7 @@ if (!approved("EAS_EXTERNAL_UPLOAD_APPROVED")) {
 }
 
 if (action === "preview" && !approved("PRODUCTION_INTERNAL_TEST_APPROVED")) {
-  fail("Preview currently targets the production API. PRODUCTION_INTERNAL_TEST_APPROVED=true is required for non-destructive internal testing.");
+  fail("Preview may reach existing installed builds; PRODUCTION_INTERNAL_TEST_APPROVED=true is required until channel isolation is verified.");
 }
 
 if ((action === "production" || action === "update" || action === "submit") && !approved("PRODUCTION_RELEASE_APPROVED")) {

@@ -16,7 +16,7 @@
     "test:release-config": "node --test scripts/test-release-config.mjs",
     "security:scan": "node scripts/secret-scan.mjs",
     "audit:dependencies": "npm audit --audit-level=high",
-    "release:check": "npm run typecheck && npm test -- --runInBand --detectOpenHandles && npm run lint && npm run security:scan && npm run release:validate",
+    "release:check": "npm run test:release-config && npm run typecheck && npm test -- --runInBand --detectOpenHandles && npm run lint && npm run security:scan && npm run release:validate",
     "eas-build-pre-install": "npm run release:validate",
     "release:build:staging": "node scripts/verify-eas-approval.mjs staging && npx eas-cli@latest build --platform android --profile staging",
     "release:build:preview": "node scripts/verify-eas-approval.mjs preview && npx eas-cli@latest build --platform android --profile preview",

@@ -20,21 +20,21 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "environment": "preview",
       "node": "20.19.6",
       "channel": "development",
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "development",
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.baraqapp.com"
+        "EXPO_PUBLIC_APP_ENV": "staging"
       }
     },
     "preview": {
       "distribution": "internal",
+      "environment": "preview",
       "node": "20.19.6",
       "channel": "preview",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_APP_ENV": "production",
-        "EXPO_PUBLIC_API_BASE_URL": "https://api.baraqapp.com"
+        "EXPO_PUBLIC_APP_ENV": "staging"
       },
       "android": {
         "buildType": "apk"

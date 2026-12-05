@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,4 +39,14 @@ test("staging refuses insecure origins and embedded credentials or query values"
 
 test("production configuration retains its existing HTTPS behavior", () => {
   assert.equal(validate("production", "https://api.baraqapp.com").status, 0);
+});
+
+test("all Android test profiles require an externally supplied staging origin", () => {
+  const config = JSON.parse(readFileSync(new URL("../eas.json", import.meta.url), "utf8"));
+  for (const profile of ["development", "preview", "staging"]) {
+    assert.equal(config.build[profile].env.EXPO_PUBLIC_APP_ENV, "staging", profile);
+    assert.equal(config.build[profile].env.EXPO_PUBLIC_API_BASE_URL, undefined, profile);
+    assert.equal(config.build[profile].environment, "preview", profile);
+  }
+  assert.equal(config.build.production.env.EXPO_PUBLIC_API_BASE_URL, "https://api.baraqapp.com");
 });
