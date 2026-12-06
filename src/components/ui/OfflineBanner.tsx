@@ -12,12 +12,12 @@ export const OfflineBanner = () => {
   if (!offline) return null;
 
   return (
-    <View pointerEvents="none" style={[styles.container, { top: insets.top }]} testID="offline-banner">
+    <View pointerEvents="none" style={[styles.container, { marginTop: insets.top }]} testID="offline-banner">
       <AppText color="text.inverse" variant="caption">أنت غير متصل بالإنترنت. ستُستأنف المهام عند عودة الشبكة.</AppText>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { alignItems: "center", backgroundColor: "#334155", left: 0, paddingHorizontal: 16, paddingVertical: 10, position: "absolute", right: 0, top: 0, zIndex: 100 },
+  container: { alignItems: "center", backgroundColor: "#334155", paddingHorizontal: 16, paddingVertical: 10 },
 });

@@ -1,7 +1,7 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import React from "react";
-import { I18nManager } from "react-native";
+import { I18nManager, View } from "react-native";
 import * as Updates from "expo-updates";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -37,9 +37,11 @@ const AppContent = () => {
   return (
     <>
       <StatusBar style={isLight ? "dark" : "light"} backgroundColor={colors.surface.background} />
-      <RootNavigator {...bootstrap} />
+      <View style={{ flex: 1 }}>
+        <OfflineBanner />
+        <RootNavigator {...bootstrap} />
+      </View>
       <AIJobsLifecycle />
-      <OfflineBanner />
     </>
   );
 };

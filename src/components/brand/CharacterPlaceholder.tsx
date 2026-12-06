@@ -55,8 +55,9 @@ export const CharacterPlaceholder = ({
       variant="default"
     >
       <View
+        testID="character-visual"
         style={{
-          minHeight: visualHeight,
+          height: visualHeight,
           overflow: "hidden",
           borderRadius: radius.xl,
           alignItems: "center",

@@ -1,5 +1,5 @@
 import React from "react";
-import { ImageBackground, type ImageSourcePropType, View } from "react-native";
+import { ImageBackground, type ImageSourcePropType, ScrollView, View } from "react-native";
 
 import { CharacterPlaceholder } from "../../../components/brand";
 import { AppBadge, AppText } from "../../../components/ui";
@@ -45,7 +45,12 @@ const renderHero = (slide: OnboardingSlideData) => {
 };
 
 export const OnboardingSlide = ({ slide, width }: OnboardingSlideProps) => (
-  <View style={{ gap: spacing["2xl"], paddingHorizontal: spacing.xl, width }}>
+  <ScrollView
+    contentContainerStyle={{ gap: spacing["2xl"], paddingHorizontal: spacing.xl, paddingBottom: spacing.lg }}
+    nestedScrollEnabled
+    style={{ width }}
+    testID="onboarding-slide-content"
+  >
     <View style={{ gap: spacing.md }}>
       <AppBadge label={slide.badgeLabel} tone={toneMap[slide.tone]} />
       {renderHero(slide)}
@@ -56,5 +61,5 @@ export const OnboardingSlide = ({ slide, width }: OnboardingSlideProps) => (
       <BaraqGoldThread variant="title" />
       <AppText color="text.secondary" variant="body">{slide.description}</AppText>
     </View>
-  </View>
+  </ScrollView>
 );

@@ -50,10 +50,11 @@ export const BaraqLogoMark = ({
         style,
       ]}
     >
-      {assets.logos.icon ? (
+      {assets.logos.icon || (useWordmarkImage && assets.logos.wordmark) ? (
         <Image
+          accessibilityLabel="شعار برّاق"
           resizeMode="contain"
-          source={assets.logos.icon}
+          source={useWordmarkImage && assets.logos.wordmark ? assets.logos.wordmark : assets.logos.icon}
           style={{
             width: dimensions.icon,
             height: dimensions.icon,
@@ -63,16 +64,7 @@ export const BaraqLogoMark = ({
         <GemCluster size={dimensions.icon} />
       )}
 
-      {useWordmarkImage && assets.logos.wordmark ? (
-        <Image
-          resizeMode="contain"
-          source={assets.logos.wordmark}
-          style={{
-            width: dimensions.wordmarkWidth,
-            height: Math.round(dimensions.wordmarkWidth * 0.34),
-          }}
-        />
-      ) : (
+      {!useWordmarkImage ? (
         <AppText
           color={colors.brand.primary}
           variant={size === "lg" ? "display" : size === "md" ? "h1" : "h2"}
@@ -80,7 +72,7 @@ export const BaraqLogoMark = ({
         >
           {APP_BRAND.arabicName}
         </AppText>
-      )}
+      ) : null}
 
       {showTagline ? (
         <AppText align={align === "center" ? "center" : "right"} color="text.secondary" variant="bodySmall">

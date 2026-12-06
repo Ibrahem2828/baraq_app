@@ -13,5 +13,7 @@ jest.mock("react-native-safe-area-context", () => ({
 
 it("keeps the offline notice below the Android status-bar inset", () => {
   const { getByTestId } = render(<OfflineBanner />);
-  expect(StyleSheet.flatten(getByTestId("offline-banner").props.style).top).toBe(24);
+  const style = StyleSheet.flatten(getByTestId("offline-banner").props.style);
+  expect(style.marginTop).toBe(24);
+  expect(style.position).not.toBe("absolute");
 });
