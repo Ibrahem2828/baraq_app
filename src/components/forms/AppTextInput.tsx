@@ -80,6 +80,8 @@ export const AppTextInput = ({
         </View>
       ) : null}
 
+      {hasError ? <FormErrorText message={error} /> : null}
+
       <View
         style={{
           minHeight: multiline ? 112 : 52,
@@ -129,9 +131,7 @@ export const AppTextInput = ({
         {rightElement}
       </View>
 
-      {hasError ? (
-        <FormErrorText message={error} />
-      ) : helperText ? (
+      {!hasError && helperText ? (
         <AppText color="text.muted" variant="caption">
           {helperText}
         </AppText>
