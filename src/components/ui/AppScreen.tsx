@@ -60,7 +60,9 @@ export const AppScreen = ({
   const screenStyle = [baseStyle, !scroll && padding ? defaultPaddingStyle : null, style];
 
   const content = animate ? (
-    <AnimatedScreen variant={animateVariant}>{children}</AnimatedScreen>
+    <AnimatedScreen style={scroll ? undefined : { flex: 1 }} variant={animateVariant}>
+      {children}
+    </AnimatedScreen>
   ) : (
     children
   );
