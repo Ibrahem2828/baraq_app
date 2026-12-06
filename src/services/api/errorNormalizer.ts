@@ -77,10 +77,10 @@ const retryAfterSeconds = (value: string | undefined): number | undefined => {
   return value && Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined;
 };
 
-export const isAppError = (value: unknown): value is AppError => isRecord(value) && typeof value.code === "string" && typeof value.message === "string";
+export const isAppError = (value: unknown): value is AppError =>
+  isRecord(value) && typeof value.code === "string" && Object.prototype.hasOwnProperty.call(messages, value.code) && typeof value.message === "string";
 
 export const normalizeApiError = (error: unknown): AppError => {
-  if (isAppError(error)) return error;
   if (axios.isAxiosError(error)) {
     if (!error.response) {
       const code: AppErrorCode = error.code === "ECONNABORTED" || error.code === "ETIMEDOUT" ? "TIMEOUT" : "NETWORK";
@@ -100,6 +100,7 @@ export const normalizeApiError = (error: unknown): AppError => {
       message: (code === "VALIDATION" ? firstFieldMessage(fieldErrors) : undefined) ?? readMessage(error.response.data) ?? messages[code],
     };
   }
+  if (isAppError(error)) return error;
   if (error instanceof Error && error.message.trim()) return { code: "UNKNOWN", message: error.message };
   return { code: "UNKNOWN", message: messages.UNKNOWN };
 };

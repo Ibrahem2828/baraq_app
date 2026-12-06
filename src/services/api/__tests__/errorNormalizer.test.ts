@@ -10,6 +10,14 @@ describe("normalizeApiError", () => {
     expect(normalizeApiError({ code: "ERR_NETWORK" })).toMatchObject({ code: "NETWORK" });
   });
 
+  it("normalizes real Axios transport errors instead of displaying the raw message", () => {
+    const error = new axios.AxiosError("Network Error", "ERR_NETWORK");
+    expect(normalizeApiError(error)).toMatchObject({
+      code: "NETWORK",
+      message: "تعذر الاتصال بالإنترنت. تحقّق من الشبكة ثم أعد المحاولة.",
+    });
+  });
+
   it("maps validation fields and request metadata", () => {
     jest.spyOn(axios, "isAxiosError").mockReturnValue(true);
     const error = {

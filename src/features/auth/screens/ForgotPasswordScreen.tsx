@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { z } from "zod";
 
 import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { AppTextInput } from "../../../components/forms";
@@ -20,19 +21,32 @@ export const ForgotPasswordScreen = ({ navigation }: Props) => {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const submitting = useRef(false);
 
   const submit = async () => {
-    if (!email.trim()) return;
+    if (submitting.current) return;
+    const address = email.trim().toLowerCase();
+    if (!z.email().safeParse(address).success) {
+      setEmailError("أدخل بريدًا إلكترونيًا صالحًا.");
+      setLocalError(null);
+      return;
+    }
 
+    submitting.current = true;
+    setEmailError(undefined);
+    setLocalError(null);
     try {
-      await resetMutation.mutateAsync({ email: email.trim() });
+      await resetMutation.mutateAsync({ email: address });
       setSent(true);
     } catch (error) {
       setLocalError(normalizeApiError(error).message);
+    } finally {
+      submitting.current = false;
     }
   };
 
-  const visibleError = localError ?? resetMutation.error?.message;
+  const visibleError = localError;
 
   return (
     <AppScreen backgroundColor="surface.background" padding={false}>
@@ -72,10 +86,15 @@ export const ForgotPasswordScreen = ({ navigation }: Props) => {
                 <>
                   <AppTextInput
                     autoCapitalize="none"
+                    error={emailError}
                     keyboardType="email-address"
                     label="البريد الإلكتروني"
                     leftElement={<AppIcon color="text.secondary" name="mail-outline" size={18} />}
-                    onChangeText={setEmail}
+                    onChangeText={(value) => {
+                      setEmail(value);
+                      setEmailError(undefined);
+                      setLocalError(null);
+                    }}
                     required
                     value={email}
                   />
