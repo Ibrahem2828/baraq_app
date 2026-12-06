@@ -4,6 +4,7 @@ type ResourceId = number | string;
 const withId = (resourcePath: string, id: ResourceId) => `${resourcePath}${id}/`;
 
 export const apiRoutes = {
+  organizations: { joinPreview: apiRoute("join/preview/"), joinConfirm: apiRoute("join/confirm/"), memberships: apiRoute("my/memberships/") },
   auth: {
     register: apiRoute("auth/register/"), login: apiRoute("auth/login/"), refresh: apiRoute("auth/refresh/"), logout: apiRoute("auth/logout/"),
     verifyEmail: apiRoute("auth/verify-email/"), resendOtp: apiRoute("auth/resend-otp/"),

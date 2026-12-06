@@ -36,6 +36,7 @@ import { QuizSolveScreen } from "../features/quizzes/screens/QuizSolveScreen";
 import { AboutScreen } from "../features/settings/screens/AboutScreen";
 import { PrivacyPolicyScreen } from "../features/settings/screens/PrivacyPolicyScreen";
 import { SettingsScreen } from "../features/settings/screens/SettingsScreen";
+import { JoinOrganizationScreen } from "../features/organizations/screens/JoinOrganizationScreen";
 import { TermsScreen } from "../features/settings/screens/TermsScreen";
 import { ProjectCreateScreen } from "../features/projects/screens/ProjectCreateScreen";
 import { ProjectDetailsScreen } from "../features/projects/screens/ProjectDetailsScreen";
@@ -169,6 +170,7 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
         options={{ title: "تعديل الملف الشخصي", animation: "slide_from_right" }}
       />
       <Stack.Screen component={SettingsScreen} name="Settings" options={{ title: "الإعدادات", animation: "slide_from_right" }} />
+      <Stack.Screen component={JoinOrganizationScreen} name="JoinOrganization" options={{ title: "الانضمام لجهة تعليمية" }} />
       <Stack.Screen component={AboutScreen} name="About" options={{ title: "حول برّاق", animation: "slide_from_right" }} />
       <Stack.Screen
         component={PrivacyPolicyScreen}

@@ -75,6 +75,8 @@ export const SettingsScreen = ({ navigation }: Props) => {
           <AppDivider inset={spacing.xs} />
           <AppListRow icon="book-outline" label="المواد الدراسية" onPress={() => navigation.navigate("SubjectsSelection")} />
           <AppDivider inset={spacing.xs} />
+          <AppListRow icon="school-outline" label="الانضمام لجهة تعليمية" onPress={() => navigation.navigate("JoinOrganization")} />
+          <AppDivider inset={spacing.xs} />
           <AppListRow icon="key-outline" label="تغيير كلمة المرور" onPress={() => navigation.navigate("ChangePassword")} />
         </AppCard>
 
