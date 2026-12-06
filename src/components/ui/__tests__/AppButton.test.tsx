@@ -34,4 +34,11 @@ describe("AppButton", () => {
     fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
   });
+
+  it("restores its accessible label and clears busy after loading", () => {
+    const { getByRole, rerender } = render(<AppButton loading title="إرسال" />);
+    rerender(<AppButton title="إرسال" />);
+    const button = getByRole("button", { name: "إرسال" });
+    expect(button.props.accessibilityState).toMatchObject({ busy: false, disabled: false });
+  });
 });

@@ -1,20 +1,13 @@
-import React from "react";
-import {
-  ImageBackground,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from "react-native";
+import React, { useCallback, useEffect, useRef } from "react";
+import { ImageBackground, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 
 import { assets } from "../../../assets/assets";
 import { BaraqLogoMark } from "../../../components/brand";
-import { AppBadge, AppIcon, AppIconName, AppText } from "../../../components/ui";
+import { FormFocusContext } from "../../../components/forms/FormFocusContext";
+import { AppIcon, AppIconName, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { radius, spacing, withOpacity } from "../../../theme";
-import { BaraqSectionHeader } from "../../../design/components";
 
 type AuthFormShellProps = {
   badgeLabel?: string;
@@ -26,85 +19,58 @@ type AuthFormShellProps = {
   previewAction?: () => void;
 };
 
-export const AuthFormShell = ({
-  badgeLabel,
-  children,
-  description,
-  footer,
-  icon,
-  previewAction,
-  title,
-}: AuthFormShellProps) => {
+export const AuthFormShell = ({ children, description, footer, icon, previewAction, title }: AuthFormShellProps) => {
   const { colors } = useAppTheme();
-  const keyboardBehavior = Platform.OS === "ios" ? "padding" : "height";
+  const scroll = useRef<ScrollView>(null);
+  const focusedTarget = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const revealFocusedField = useCallback(() => {
+    if (focusedTarget.current != null) {
+      // Reserve space for the validation message immediately below the field.
+      scroll.current?.scrollResponderScrollNativeHandleToKeyboard(focusedTarget.current, 80, true);
+    }
+  }, []);
+  const onFieldFocus = useCallback((target: number) => {
+    focusedTarget.current = target;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(revealFocusedField, 300);
+  }, [revealFocusedField]);
+  useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", revealFocusedField);
+    return () => {
+      show.remove();
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [revealFocusedField]);
 
   return (
-    <KeyboardAvoidingView
-      behavior={keyboardBehavior}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
-      style={{ flex: 1 }}
-    >
-      <ImageBackground
-        resizeMode="cover"
-        source={assets.images.backgrounds.homeSoftGems}
-        style={{ flex: 1 }}
-        imageStyle={{ opacity: 0.16 }}
-      >
-        <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            paddingHorizontal: spacing.xl,
-            paddingTop: spacing.lg,
-            paddingBottom: spacing["4xl"],
-            justifyContent: "center",
-            gap: spacing["2xl"],
-          }}
-          keyboardDismissMode={Platform.OS === "android" ? "none" : "on-drag"}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          testID="auth-form-scroll"
-        >
-          <View style={{ gap: spacing.lg }}>
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <BaraqLogoMark align="flex-start" size="sm" showTagline />
-              {icon ? (
-                <View
-                  style={{
-                    width: 48,
-                    height: 48,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: radius.full,
-                    backgroundColor: withOpacity(colors.brand.primary, 12),
-                  }}
-                >
-                  <AppIcon color="brand.primary" name={icon} size={22} />
-                </View>
-              ) : null}
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
+      <ImageBackground imageStyle={{ opacity: 0.09 }} resizeMode="cover" source={assets.images.backgrounds.homeSoftGems} style={{ flex: 1 }}>
+        <FormFocusContext.Provider value={onFieldFocus}>
+          <ScrollView
+            ref={scroll}
+            contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing["4xl"], gap: spacing.xl }}
+            keyboardDismissMode={Platform.OS === "android" ? "none" : "on-drag"}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            testID="auth-form-scroll"
+          >
+            <View style={{ gap: spacing.md }}>
+              <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", justifyContent: "space-between" }}>
+                <BaraqLogoMark align="flex-start" size="sm" />
+                {icon ? <View style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.full, backgroundColor: withOpacity(colors.brand.primary, 8) }}><AppIcon color="brand.primary" name={icon} size={21} /></View> : null}
+              </View>
+              <View style={{ gap: spacing.xs }}>
+                <AppText variant="h2" weight="bold">{title}</AppText>
+                <AppText color="text.secondary" variant="bodySmall">{description}</AppText>
+              </View>
             </View>
-            {badgeLabel ? <AppBadge label={badgeLabel} tone="blue" /> : null}
-            <BaraqSectionHeader description={description} title={title} />
-          </View>
-
-          {children}
-
-          <View style={{ gap: spacing.md }}>
+            {children}
             {footer}
-            {previewAction ? (
-              <Pressable onPress={previewAction}>
-                <AppText color="text.muted" variant="caption">
-                  فتح شاشة Design System Preview
-                </AppText>
-              </Pressable>
-            ) : null}
-          </View>
-        </ScrollView>
+            {previewAction ? <Pressable onPress={previewAction}><AppText color="text.muted" variant="caption">فتح شاشة Design System Preview</AppText></Pressable> : null}
+          </ScrollView>
+        </FormFocusContext.Provider>
       </ImageBackground>
     </KeyboardAvoidingView>
   );

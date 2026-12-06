@@ -14,6 +14,7 @@ import { useAppTheme } from "../../hooks/useAppTheme";
 import { radius, spacing } from "../../theme";
 import { AppText } from "../ui";
 import { FormErrorText } from "./FormErrorText";
+import { FormFocusContext } from "./FormFocusContext";
 
 type AppTextInputProps = Omit<TextInputProps, "style" | "value" | "onChangeText"> & {
   label?: string;
@@ -46,6 +47,7 @@ export const AppTextInput = ({
   label,
   leftElement,
   multiline = false,
+  onFocus,
   onChangeText,
   placeholder,
   required = false,
@@ -56,6 +58,7 @@ export const AppTextInput = ({
   ...rest
 }: AppTextInputProps) => {
   const { colors } = useAppTheme();
+  const revealField = React.useContext(FormFocusContext);
   const hasError = Boolean(error);
   const isLeftToRight = inputDirection
     ? inputDirection === "ltr"
@@ -100,6 +103,11 @@ export const AppTextInput = ({
           keyboardType={keyboardType}
           multiline={multiline}
           onChangeText={onChangeText}
+          onFocus={(event) => {
+            revealField(event.nativeEvent.target);
+            onFocus?.(event);
+          }}
+          accessibilityHint={error ?? rest.accessibilityHint}
           placeholder={placeholder}
           placeholderTextColor={colors.text.disabled}
           secureTextEntry={secureTextEntry}

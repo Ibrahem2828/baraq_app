@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -26,9 +26,10 @@ type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
 export const LoginScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
-  const { error, isLoading, login } = useAuth();
+  const { isLoading, login } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const visibleError = submitError ?? error?.message;
+  const submitting = useRef(false);
+  const visibleError = submitError;
   const {
     control,
     handleSubmit,
@@ -42,6 +43,9 @@ export const LoginScreen = ({ navigation }: Props) => {
   });
 
   const onSubmit = handleSubmit(async (values) => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setSubmitError(null);
     try {
       await login(values);
     } catch (error) {
@@ -50,7 +54,9 @@ export const LoginScreen = ({ navigation }: Props) => {
         navigation.navigate("VerifyEmail", { email: values.email.trim().toLowerCase() });
         return;
       }
-      setSubmitError(normalized.message);
+      setSubmitError(normalized.code === "UNAUTHORIZED" || normalized.code === "VALIDATION" ? "تحقّق من البريد الإلكتروني وكلمة المرور ثم حاول مجددًا." : normalized.message);
+    } finally {
+      submitting.current = false;
     }
   });
 
@@ -58,7 +64,7 @@ export const LoginScreen = ({ navigation }: Props) => {
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
         badgeLabel="مرحلة المصادقة"
-        description="سجّل دخولك إلى برّاق بحسابك. سيتم حفظ الجلسة بأمان ومزامنة ملفك الدراسي عند نجاح الدخول."
+        description="سجّل دخولك لمتابعة رحلتك الدراسية."
         footer={
           <View
             style={{
@@ -70,7 +76,7 @@ export const LoginScreen = ({ navigation }: Props) => {
             <AppText color="text.secondary" variant="bodySmall">
               ليس لديك حساب؟
             </AppText>
-            <Pressable onPress={() => navigation.navigate("Register")}>
+            <Pressable accessibilityRole="button" hitSlop={10} onPress={() => navigation.navigate("Register")}>
               <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
                 أنشئ حسابًا
               </AppText>
@@ -87,12 +93,13 @@ export const LoginScreen = ({ navigation }: Props) => {
             render={({ field: { onBlur, onChange, value } }) => (
               <AppTextInput
                 autoCapitalize="none"
+                autoComplete="email"
                 error={errors.email?.message}
                 keyboardType="email-address"
                 label="البريد الإلكتروني"
                 leftElement={<AppIcon color="text.secondary" name="mail-outline" size={18} />}
                 onBlur={onBlur}
-                onChangeText={onChange}
+                onChangeText={(text) => { onChange(text); setSubmitError(null); }}
                 placeholder="student@example.com"
                 value={value}
               />
@@ -104,18 +111,19 @@ export const LoginScreen = ({ navigation }: Props) => {
             name="password"
             render={({ field: { onBlur, onChange, value } }) => (
               <AppPasswordInput
+                autoComplete="password"
                 error={errors.password?.message}
                 label="كلمة المرور"
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                 onBlur={onBlur}
-                onChangeText={onChange}
+                onChangeText={(text) => { onChange(text); setSubmitError(null); }}
                 placeholder="••••••••"
                 value={value}
               />
             )}
           />
 
-          <Pressable onPress={() => navigation.navigate("ForgotPassword")}>
+          <Pressable accessibilityRole="button" hitSlop={10} onPress={() => navigation.navigate("ForgotPassword")}>
             <AppText color="brand.primary" variant="label" weight="semiBold">
               نسيت كلمة المرور؟
             </AppText>
@@ -133,7 +141,7 @@ export const LoginScreen = ({ navigation }: Props) => {
               }}
             >
               <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
-              <AppText color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
+              <AppText accessibilityLiveRegion="polite" accessibilityRole="alert" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
                 {visibleError}
               </AppText>
             </View>

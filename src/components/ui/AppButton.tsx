@@ -107,6 +107,7 @@ export const AppButton = ({
   return (
     <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={rest.accessibilityLabel ?? title}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       disabled={disabled || loading}
       scaleTo={0.985}

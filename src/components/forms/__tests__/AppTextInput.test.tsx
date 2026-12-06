@@ -3,6 +3,7 @@ import { render } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 
 import { AppTextInput } from "../AppTextInput";
+import { FormFocusContext } from "../FormFocusContext";
 
 jest.mock("../../../config/rtl", () => ({
   getDirectionalRow: () => "row-reverse",
@@ -11,6 +12,18 @@ jest.mock("../../../config/rtl", () => ({
 }));
 
 describe("AppTextInput", () => {
+  it("reports focus to its scroll host and includes a validation hint", () => {
+    const reveal = jest.fn();
+    const { getByLabelText } = render(
+      <FormFocusContext.Provider value={reveal}>
+        <AppTextInput error="أدخل بريدًا صالحًا" label="البريد" onChangeText={jest.fn()} value="" />
+      </FormFocusContext.Provider>,
+    );
+    const input = getByLabelText("البريد");
+    input.props.onFocus({ nativeEvent: { target: 123 } });
+    expect(reveal).toHaveBeenCalledWith(123);
+    expect(input.props.accessibilityHint).toBe("أدخل بريدًا صالحًا");
+  });
   it("links the label to the input via accessibilityLabel", () => {
     const { getByLabelText } = render(
       <AppTextInput label="البريد الإلكتروني" onChangeText={jest.fn()} value="" />,
