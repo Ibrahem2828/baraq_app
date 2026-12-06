@@ -28,7 +28,7 @@ it("adds keyboard clearance when the Android keyboard opens", () => {
   expect(show).toBeDefined();
   act(() => {
     show?.({ endCoordinates: { screenY: 300, height: 250 } } as never);
-    jest.advanceTimersByTime(200);
+    jest.advanceTimersByTime(750);
   });
   expect(getByTestId("auth-form-scroll").props.contentContainerStyle.paddingBottom).toBe(290);
   unmount();

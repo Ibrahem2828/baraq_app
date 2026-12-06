@@ -49,7 +49,9 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
       keyboardTop.current = event.endCoordinates.screenY;
       if (Platform.OS === "android") setKeyboardHeight(event.endCoordinates.height);
       if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(revealFocusedField, 150);
+      // Android may pan the focused input after keyboardDidShow. Measure after
+      // that native adjustment, rather than scrolling against stale geometry.
+      timer.current = setTimeout(revealFocusedField, 700);
     });
     const hide = Keyboard.addListener("keyboardDidHide", () => { keyboardTop.current = null; setKeyboardHeight(0); });
     return () => {
