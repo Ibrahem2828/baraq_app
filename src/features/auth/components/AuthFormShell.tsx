@@ -59,9 +59,10 @@ export const AuthFormShell = ({
             justifyContent: "center",
             gap: spacing["2xl"],
           }}
-          keyboardDismissMode="on-drag"
+          keyboardDismissMode={Platform.OS === "android" ? "none" : "on-drag"}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          testID="auth-form-scroll"
         >
           <View style={{ gap: spacing.lg }}>
             <View
