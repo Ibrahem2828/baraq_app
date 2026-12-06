@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from "react";
-import { ImageBackground, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { ImageBackground, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, UIManager, View } from "react-native";
 
 import { assets } from "../../../assets/assets";
 import { BaraqLogoMark } from "../../../components/brand";
@@ -23,13 +23,20 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
   const { colors } = useAppTheme();
   const scroll = useRef<ScrollView>(null);
   const focusedTarget = useRef<number | null>(null);
+  const scrollOffset = useRef(0);
+  const keyboardTop = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const revealFocusedField = useCallback(() => {
-    if (focusedTarget.current != null) {
-      // Reserve space for the validation message immediately below the field.
-      scroll.current?.scrollResponderScrollNativeHandleToKeyboard(focusedTarget.current, 80, true);
-    }
+    const target = focusedTarget.current;
+    const top = keyboardTop.current ?? Keyboard.metrics()?.screenY;
+    if (target == null || top == null) return;
+    UIManager.measureInWindow(target, (_x, y, _width, height) => {
+      if (target !== focusedTarget.current) return;
+      // Keep room for the validation message below the field as well.
+      const overlap = y + height + 48 - top;
+      if (overlap > 0) scroll.current?.scrollTo({ y: scrollOffset.current + overlap, animated: true });
+    });
   }, []);
   const onFieldFocus = useCallback((target: number) => {
     focusedTarget.current = target;
@@ -37,9 +44,14 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
     timer.current = setTimeout(revealFocusedField, 300);
   }, [revealFocusedField]);
   useEffect(() => {
-    const show = Keyboard.addListener("keyboardDidShow", revealFocusedField);
+    const show = Keyboard.addListener("keyboardDidShow", (event) => {
+      keyboardTop.current = event.endCoordinates.screenY;
+      revealFocusedField();
+    });
+    const hide = Keyboard.addListener("keyboardDidHide", () => { keyboardTop.current = null; });
     return () => {
       show.remove();
+      hide.remove();
       if (timer.current) clearTimeout(timer.current);
     };
   }, [revealFocusedField]);
@@ -53,6 +65,8 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
             contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing["4xl"], gap: spacing.xl }}
             keyboardDismissMode={Platform.OS === "android" ? "none" : "on-drag"}
             keyboardShouldPersistTaps="handled"
+            onScroll={(event) => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             testID="auth-form-scroll"
           >
