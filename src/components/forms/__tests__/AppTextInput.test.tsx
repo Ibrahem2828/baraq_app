@@ -21,7 +21,7 @@ describe("AppTextInput", () => {
     );
     const input = getByLabelText("البريد");
     input.props.onFocus({ nativeEvent: { target: 123 } });
-    expect(reveal).toHaveBeenCalledWith(123);
+    expect(reveal).toHaveBeenCalledWith(expect.any(Function));
     expect(input.props.accessibilityHint).toBe("أدخل بريدًا صالحًا");
   });
   it("links the label to the input via accessibilityLabel", () => {

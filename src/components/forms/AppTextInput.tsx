@@ -59,6 +59,7 @@ export const AppTextInput = ({
 }: AppTextInputProps) => {
   const { colors } = useAppTheme();
   const revealField = React.useContext(FormFocusContext);
+  const inputRef = React.useRef<TextInput>(null);
   const hasError = Boolean(error);
   const isLeftToRight = inputDirection
     ? inputDirection === "ltr"
@@ -96,6 +97,7 @@ export const AppTextInput = ({
         {leftElement}
         <TextInput
           {...rest}
+          ref={inputRef}
           accessibilityLabel={rest.accessibilityLabel ?? label}
           accessibilityState={{ ...rest.accessibilityState, disabled }}
           autoCapitalize={autoCapitalize}
@@ -104,7 +106,7 @@ export const AppTextInput = ({
           multiline={multiline}
           onChangeText={onChangeText}
           onFocus={(event) => {
-            revealField(event.nativeEvent.target);
+            revealField((callback) => inputRef.current?.measureInWindow(callback));
             onFocus?.(event);
           }}
           accessibilityHint={error ?? rest.accessibilityHint}

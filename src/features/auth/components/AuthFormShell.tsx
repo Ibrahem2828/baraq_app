@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ImageBackground, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, UIManager, View } from "react-native";
+import { ImageBackground, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 
 import { assets } from "../../../assets/assets";
 import { BaraqLogoMark } from "../../../components/brand";
-import { FormFocusContext } from "../../../components/forms/FormFocusContext";
+import { FormFocusContext, type MeasureField } from "../../../components/forms/FormFocusContext";
 import { AppIcon, AppIconName, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { useAppTheme } from "../../../hooks/useAppTheme";
@@ -22,7 +22,7 @@ type AuthFormShellProps = {
 export const AuthFormShell = ({ children, description, footer, icon, previewAction, title }: AuthFormShellProps) => {
   const { colors } = useAppTheme();
   const scroll = useRef<ScrollView>(null);
-  const focusedTarget = useRef<number | null>(null);
+  const focusedTarget = useRef<MeasureField | null>(null);
   const scrollOffset = useRef(0);
   const keyboardTop = useRef<number | null>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -32,14 +32,14 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
     const target = focusedTarget.current;
     const top = keyboardTop.current ?? Keyboard.metrics()?.screenY;
     if (target == null || top == null) return;
-    UIManager.measureInWindow(target, (_x, y, _width, height) => {
+    target((_x, y, _width, height) => {
       if (target !== focusedTarget.current) return;
       // Keep room for the validation message below the field as well.
       const overlap = y + height + 48 - top;
       if (overlap > 0) scroll.current?.scrollTo({ y: scrollOffset.current + overlap, animated: true });
     });
   }, []);
-  const onFieldFocus = useCallback((target: number) => {
+  const onFieldFocus = useCallback((target: MeasureField) => {
     focusedTarget.current = target;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(revealFocusedField, 300);
