@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ImageBackground, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, UIManager, View } from "react-native";
 
 import { assets } from "../../../assets/assets";
@@ -25,6 +25,7 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
   const focusedTarget = useRef<number | null>(null);
   const scrollOffset = useRef(0);
   const keyboardTop = useRef<number | null>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const revealFocusedField = useCallback(() => {
@@ -46,9 +47,11 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
   useEffect(() => {
     const show = Keyboard.addListener("keyboardDidShow", (event) => {
       keyboardTop.current = event.endCoordinates.screenY;
-      revealFocusedField();
+      if (Platform.OS === "android") setKeyboardHeight(event.endCoordinates.height);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(revealFocusedField, 150);
     });
-    const hide = Keyboard.addListener("keyboardDidHide", () => { keyboardTop.current = null; });
+    const hide = Keyboard.addListener("keyboardDidHide", () => { keyboardTop.current = null; setKeyboardHeight(0); });
     return () => {
       show.remove();
       hide.remove();
@@ -62,7 +65,7 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
         <FormFocusContext.Provider value={onFieldFocus}>
           <ScrollView
             ref={scroll}
-            contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing["4xl"], gap: spacing.xl }}
+            contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing["4xl"] + keyboardHeight, gap: spacing.xl }}
             keyboardDismissMode={Platform.OS === "android" ? "none" : "on-drag"}
             keyboardShouldPersistTaps="handled"
             onScroll={(event) => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
