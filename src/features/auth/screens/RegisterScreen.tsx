@@ -14,6 +14,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import { AuthStackParamList } from "../../../navigation/types";
 import { radius, spacing, withOpacity } from "../../../theme";
 import { AuthFormShell } from "../components/AuthFormShell";
+import { useAuthKeyboardHeader } from "../components/useAuthKeyboardHeader";
 
 const registerSchema = z
   .object({
@@ -34,6 +35,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, "Register">;
 
 export const RegisterScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
+  useAuthKeyboardHeader(navigation);
   const { isLoading, register } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submitting = useRef(false);

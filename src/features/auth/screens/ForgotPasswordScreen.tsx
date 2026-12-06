@@ -12,11 +12,13 @@ import type { AuthStackParamList } from "../../../navigation/types";
 import { radius, spacing, withOpacity } from "../../../theme";
 import { usePasswordResetRequestMutation } from "../api/authQueries";
 import { AuthFormShell } from "../components/AuthFormShell";
+import { useAuthKeyboardHeader } from "../components/useAuthKeyboardHeader";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "ForgotPassword">;
 
 export const ForgotPasswordScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
+  useAuthKeyboardHeader(navigation);
   const resetMutation = usePasswordResetRequestMutation();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);

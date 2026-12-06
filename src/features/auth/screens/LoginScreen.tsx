@@ -14,6 +14,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import { AuthStackParamList } from "../../../navigation/types";
 import { radius, spacing, withOpacity } from "../../../theme";
 import { AuthFormShell } from "../components/AuthFormShell";
+import { useAuthKeyboardHeader } from "../components/useAuthKeyboardHeader";
 
 const loginSchema = z.object({
   email: z.email("أدخل بريدًا إلكترونيًا صالحًا."),
@@ -26,6 +27,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 
 export const LoginScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
+  useAuthKeyboardHeader(navigation);
   const { isLoading, login } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const submitting = useRef(false);
