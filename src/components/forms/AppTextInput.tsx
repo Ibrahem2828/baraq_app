@@ -59,14 +59,14 @@ export const AppTextInput = ({
 }: AppTextInputProps) => {
   const { colors } = useAppTheme();
   const revealField = React.useContext(FormFocusContext);
-  const inputRef = React.useRef<TextInput>(null);
+  const fieldRef = React.useRef<View>(null);
   const hasError = Boolean(error);
   const isLeftToRight = inputDirection
     ? inputDirection === "ltr"
     : secureTextEntry || ["email-address", "phone-pad", "number-pad", "decimal-pad", "numeric", "url"].includes(keyboardType);
 
   return (
-    <View style={[{ gap: spacing.xs }, style]}>
+    <View collapsable={false} ref={fieldRef} style={[{ gap: spacing.xs }, style]}>
       {label ? (
         <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
           <AppText variant="label" weight="medium">
@@ -97,7 +97,6 @@ export const AppTextInput = ({
         {leftElement}
         <TextInput
           {...rest}
-          ref={inputRef}
           accessibilityLabel={rest.accessibilityLabel ?? label}
           accessibilityState={{ ...rest.accessibilityState, disabled }}
           autoCapitalize={autoCapitalize}
@@ -106,7 +105,7 @@ export const AppTextInput = ({
           multiline={multiline}
           onChangeText={onChangeText}
           onFocus={(event) => {
-            revealField((callback) => inputRef.current?.measureInWindow(callback));
+            revealField((callback) => fieldRef.current?.measureInWindow(callback));
             onFocus?.(event);
           }}
           accessibilityHint={error ?? rest.accessibilityHint}

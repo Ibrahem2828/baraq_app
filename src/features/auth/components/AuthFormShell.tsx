@@ -34,8 +34,8 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
     if (target == null || top == null) return;
     target((_x, y, _width, height) => {
       if (target !== focusedTarget.current) return;
-      // Keep room for the validation message below the field as well.
-      const overlap = y + height + 48 - top;
+      // The measured field wrapper includes its label and validation message.
+      const overlap = y + height + 16 - top;
       if (overlap > 0) scroll.current?.scrollTo({ y: scrollOffset.current + overlap, animated: true });
     });
   }, []);
