@@ -39,11 +39,13 @@ jest.mock("../../services/api/tokenStorage", () => ({
 const mockRefreshAuthTokens = jest.fn();
 jest.mock("../../services/api/apiClient", () => ({
   refreshAuthTokens: (...args: unknown[]) => mockRefreshAuthTokens(...args),
+  getPendingRefreshRotation: () => null,
 }));
 
 const mockClearLocalSession = jest.fn();
 jest.mock("../../services/auth/sessionCleanup", () => ({
   clearLocalSession: (...args: unknown[]) => mockClearLocalSession(...args),
+  bumpSessionGeneration: jest.fn(),
 }));
 
 import { useAuth } from "../useAuth";
@@ -149,6 +151,19 @@ describe("useAuth", () => {
     });
 
     expect(mockClearLocalSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the local session when a manual refresh fails transiently (429)", async () => {
+    useAuthStore.getState().setSession({ accessToken: "a", refreshToken: "r", user });
+    mockRefreshAuthTokens.mockRejectedValue({ code: "RATE_LIMIT", status: 429, message: "rate limited" });
+
+    const { result } = renderHook(() => useAuth());
+
+    await act(async () => {
+      await expect(result.current.refreshSession()).rejects.toMatchObject({ code: "RATE_LIMIT" });
+    });
+
+    expect(mockClearLocalSession).not.toHaveBeenCalled();
   });
 
   it("treats an unauthorized restore as a clean logged-out state instead of throwing", async () => {

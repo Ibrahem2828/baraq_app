@@ -50,11 +50,32 @@ jest.mock("../tokenStorage", () => ({
   getAccessToken: jest.fn(),
   getRefreshToken: jest.fn(),
   saveTokens: jest.fn(),
+  clearTokens: jest.fn(),
 }));
 
-jest.mock("../../auth/sessionCleanup", () => ({
-  clearLocalSession: jest.fn(),
-}));
+// Real generation semantics (clearLocalSession bumps it) with mocked side effects.
+jest.mock("../../auth/sessionCleanup", () => {
+  let generation = 0;
+  const bumpSessionGeneration = jest.fn(() => {
+    generation += 1;
+    return generation;
+  });
+  return {
+    getSessionGeneration: jest.fn(() => generation),
+    bumpSessionGeneration,
+    clearLocalSession: jest.fn(async () => {
+      bumpSessionGeneration();
+    }),
+  };
+});
+
+// Shape-compatible with axios.isAxiosError() so errorNormalizer treats it as an HTTP/transport error.
+const mockAxiosError = (status?: number, code?: string) => ({
+  isAxiosError: true,
+  code,
+  message: status ? `Request failed with status ${status}` : "Network Error",
+  response: status ? { status, data: {}, headers: {} } : undefined,
+});
 
 jest.mock("../../observability", () => ({
   reportError: jest.fn(),
@@ -77,6 +98,9 @@ describe("apiClient interceptors", () => {
   let mockedGetAccessToken: jest.Mock;
   let mockedGetRefreshToken: jest.Mock;
   let mockedSaveTokens: jest.Mock;
+  let mockedClearTokens: jest.Mock;
+  let mockedBumpSessionGeneration: jest.Mock;
+  let mockedSetTokens: jest.Mock;
   let mockedClearLocalSession: jest.Mock;
   let mockedReportError: jest.Mock;
 
@@ -90,13 +114,16 @@ describe("apiClient interceptors", () => {
     mockedGetAccessToken = require("../tokenStorage").getAccessToken;
     mockedGetRefreshToken = require("../tokenStorage").getRefreshToken;
     mockedSaveTokens = require("../tokenStorage").saveTokens;
+    mockedClearTokens = require("../tokenStorage").clearTokens;
+    mockedBumpSessionGeneration = require("../../auth/sessionCleanup").bumpSessionGeneration;
     mockedClearLocalSession = require("../../auth/sessionCleanup").clearLocalSession;
     mockedReportError = require("../../observability").reportError;
 
+    mockedSetTokens = jest.fn();
     mockedGetState.mockReturnValue({
       accessToken: "stored-access-token",
       refreshToken: "stored-refresh-token",
-      setTokens: jest.fn(),
+      setTokens: mockedSetTokens,
     });
     mockedGetAccessToken.mockResolvedValue(null);
     mockedGetRefreshToken.mockResolvedValue(null);
@@ -174,17 +201,78 @@ describe("apiClient interceptors", () => {
     expect(rawApiClient.post).not.toHaveBeenCalled();
   });
 
-  it("clears the local session and reports the failure when the refresh call itself fails", async () => {
-    const refreshFailure = new Error("refresh endpoint down");
-    rawApiClient.post.mockRejectedValue(refreshFailure);
+  it("clears the local session and reports the failure when the refresh token is rejected (401)", async () => {
+    rawApiClient.post.mockRejectedValue(mockAxiosError(401));
     const originalRequest = { method: "get", headers: {} };
     const error = { response: { status: 401 }, config: originalRequest };
 
-    await expect(responseErrorInterceptor(error)).rejects.toBe(refreshFailure);
+    await expect(responseErrorInterceptor(error)).rejects.toMatchObject({ code: "UNAUTHORIZED", status: 401 });
     expect(mockedClearLocalSession).toHaveBeenCalledTimes(1);
     expect(mockedReportError).toHaveBeenCalledWith(
       expect.objectContaining({ name: "auth_refresh_failed" }),
     );
+  });
+
+  it("clears the local session when the refresh is rejected as invalid (400)", async () => {
+    rawApiClient.post.mockRejectedValue(mockAxiosError(400));
+    const error = { response: { status: 401 }, config: { method: "get", headers: {} } };
+
+    await expect(responseErrorInterceptor(error)).rejects.toMatchObject({ status: 400 });
+    expect(mockedClearLocalSession).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["rate limited (429)", mockAxiosError(429), "RATE_LIMIT"],
+    ["a server error (500)", mockAxiosError(500), "SERVER"],
+    ["a network error", mockAxiosError(undefined, "ERR_NETWORK"), "NETWORK"],
+    ["a timeout", mockAxiosError(undefined, "ECONNABORTED"), "TIMEOUT"],
+  ])("keeps tokens and rejects with the normalized error when the refresh is %s", async (_label, failure, code) => {
+    rawApiClient.post.mockRejectedValue(failure);
+    const originalRequest = { method: "get", headers: {}, url: "/students/me/" };
+    const error = { response: { status: 401 }, config: originalRequest };
+
+    await expect(responseErrorInterceptor(error)).rejects.toMatchObject({ code });
+    expect(mockedClearLocalSession).not.toHaveBeenCalled();
+    expect(mockedClearTokens).not.toHaveBeenCalled();
+    expect(mockedSaveTokens).not.toHaveBeenCalled();
+    expect(apiClient).not.toHaveBeenCalled();
+    expect(mockedReportError).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "auth_refresh_failed" }),
+    );
+  });
+
+  it("discards (does not persist) a refresh that resolves after the session generation changed", async () => {
+    let resolvePost!: (value: unknown) => void;
+    rawApiClient.post.mockReturnValue(
+      new Promise((resolve) => {
+        resolvePost = resolve;
+      }),
+    );
+    const originalRequest = { method: "get", headers: {}, url: "/students/me/" };
+    const pending = responseErrorInterceptor({ response: { status: 401 }, config: originalRequest });
+    // Let the interceptor reach the network call.
+    await Promise.resolve();
+
+    mockedBumpSessionGeneration(); // logout / clearLocalSession while refresh is in flight
+    resolvePost({ data: { access: "late-access", refresh: "late-refresh" } });
+
+    await expect(pending).rejects.toBeTruthy();
+    expect(mockedSaveTokens).not.toHaveBeenCalled();
+    expect(mockedSetTokens).not.toHaveBeenCalled();
+    expect(apiClient).not.toHaveBeenCalled();
+    // The session was already ended locally; a stale refresh must not clear again.
+    expect(mockedClearLocalSession).not.toHaveBeenCalled();
+  });
+
+  it("undoes the secure-store write when the session ends while saving refreshed tokens", async () => {
+    rawApiClient.post.mockResolvedValue({ data: { access: "a2", refresh: "r2" } });
+    mockedSaveTokens.mockImplementation(async () => {
+      mockedBumpSessionGeneration();
+    });
+
+    await expect(refreshAuthTokens()).rejects.toThrow(/session ended/);
+    expect(mockedClearTokens).toHaveBeenCalledTimes(1);
+    expect(mockedSetTokens).not.toHaveBeenCalled();
   });
 
   it("de-duplicates concurrent refresh calls into a single upstream request (single-flight)", async () => {

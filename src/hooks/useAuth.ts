@@ -7,10 +7,11 @@ import {
 } from "../features/auth/api/authApi";
 import { useLoginMutation, useRegisterMutation, useVerifyEmailOTPMutation } from "../features/auth/api/authQueries";
 import type { LoginRequest, RegisterRequest, StudentProfile, VerifyEmailOTPRequest } from "../features/auth/types";
-import { clearLocalSession } from "../services/auth/sessionCleanup";
+import { bumpSessionGeneration, clearLocalSession } from "../services/auth/sessionCleanup";
 import { normalizeApiError, type NormalizedApiError } from "../services/api/errorNormalizer";
 import { getAccessToken, getRefreshToken, getTokens, saveTokens } from "../services/api/tokenStorage";
-import { refreshAuthTokens } from "../services/api/apiClient";
+import { getPendingRefreshRotation, refreshAuthTokens } from "../services/api/apiClient";
+import { isRefreshTokenRejected } from "../services/auth/refreshErrors";
 import { useAppStore } from "../store/appStore";
 import { useAuthStore } from "../store/authStore";
 
@@ -99,7 +100,14 @@ export const useAuth = () => {
 
   const logout = useCallback(async () => {
     setError(null);
-    const storedRefreshToken = useAuthStore.getState().refreshToken ?? (await getRefreshToken());
+    // Capture any in-flight refresh, then end the session generation so that
+    // refresh result is never persisted. Wait for its rotation so the newest
+    // refresh token (not the pre-rotation one) is the one we revoke.
+    const pendingRotation = getPendingRefreshRotation();
+    bumpSessionGeneration();
+    const rotatedTokens = pendingRotation ? await pendingRotation : null;
+    const storedRefreshToken =
+      rotatedTokens?.refreshToken ?? useAuthStore.getState().refreshToken ?? (await getRefreshToken());
     try {
       if (storedRefreshToken) await logoutApi(storedRefreshToken);
     } catch (unknownError) {
@@ -117,8 +125,9 @@ export const useAuth = () => {
     try {
       return (await refreshAuthTokens()).accessToken;
     } catch (unknownError) {
-      await clearLocalSession();
       const normalized = normalizeApiError(unknownError);
+      // Only an explicit token rejection ends the session; transient failures keep it.
+      if (isRefreshTokenRejected(unknownError, normalized)) await clearLocalSession();
       setError(normalized);
       throw normalized;
     }

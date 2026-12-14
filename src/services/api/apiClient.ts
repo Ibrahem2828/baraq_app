@@ -5,11 +5,12 @@ import { apiRoutes } from "../../config/apiRoutes";
 import { env } from "../../config/env";
 import type { RefreshResponse } from "../../features/auth/types";
 import { useAuthStore } from "../../store/authStore";
-import { clearLocalSession } from "../auth/sessionCleanup";
+import { clearLocalSession, getSessionGeneration } from "../auth/sessionCleanup";
+import { isRefreshTokenRejected, NoRefreshTokenError, StaleSessionRefreshError } from "../auth/refreshErrors";
 import { unwrapEnvelope } from "./responseNormalizer";
 import { normalizeApiError } from "./errorNormalizer";
 import { reportError } from "../observability";
-import { getAccessToken, getRefreshToken, saveTokens, type StoredTokens } from "./tokenStorage";
+import { clearTokens, getAccessToken, getRefreshToken, saveTokens, type StoredTokens } from "./tokenStorage";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -53,17 +54,30 @@ const delay = (milliseconds: number) =>
     setTimeout(resolve, milliseconds);
   });
 
+// Network leg of the in-flight refresh: resolves with the rotated tokens as
+// returned by the backend, whether or not they end up being persisted.
+let refreshRotation: Promise<StoredTokens> | null = null;
+// Persisting leg: what callers of refreshAuthTokens() await.
 let refreshPromise: Promise<StoredTokens> | null = null;
 
 const createRequestId = (): string =>
   `mob-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 
+/**
+ * The rotated tokens of the refresh currently in flight (null when none).
+ * Never rejects. Used by logout so it can revoke the newest refresh token
+ * even when the refresh result is discarded.
+ */
+export const getPendingRefreshRotation = (): Promise<StoredTokens | null> | null =>
+  refreshRotation ? refreshRotation.catch(() => null) : null;
+
 export const refreshAuthTokens = async (): Promise<StoredTokens> => {
   if (!refreshPromise) {
-    refreshPromise = (async () => {
+    const generation = getSessionGeneration();
+    const rotation = (async () => {
       const refreshToken = useAuthStore.getState().refreshToken ?? (await getRefreshToken());
       if (!refreshToken) {
-        throw new Error("No refresh token is available.");
+        throw new NoRefreshTokenError();
       }
 
       const response = await rawApiClient.post<RefreshResponse>(apiRoutes.auth.refresh, {
@@ -74,15 +88,29 @@ export const refreshAuthTokens = async (): Promise<StoredTokens> => {
         throw new Error("Refresh response did not contain an access token.");
       }
 
-      const tokens: StoredTokens = {
+      return {
         accessToken: data.access,
         refreshToken: data.refresh ?? refreshToken,
-      };
+      } satisfies StoredTokens;
+    })();
+    refreshRotation = rotation;
+
+    refreshPromise = (async () => {
+      const tokens = await rotation;
+      // Logout / session cleanup happened while the refresh was in flight:
+      // never resurrect the ended session.
+      if (generation !== getSessionGeneration()) throw new StaleSessionRefreshError();
       await saveTokens(tokens);
+      if (generation !== getSessionGeneration()) {
+        // Session ended while the secure-store write was in progress; undo it.
+        await clearTokens();
+        throw new StaleSessionRefreshError();
+      }
       useAuthStore.getState().setTokens(tokens);
       return tokens;
     })().finally(() => {
       refreshPromise = null;
+      if (refreshRotation === rotation) refreshRotation = null;
     });
   }
 
@@ -151,8 +179,12 @@ apiClient.interceptors.response.use(
           requestId: appError.requestId,
         },
       });
-      await clearLocalSession();
-      return Promise.reject(refreshError);
+      // Stale results mean the session was already ended locally; anything
+      // other than an explicit token rejection is transient, so keep tokens.
+      if (!(refreshError instanceof StaleSessionRefreshError) && isRefreshTokenRejected(refreshError, appError)) {
+        await clearLocalSession();
+      }
+      return Promise.reject(appError);
     }
   },
 );
