@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, unwrapPage } from "../../../services/api/responseNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   ProcessStudentSourceResponse,
@@ -32,7 +32,7 @@ export const getStudentSources = async (
 ): Promise<PaginatedResponse<StudentSource>> => {
   const response = await apiClient.get<PaginatedResponse<StudentSource>>(apiRoutes.studentSources.list, { params });
 
-  return unwrapEnvelope<PaginatedResponse<StudentSource>>(response.data);
+  return unwrapPage<StudentSource>(response.data);
 };
 
 export const getStudentSource = async (id: SourceId): Promise<StudentSourceDetail> => {

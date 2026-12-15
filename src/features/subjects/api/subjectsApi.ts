@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, unwrapPage } from "../../../services/api/responseNormalizer";
 import type {
   PaginatedResponse,
   Subject,
@@ -28,7 +28,7 @@ export const getSubjectsApi = async (
   const response = await apiClient.get<PaginatedResponse<Subject>>(apiRoutes.subjects.subjects, {
     params,
   });
-  return unwrapEnvelope<PaginatedResponse<Subject>>(response.data);
+  return unwrapPage<Subject>(response.data);
 };
 
 export const getUserSubjectsApi = async (
@@ -40,7 +40,7 @@ export const getUserSubjectsApi = async (
       params,
     },
   );
-  return unwrapEnvelope<PaginatedResponse<UserSubject>>(response.data);
+  return unwrapPage<UserSubject>(response.data);
 };
 
 export const attachUserSubjectApi = async (

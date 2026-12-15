@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, unwrapPage } from "../../../services/api/responseNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   CollectionUseResponse,
@@ -19,7 +19,7 @@ export const getSourceCollections = async (): Promise<PaginatedResponse<StudentS
     apiRoutes.studentSourceCollections.list,
   );
 
-  return unwrapEnvelope<PaginatedResponse<StudentSourceCollection>>(response.data);
+  return unwrapPage<StudentSourceCollection>(response.data);
 };
 
 export const createSourceCollection = async (
@@ -64,7 +64,7 @@ export const getSourceCollectionSources = async (
     apiRoutes.studentSourceCollections.sources(id),
   );
 
-  return unwrapEnvelope<PaginatedResponse<StudentSource> | StudentSource[]>(response.data);
+  return unwrapPage<StudentSource>(response.data);
 };
 
 export const getSourceCollectionCapabilities = async (
