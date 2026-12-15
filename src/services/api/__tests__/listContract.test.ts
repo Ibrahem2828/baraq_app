@@ -15,7 +15,7 @@ import { backendPageEnvelope } from "../../../test/backendEnvelopes";
 // Every paginated list endpoint must keep the page metadata the backend sends.
 // Regression test for audit finding F-01: the client used to return only
 // `data` (a bare array), so `.count` and `.results` were undefined.
-const cases: Array<[string, () => Promise<unknown>]> = [
+const cases: [string, () => Promise<unknown>][] = [
   ["user subjects", () => getUserSubjectsApi({ page_size: 1 })],
   ["subjects", () => getSubjectsApi()],
   ["projects", () => getProjectsApi()],

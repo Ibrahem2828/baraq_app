@@ -60,7 +60,7 @@ describe("source upload transport (F-03)", () => {
     const form = sent?.data as FormData & { get?: (name: string) => unknown; has?: (name: string) => boolean };
     const entries = new Map<string, unknown>();
     // React Native's FormData exposes its parts through getParts(); Node/web FormData through entries().
-    const parts = (form as unknown as { getParts?: () => Array<{ fieldName: string; string?: string }> }).getParts?.();
+    const parts = (form as unknown as { getParts?: () => { fieldName: string; string?: string }[] }).getParts?.();
     if (parts) {
       parts.forEach((p) => entries.set(p.fieldName, p));
       expect(entries.has("file")).toBe(true);
