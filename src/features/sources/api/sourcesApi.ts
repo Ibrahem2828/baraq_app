@@ -41,8 +41,16 @@ export const getStudentSource = async (id: SourceId): Promise<StudentSourceDetai
   return unwrapEnvelope<StudentSourceDetail>(response.data);
 };
 
+export type UploadStudentSourceOptions = {
+  /** Fraction of the request body sent so far, from 0 to 1. Only called when the total size is known. */
+  onProgress?: (fraction: number) => void;
+  /** Aborts the upload; the resulting error is a cancellation, not a failure to report. */
+  signal?: AbortSignal;
+};
+
 export const uploadStudentSource = async (
   payload: UploadStudentSourcePayload,
+  options: UploadStudentSourceOptions = {},
 ): Promise<StudentSourceDetail> => {
   const formData = new FormData();
 
@@ -62,7 +70,22 @@ export const uploadStudentSource = async (
 
   formData.append("file", payload.file as unknown as Blob);
 
-  const response = await apiClient.post<StudentSourceDetail>(apiRoutes.studentSources.list, formData);
+  // The shared client defaults to "application/json". axios turns a FormData body into JSON when it sees
+  // that header, so the file would never be sent. Declare multipart explicitly; the native networking layer
+  // appends the boundary.
+  const response = await apiClient.post<StudentSourceDetail>(apiRoutes.studentSources.list, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+    signal: options.signal,
+    // Uploads can exceed the default 20 s request timeout on a slow mobile connection.
+    timeout: 0,
+    onUploadProgress: options.onProgress
+      ? (event) => {
+          if (event.total && event.total > 0) {
+            options.onProgress?.(Math.min(1, event.loaded / event.total));
+          }
+        }
+      : undefined,
+  });
 
   return unwrapEnvelope<StudentSourceDetail>(response.data);
 };
