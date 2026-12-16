@@ -28,7 +28,7 @@ import { formatApiDate, isValidApiDate } from "../../../utils/dates";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import type { UserSubject } from "../../subjects/types";
 import { useCreateStudyPlanMutation } from "../api/studyPlansQueries";
-import type { DifficultyLevel, GenerationType, StudyPlanCreateRequest } from "../types";
+import type { DifficultyLevel, StudyPlanCreateRequest } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "StudyPlanCreate">;
 
@@ -77,11 +77,6 @@ const difficultyOptions: { label: string; value: DifficultyLevel; icon: React.Co
   { label: "سهل", value: "easy", icon: "leaf-outline" },
   { label: "متوسط", value: "medium", icon: "speedometer-outline" },
   { label: "صعب", value: "hard", icon: "flash-outline" },
-];
-
-const generationOptions: { label: string; value: GenerationType; icon: React.ComponentProps<typeof AppIcon>["name"] }[] = [
-  { label: "يدوي", value: "manual", icon: "create-outline" },
-  { label: "ذكاء اصطناعي", value: "ai", icon: "sparkles-outline" },
 ];
 
 const toOptionalString = (value?: string) => {
@@ -137,7 +132,6 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
 
   const selectedSubjectId = watch("subject");
   const selectedDifficulty = watch("difficulty_level");
-  const selectedGenerationType = watch("generation_type");
 
   const selectedUserSubject = useMemo(
     () => userSubjects.find((userSubject) => userSubject.subject.id === selectedSubjectId),
@@ -400,39 +394,15 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
           </View>
 
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              نوع الإنشاء
+            <AppText color="text.secondary" variant="bodySmall">
+              هذا النموذج للإنشاء اليدوي. لإنشاء خطة تلقائيًا من ملفاتك استخدم الذكاء الاصطناعي.
             </AppText>
-            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-              {generationOptions.map((option) => (
-                <AppChip
-                  key={option.value}
-                  label={option.label}
-                  leftIcon={
-                    <AppIcon
-                      color={selectedGenerationType === option.value ? "brand.primary" : "text.secondary"}
-                      name={option.icon}
-                      size={14}
-                    />
-                  }
-                  onPress={() =>
-                    setValue("generation_type", option.value, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                  selected={selectedGenerationType === option.value}
-                />
-              ))}
-            </View>
-            <AppText color="text.muted" variant="caption">
-              نوع الإنشاء يعتمد فقط على ما يتيحه الباك الحالي لهذا الحساب.
-            </AppText>
-            {errors.generation_type?.message ? (
-              <AppText color="semantic.error" variant="caption">
-                {errors.generation_type.message}
-              </AppText>
-            ) : null}
+            <AppButton
+              fullWidth
+              onPress={() => navigation.replace("AITaskForm", { character: "khota" })}
+              title="إنشاء خطة بالذكاء الاصطناعي"
+              variant="secondary"
+            />
           </View>
 
           {createMutation.error ? (

@@ -70,7 +70,7 @@ export const QuizListScreen = ({ navigation }: Props) => {
         <AppButton
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
-          onPress={() => navigation.navigate("QuizCreate")}
+          onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })}
           title="إنشاء اختبار"
         />
 
@@ -111,7 +111,7 @@ export const QuizListScreen = ({ navigation }: Props) => {
             actionLabel="إنشاء اختبار"
             description="ابدأ باختبار بسيط لمادة واحدة ثم جرّب الحل والنتيجة."
             imageSource={assets.empty.quizzes}
-            onAction={() => navigation.navigate("QuizCreate")}
+            onAction={() => navigation.navigate("AITaskForm", { character: "fahes" })}
             title="لا توجد اختبارات بعد"
           />
         ) : (

@@ -78,7 +78,7 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
         <AppButton
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
-          onPress={() => navigation.navigate("StudyPlanCreate")}
+          onPress={() => navigation.navigate("AITaskForm", { character: "khota" })}
           title="إنشاء خطة جديدة"
         />
 
@@ -152,7 +152,7 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
                 : "ابدأ بخطة خفيفة لمادة واحدة، ثم وسّعها لاحقًا."
             }
             imageSource={hasFilters ? assets.empty.noResults : assets.empty.studyPlans}
-            onAction={hasFilters ? undefined : () => navigation.navigate("StudyPlanCreate")}
+            onAction={hasFilters ? undefined : () => navigation.navigate("AITaskForm", { character: "khota" })}
             secondaryActionLabel={hasFilters ? "مسح البحث" : undefined}
             onSecondaryAction={hasFilters ? () => setSearch("") : undefined}
             title={hasFilters ? "لا توجد نتائج مطابقة" : "لا توجد خطط دراسية بعد"}

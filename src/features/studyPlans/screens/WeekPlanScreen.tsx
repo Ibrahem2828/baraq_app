@@ -77,7 +77,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
           actionLabel="إنشاء خطة"
           description="لا توجد مهام أسبوعية متاحة في الفترة الحالية."
           imageSource={assets.empty.weekPlan}
-          onAction={() => navigation.navigate("StudyPlanCreate")}
+          onAction={() => navigation.navigate("AITaskForm", { character: "khota" })}
           title="لا توجد خطة أسبوعية"
         />
       </AppShell>

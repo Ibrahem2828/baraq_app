@@ -52,6 +52,10 @@ export const SourceUseScreen = ({ navigation, route }: Props) => {
       setNotice("معرّف المصدر غير صالح.");
       return;
     }
+    if (character === "fahes" || character === "khota" || character === "rasheed") {
+      navigation.navigate("AITaskForm", { character, sourceId });
+      return;
+    }
     setPendingCharacter(character);
     try {
       const job = await createMutation.mutateAsync({ task_type: taskByCharacter[character], source: numericSourceId });

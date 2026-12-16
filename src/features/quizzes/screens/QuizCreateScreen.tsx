@@ -29,7 +29,6 @@ import type { UserSubject } from "../../subjects/types";
 import { useCreateQuizMutation } from "../api/quizzesQueries";
 import type {
   DifficultyLevel,
-  GenerationType,
   QuestionType,
   QuizCreateRequest,
   QuizType,
@@ -85,11 +84,6 @@ const quizTypeOptions: { label: string; value: QuizType }[] = [
   { label: "تدريب", value: "practice" },
   { label: "اختبار", value: "exam" },
   { label: "سريع", value: "quick" },
-];
-
-const generationOptions: { label: string; value: GenerationType }[] = [
-  { label: "يدوي", value: "manual" },
-  { label: "ذكاء اصطناعي", value: "ai" },
 ];
 
 const questionTypeOptions: { label: string; value: QuestionType }[] = [
@@ -154,7 +148,6 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
   const selectedSubjectId = watch("subject");
   const selectedDifficulty = watch("difficulty_level");
   const selectedQuizType = watch("quiz_type");
-  const selectedGenerationType = watch("generation_type");
   const selectedQuestionTypes = watch("question_types") ?? [];
 
   const selectedUserSubject = useMemo(
@@ -422,27 +415,15 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
           </View>
 
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              نوع الإنشاء
+            <AppText color="text.secondary" variant="bodySmall">
+              هذا النموذج للإنشاء اليدوي. لإنشاء اختبار تلقائيًا من ملفاتك استخدم الذكاء الاصطناعي.
             </AppText>
-            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-              {generationOptions.map((option) => (
-                <AppChip
-                  key={option.value}
-                  label={option.label}
-                  onPress={() =>
-                    setValue("generation_type", option.value, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                  selected={selectedGenerationType === option.value}
-                />
-              ))}
-            </View>
-            <AppText color="text.muted" variant="caption">
-              نوع الإنشاء يعتمد فقط على ما يتيحه الباك الحالي لهذا الحساب.
-            </AppText>
+            <AppButton
+              fullWidth
+              onPress={() => navigation.replace("AITaskForm", { character: "fahes" })}
+              title="إنشاء اختبار من ملفاتك"
+              variant="secondary"
+            />
           </View>
 
           <View style={{ gap: spacing.sm }}>

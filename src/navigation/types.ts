@@ -12,6 +12,7 @@ export type AppStackParamList = {
   CollectionCreate: undefined; CollectionDetails: { collectionId: number | string }; CollectionEdit: { collectionId: number | string }; CollectionUse: { collectionId: number | string };
   Projects: undefined; ProjectCreate: undefined; ProjectDetails: { projectId: string }; ProjectEdit: { projectId: string };
   AIJobProgress: { jobId: string; label?: string };
+  AITaskForm: { character: "fahes" | "khota" | "rasheed"; sourceId?: number | string; collectionId?: number | string };
   ProfileSetup: undefined; SubjectsSelection: undefined; TodayTasks: undefined; WeekPlan: undefined; StudyPlanCreate: undefined; StudyPlanDetails: { planId: number }; StudyTaskDetails: { taskId: number; planId?: number };
   QuizCreate: undefined; QuizDetails: { quizId: number }; QuizSolve: { attemptId: number; quizId?: number }; QuizResult: { attemptId: number };
   Recommendations: undefined; RecommendationDetails: { recommendationId: number }; Summaries: undefined; SummaryDetails: { summaryId: number }; Transcriptions: undefined; TranscriptionDetails: { transcriptionId: number };

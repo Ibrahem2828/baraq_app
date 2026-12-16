@@ -52,6 +52,10 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
       setNotice("معرّف المجموعة غير صالح.");
       return;
     }
+    if (character === "fahes" || character === "khota" || character === "rasheed") {
+      navigation.navigate("AITaskForm", { character, collectionId });
+      return;
+    }
     setPendingCharacter(character);
     try {
       const job = await createMutation.mutateAsync({

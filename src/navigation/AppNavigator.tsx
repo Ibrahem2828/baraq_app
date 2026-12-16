@@ -5,6 +5,7 @@ import { HeaderActions } from "../components/layout/HeaderActions";
 import { MainTabNavigator } from "./MainTabNavigator";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { AIJobProgressScreen } from "../features/aiJobs/screens/AIJobProgressScreen";
+import { AITaskFormScreen } from "../features/aiJobs/screens/AITaskFormScreen";
 import { ChangePasswordScreen } from "../features/auth/screens/ChangePasswordScreen";
 import { NotificationsScreen } from "../features/notifications/screens/NotificationsScreen";
 import { OnboardingPreviewScreen } from "../features/onboarding/screens/OnboardingPreviewScreen";
@@ -96,6 +97,7 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       <Stack.Screen component={SourceUploadScreen} name="SourceUpload" options={{ title: "رفع مصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceDetailsScreen} name="SourceDetails" options={{ title: "تفاصيل المصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
+      <Stack.Screen component={AITaskFormScreen} name="AITaskForm" options={{ title: "طلب جديد", animation: "slide_from_right" }} />
       <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "حالة المهمة", animation: "slide_from_right" }} />
       <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "توصيات", animation: "slide_from_right" }} />
       <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "تفاصيل التوصية", animation: "slide_from_right" }} />

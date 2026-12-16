@@ -299,7 +299,7 @@ export const HomeScreen = ({ navigation }: Props) => {
                   actionLabel="إنشاء خطة"
                   description="لا مهام مجدولة لليوم. أنشئ خطة لتظهر مهامك هنا."
                   imageSource={assets.empty.todayTasks}
-                  onAction={() => navigation.navigate("StudyPlanCreate")}
+                  onAction={() => navigation.navigate("AITaskForm", { character: "khota" })}
                   title="لا توجد مهام اليوم"
                 />
               )}
@@ -391,10 +391,10 @@ export const HomeScreen = ({ navigation }: Props) => {
             <View style={{ gap: spacing.md }}>
               <BaraqSectionHeader showThread={false} title="ابدأ شيئًا جديدًا" />
               <View style={{ gap: spacing.sm }}>
-                <AppButton fullWidth onPress={() => navigation.navigate("QuizCreate")} title="اختبار جديد" />
+                <AppButton fullWidth onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })} title="اختبار جديد" />
                 <AppButton
                   fullWidth
-                  onPress={() => navigation.navigate("StudyPlanCreate")}
+                  onPress={() => navigation.navigate("AITaskForm", { character: "khota" })}
                   title="خطة جديدة"
                   variant="secondary"
                 />

@@ -182,7 +182,7 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="brand.primary" name="add-circle-outline" size={18} />}
-            onPress={() => navigation.navigate("QuizCreate")}
+            onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })}
             title="إنشاء اختبار جديد"
             variant="secondary"
           />

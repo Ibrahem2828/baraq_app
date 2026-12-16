@@ -106,7 +106,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
           actionLabel="إنشاء خطة"
           description="لا توجد مهام مجدولة لليوم حاليًا."
           imageSource={assets.empty.todayTasks}
-          onAction={() => navigation.navigate("StudyPlanCreate")}
+          onAction={() => navigation.navigate("AITaskForm", { character: "khota" })}
           title="مهام اليوم فارغة"
         />
       </AppShell>

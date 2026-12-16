@@ -61,7 +61,11 @@ export type AIJobListItem = Pick<
 
 export type CreateAIJobPayload = {
   task_type: AIJobTaskType;
+  /** Project public id. Needed only when no source or collection carries one. */
+  project?: string;
   source?: number | string;
+  /** Several explicit sources for one request; mutually exclusive with `source` and `collection`. */
+  source_ids?: (number | string)[];
   collection?: number | string;
   subject?: number | string;
   input?: Record<string, unknown>;
