@@ -1,5 +1,4 @@
 import type { CharacterKey } from "../../../config/constants";
-import type { AppStackParamList } from "../../../navigation/types";
 import { assets } from "../../../assets/assets";
 import { isCharacterAvailable } from "../../../config/featureFlags";
 
@@ -76,30 +75,6 @@ export const characterDefinitions: CharacterDefinition[] = [
 export const availableCharacterDefinitions = characterDefinitions.filter((character) =>
   isCharacterAvailable(character.key),
 );
-
-export const characterRouteByAppRoute: Partial<Record<keyof AppStackParamList, CharacterKey>> = {
-  Khota: "khota",
-  TodayTasks: "khota",
-  WeekPlan: "khota",
-  StudyPlans: "khota",
-  StudyPlanCreate: "khota",
-  StudyPlanDetails: "khota",
-  StudyTaskDetails: "khota",
-  Fahes: "fahes",
-  QuizList: "fahes",
-  QuizCreate: "fahes",
-  QuizDetails: "fahes",
-  QuizSolve: "fahes",
-  QuizResult: "fahes",
-  Rasheed: "rasheed",
-  Profile: "rasheed",
-  EditProfile: "rasheed",
-  ProfileSetup: "rasheed",
-  SubjectsSelection: "rasheed",
-  Settings: "rasheed",
-  Kholasa: "kholasa",
-  Sada: "sada",
-};
 
 export const getCharacterDefinition = (key: CharacterKey) =>
   characterDefinitions.find((character) => character.key === key);

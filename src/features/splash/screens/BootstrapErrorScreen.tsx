@@ -7,7 +7,7 @@ import { AppErrorState } from "../../../components/ui";
 import { spacing } from "../../../theme";
 
 export const BootstrapErrorScreen = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
-  <AppShell backgroundColor="surface.background" showCharacterBar={false}>
+  <AppShell backgroundColor="surface.background">
     <View style={{ flex: 1, justifyContent: "center", gap: spacing.xl, padding: spacing.xl }}>
       <View style={{ alignItems: "center" }}>
         <GemCluster size={72} />

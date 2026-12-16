@@ -264,7 +264,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
   if (attemptQuery.isLoading) {
     return (
-      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
+      <AppShell backgroundColor="surface.background">
         <AppLoading label="جاري تحميل المحاولة..." size="large" style={{ flex: 1 }} />
       </AppShell>
     );
@@ -272,7 +272,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
   if (attemptQuery.isError || !attempt) {
     return (
-      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
+      <AppShell backgroundColor="surface.background">
         <AppErrorState
           description={attemptQuery.error?.message}
           imageSource={assets.empty.apiError}
@@ -285,7 +285,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
   if (attempt.status === "submitted") {
     return (
-      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
+      <AppShell backgroundColor="surface.background">
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <AppText variant="title" weight="bold">
             هذه المحاولة تم تسليمها بالفعل
@@ -302,7 +302,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
   if (!currentQuestion) {
     return (
-      <AppShell backgroundColor="surface.background" showCharacterBar={false}>
+      <AppShell backgroundColor="surface.background">
         <AppErrorState imageSource={assets.empty.apiError} title="لا توجد أسئلة متاحة" />
       </AppShell>
     );
@@ -348,7 +348,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
   const progress = questions.length > 0 ? (currentIndex + 1) / questions.length : 0;
 
   return (
-    <AppShell backgroundColor="surface.background" scroll showCharacterBar={false}>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <View style={{ gap: spacing.sm }}>
           <AppText variant="h2" weight="bold">
