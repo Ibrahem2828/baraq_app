@@ -30,37 +30,39 @@ export const CharacterHeroCard = ({
   return (
     <AppCard
       style={{
-        gap: spacing.lg,
+        gap: spacing.md,
         backgroundColor: colors.surface.card,
         borderColor: accentColor,
       }}
       variant="elevated"
     >
-      <View
-        style={{
-          overflow: "hidden",
-          borderRadius: radius.xl,
-          backgroundColor: withOpacity(accentColor, 12),
-        }}
-      >
-        <Image
-          resizeMode="contain"
-          source={imageSource}
+      {/* Compact on purpose: the artwork is identity, the task below it is the content. A full-width
+          220 dp picture pushed the first field of every create and detail screen below mid-screen. */}
+      <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
           style={{
-            width: "100%",
-            height: 220,
+            overflow: "hidden",
+            borderRadius: radius.xl,
+            backgroundColor: withOpacity(accentColor, 12),
           }}
-        />
+        >
+          <Image resizeMode="contain" source={imageSource} style={{ width: 88, height: 88 }} />
+        </View>
+
+        <View style={{ flex: 1, gap: spacing.xs }}>
+          <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.xs }}>
+            <AppBadge label={role} tone="neutral" />
+            {statusLabel ? <AppBadge label={statusLabel} tone="blue" /> : null}
+          </View>
+          <AppText color={accentColor} variant="label" weight="bold">
+            {name}
+          </AppText>
+        </View>
       </View>
 
-      <View style={{ gap: spacing.sm }}>
-        <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-          <AppBadge label={role} tone="neutral" />
-          {statusLabel ? <AppBadge label={statusLabel} tone="blue" /> : null}
-        </View>
-        <AppText color={accentColor} variant="label" weight="bold">
-          {name}
-        </AppText>
+      <View style={{ gap: spacing.xs }}>
         <AppText variant="h2" weight="bold">
           {title}
         </AppText>
