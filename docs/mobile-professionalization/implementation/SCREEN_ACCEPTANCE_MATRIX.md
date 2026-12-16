@@ -55,8 +55,8 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | `StudyTaskDetails` | `StudyTaskDetailsScreen` | Not run on device | none on the screen itself |
 | `QuizCreate` | `QuizCreateScreen` | Device-exercised (run 9): 400 before the project fix, 201 after. Evidence 45-47, 49 (compact hero). F-55 on two labels | none on the screen itself |
 | `QuizDetails` | `QuizDetailsScreen` | Device-viewed (runs 9, 10). Evidence 47, 50. Fits one screen; Arabic status. F-62 (start offered with 0 questions), F-55 on the start button | none on the screen itself |
-| `QuizSolve` | `QuizSolveScreen` | Not run on device | none on the screen itself |
-| `QuizResult` | `QuizResultScreen` | Not run on device | none on the screen itself |
+| `QuizSolve` | `QuizSolveScreen` | Device-run (run 11): opens after start, saves a choice, confirms before leaving gaps, submits. Evidence 54, 55. Not run: answer restore after leaving, timer, resume, abandon | none on the screen itself |
+| `QuizResult` | `QuizResultScreen` | Device-run (run 11): score first, mistakes first, retake. Evidence 56-58. English recommendations (F-67) and no short-answer key (F-68) are backend | none on the screen itself |
 | `Profile` | `ProfileScreen` | Not run on device | none on the screen itself |
 | `EditProfile` | `EditProfileScreen` | Not run on device | none on the screen itself |
 | `JoinOrganization` | `JoinOrganizationScreen` | Not run on device | screen test |

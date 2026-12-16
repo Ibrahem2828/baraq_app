@@ -84,6 +84,13 @@ tab screens by those names, which pushed a headerless duplicate without the tab 
 - **Device result (run 10):** the manual quiz form's first field moved up by about 530 px, the quiz details screen fits on one screen, and the Home confirmation card is about half its former height.
 - **Not decided here:** whether list screens should drop the hero entirely (they still show it, now small), and what to do for the opaque white backgrounds of the character PNGs (F-58, needs art).
 
+## 2e. A quiz attempt: send only what was answered, ask before leaving gaps (F-64..F-66, MOB-P06-001/003/004) - unit, device
+
+- **Before:** starting an attempt crashed the solve screen (the attempt cache held the quiz snapshot); submit sent an empty entry per unanswered question, which the backend refuses, so a quiz could only be submitted with every question answered; the score read "4.00 / 1.00" for 1 of 4; the review listed every question in order with "الإجابة الصحيحة: غير متاحة" under the answered ones.
+- **Now:** the attempt is fetched on its own after start. Submit sends only answered questions and, when some are missing, asks once ("لم تجب عن 3 من 4 (الأسئلة: 2، 3، 4)") with two actions: review (jumps to the first gap) or submit now. One submission at a time; if the server says the attempt is already submitted the app opens its result. A quiz that cannot be started (draft, archived, no questions) says why and disables the button.
+- **Result:** the score and percentage are in a compact card on the first screen; "أسئلة تحتاج مراجعة" (wrong and unanswered) comes first, correct answers after; the correct answer is shown only where the student was wrong; a retake button opens the quiz details. The score is written "1 من 4", because a slash between numbers is reordered in an Arabic line.
+- **Not decided / open:** answer persistence across leaving the screen (MOB-P06-002), timer behaviour, backend-owned English recommendations and the missing short-answer key (F-67, F-68).
+
 ## 3. Right-to-left: native RTL only (F-02, MOB-P02-002) - device, unit
 
 `App.tsx` forces native RTL, so React Native already mirrors `row`, flex alignment and start/end props.

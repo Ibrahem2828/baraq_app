@@ -230,10 +230,42 @@ Corrections and new findings:
 - **F-55 again:** "ابدأ الاختبار" wraps onto two lines in a full-width button (`50`), and the label "عنوان" still lacks "الاختبار" (`49`).
 - Not yet re-checked after this change: the plan create/detail screens, the task details screen, the quiz result screen, the other character screens that use the same hero card, dark and fire themes, large text.
 
+## Quiz solving and results: eleventh emulator run, commits `784571a` and `b6d22f4`
+
+Same emulator image, local backend (`ce57fb5`, no AI service). Seeded for `mobile-ready@example.com`: a published quiz "اختبار قوانين نيوتن" with four questions (two multiple choice, one true/false, one short answer) and an existing draft quiz with 0 questions. APKs rebuilt from `784571a` and then `b6d22f4`. Response shapes were recorded from the running backend: `POST /quizzes/{id}/start/` returns `{attempt_id, quiz (a quiz snapshot with questions, no attempt fields), questions, started_at, time_limit_minutes, status}`; `GET /quiz-attempts/{id}/` returns the attempt with `quiz.questions` and `answers`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Start a quiz (before the fix) | the app shows "تعذر فتح التطبيق" (`TypeError: Cannot read property 'questions' of undefined`) at the moment `start/` returns 201 | `53`, device log |
+| Start a quiz (after) | the solve screen opens on question 1 of 4, with the choices | `54` |
+| Answer a choice | `POST /quiz-attempts/1/answer/` returns 200 and "تم حفظ الإجابة." appears | `54`, server log |
+| Submit with unanswered questions | "أسئلة بلا إجابة: لم تجب عن 3 من 4 (الأسئلة: 2، 3، 4)" with "راجع الأسئلة" and "سلّم الآن" | `55` |
+| "راجع الأسئلة" | jumps to question 1 | UI tree |
+| Confirm "سلّم الآن" | `POST submit/` returns 200 (the server API refused the same call, 400, when the app sent an empty entry per unanswered question: reproduced with `curl`), and the result opens | server log |
+| Result before the score fix | the score text read "4.00 / 1.00" for 1 of 4 (25%) | `56` |
+| Result after the fix | "75%" and "3 من 4" in a compact card on the first screen | `58` |
+| Review order | "أسئلة تحتاج مراجعة (n)" first, correct answers after; a question not answered says "لم تُجب عن هذا السؤال" | `57`, `58` |
+| Retake | "أعد هذا الاختبار" opens the quiz details; the attempts count went from 1 to 2 | UI tree |
+| Draft quiz with 0 questions | "لا توجد أسئلة في هذا الاختبار بعد، لذلك لا يمكن بدؤه." and a disabled start button | `59` |
+
+Automated: typecheck pass, lint pass (0 warnings), Jest 59 suites / 264 tests pass. New tests: answered-only payload and unanswered positions, start-blocked reasons, score formatting, the start-response cache (shape taken from the real response), and the solve screen (confirmation, one submission on a double press, already-submitted opens the result). Reintroducing three of the defects (cache seeding, no filter of unanswered answers, no in-flight guard) made 4 tests fail; restored, all pass.
+
+Findings:
+- **F-64 (fixed, `784571a`):** the start mutation stored `response.quiz` (a quiz snapshot) as the attempt, so the solve screen crashed on every start. The attempt is now fetched on its own.
+- **F-65 (fixed, `784571a`):** submit sent an entry for every question, and the backend refuses an empty one (400 "Either selected_choice or text_answer must be provided."), so any quiz with an unanswered question could not be submitted.
+- **F-62 (fixed, `784571a`):** start is disabled with a reason for archived, empty and draft quizzes (the backend refuses to start a quiz that is not published).
+- **F-66 (fixed, `b6d22f4`):** "1.00 / 4.00" was displayed "4.00 / 1.00" because the bidirectional algorithm reorders a slash between numbers in an Arabic line. The score is now "1 من 4".
+- **Layout jump (fixed, `b6d22f4`):** the "saved" line moved the buttons down by about 115 px; its height is now reserved.
+- **F-67 (open, backend):** the recommendations on the result are English strings from the backend ("Review the questions you answered incorrectly.") (`57`). Same family as F-52.
+- **F-68 (open, backend):** for a short-answer question the result gives no correct answer (the app shows "غير متاحة"), and grading looks like an exact comparison: "F ma" was marked wrong against the explanation "F = m a" (`58`). Not confirmed in the backend code.
+- **F-69 (open, small):** the gold bar inside each choice card on the solve screen looks like a decorative thread that is wider when selected (`54`); I did not check whether it is intended. The compact result mark shows a green "+" (`58`).
+- **F-55 again:** "ابدأ" only (second word cut) on the disabled start button (`59`).
+- Not verified: the answer text restoring after leaving and returning to a quiz (MOB-P06-002), the timed-quiz countdown and auto-submit, resuming an attempt from the list (MOB-P06-001), "ترك المحاولة", an expired-attempt response, a time-limited quiz, dark and fire themes, large text.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/53`-`59` (quiz solving and results run, `784571a`, `b6d22f4`), `evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
