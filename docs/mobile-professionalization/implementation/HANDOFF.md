@@ -13,7 +13,7 @@ One product decision: how students get a project so they can upload (F-51, D-03)
 ## Next executable steps, in order
 
 1. **Decide the project rule for uploads (F-51, D-03).** The backend requires a project for every source and every folder; the app has no project step, so a student cannot upload. Options: (a) the app creates or picks a project before the first upload or folder, (b) a backend change (B-04) so a subject-scoped upload gets an implicit project. This needs the owner's product decision before MOB-P04-004 and the Library journey can be finished.
-2. **MOB-P02-002 RTL.** Evidence screenshots exist (`evidence/01`, `02`). Implement the single direction strategy in `src/config/rtl.ts`, then re-shoot the same screens.
+2. **MOB-P02-002 RTL: done at `9651977`** (helpers are logical; emulator after-shots `evidence/08`-`11`). Remaining RTL work: inspect directional icons (back, chevrons, arrows), the few physical `left`/`right` offsets in `AppShell`, `CharacterPlaceholder`, `AppHeaderMenu` and `NotificationsScreen`, and mixed Latin/Arabic text in inputs; verify dark and fire themes.
 3. **Shell, tokens, typography** (MOB-P02-001/003/004/005/006/013), then **navigation** (MOB-P01-001..005: remove `CharacterBottomBar`, de-duplicate tab routes; see F-06 evidence).
 4. **Home and Library** as the first representative screens; review on the emulator before propagating.
 5. Phases 05, 06, 07, 08 per [PRIORITIZED_BACKLOG.md](../PRIORITIZED_BACKLOG.md). Wire the upload `onProgress`/`signal` into the form (MOB-P04-002).

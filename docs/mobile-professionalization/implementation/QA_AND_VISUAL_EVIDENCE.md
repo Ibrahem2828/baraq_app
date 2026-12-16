@@ -39,10 +39,30 @@ These are runtime observations on this build, with comparable device settings. T
 | F-53 (new) | The form says "حتى 25MB" while the backend accepts 50 MB | `04-upload-form.png`; `docs/audits/2026-12-14-ai-engineering-audit` | MOB-P04-002 |
 | F-54 (new) | While the emulator had no network, the login attempt failed with the correct Arabic offline message and the offline banner showed; it recovered after networking was enabled | emulator run | none (works) |
 
+## RTL direction fix (F-02, MOB-P02-002): second emulator run, commit `9651977`
+
+Same emulator, same local backend (`ce57fb5`), same test student. App rebuilt from `9651977` in a throwaway worktree. Only layout direction changed in this commit: `src/config/rtl.ts` helpers now return logical values and no longer reverse rows on top of native RTL; text inputs no longer force a physical right alignment.
+
+| Screen | Before (`03b2626`) | After (`9651977`) | Comparable? |
+|---|---|---|---|
+| Onboarding, step 1 | not captured | logo, badge, title and step dots start at the right; step dots run 1, 2, 3 from the right (`08-onboarding-after-rtl.png`) | no baseline |
+| Login | logo, title, subtitle, labels, "forgot password" and field icons at the **left** edge; email icon on the left of the field (`01-login-before.png`) | all of these at the **right** (start) edge; field icon at the right, show-password eye at the left end (`09-login-after-rtl.png`) | **yes** (the before shot also shows an offline banner; network was off) |
+| Home | hero title, logo and stat-card text at the left; first stat card at the left; character bar order khota, fahes, rasheed from the left (`02-home-after-login.png`) | hero title and stat-card labels/values start at the right; first stat card at the right; character bar starts with khota at the right (`10-home-after-rtl.png`) | **yes** |
+| Library | empty state, hero text at the left (`03-library-empty.png`) | hero text and "مجلداتي" heading at the right, "إنشاء مجلد" action at the left end, folder card right-aligned (`11-library-after-rtl.png`) | **no**: the after shot has a seeded folder, the before shot was empty |
+
+Observed, not changed by this commit:
+- The header menu and bell buttons stay at the left end in both builds, and their order flipped (menu now at the far left). The back arrow appears at the right on stacked screens, as expected for RTL.
+- Home hero text still overlaps the artwork, the "Baraq Home" developer chip and the Latin word "Ready" remain (F-08).
+- The character bar still floats over content on every tab (F-06).
+
+Automated: `src/config/__tests__/rtl.test.ts` (4 tests, both `isRTL` values). Whole suite after the change: typecheck pass, lint pass (0 warnings), Jest 40 suites / 164 tests pass.
+
+Not verified for this change: every other screen (about 200 `getDirectionalRow()` call sites were not individually inspected), directional icons (back, chevrons, send arrows), swipe gestures, dark and fire themes, enlarged text, Latin and mixed-text alignment inside inputs other than login, and the first launch after a fresh install on a device whose OS language is not Arabic.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
