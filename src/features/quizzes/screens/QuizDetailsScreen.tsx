@@ -22,6 +22,7 @@ import { spacing } from "../../../theme";
 import { formatMinutes, formatPercentage } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizDetailQuery, useStartQuizAttemptMutation } from "../api/quizzesQueries";
+import { getQuizStartBlockedReason } from "../utils/quizStart";
 import type { DifficultyLevel, QuizStatus, QuizType } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "QuizDetails">;
@@ -88,6 +89,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
   }
 
   const quiz = quizQuery.data;
+  const startBlockedReason = getQuizStartBlockedReason(quiz);
   const difficulty = difficultyMeta[quiz.difficulty_level];
   const type = quizTypeMeta[quiz.quiz_type];
 
@@ -169,7 +171,14 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
           </AppText>
         ) : null}
 
+        {startBlockedReason ? (
+          <AppText color="text.secondary" variant="bodySmall">
+            {startBlockedReason}
+          </AppText>
+        ) : null}
+
         <AppButton
+          disabled={startBlockedReason !== null}
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="play-outline" size={18} />}
           loading={startAttemptMutation.isPending}

@@ -24,34 +24,18 @@ import {
   useSubmitQuizAnswerMutation,
   useSubmitQuizMutation,
 } from "../api/quizzesQueries";
-import type { QuizQuestion, QuestionType, SubmitAnswerRequest } from "../types";
+import type { QuizQuestion, QuestionType } from "../types";
 import { navigateToTab } from "../../../navigation/navigateToTab";
+import {
+  AnswerState,
+  buildSubmitAnswers,
+  emptyAnswerState,
+  getUnansweredPositions,
+  isAnswered,
+  toAnswerPayload,
+} from "../utils/attemptAnswers";
 
 type Props = NativeStackScreenProps<AppStackParamList, "QuizSolve">;
-
-type AnswerState = {
-  question: number;
-  selected_choice: number | null;
-  text_answer: string;
-  dirty: boolean;
-};
-
-const getQuestionAnswerPayload = (
-  question: QuizQuestion,
-  answerState: AnswerState,
-): SubmitAnswerRequest => {
-  if (question.question_type === "short_answer") {
-    return {
-      question: question.id,
-      text_answer: answerState.text_answer,
-    };
-  }
-
-  return {
-    question: question.id,
-    selected_choice: answerState.selected_choice,
-  };
-};
 
 export const QuizSolveScreen = ({ navigation, route }: Props) => {
   const { attemptId } = route.params;
@@ -64,6 +48,8 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
   const autoSubmittedRef = useRef(false);
+  // One submit at a time: a double tap or the timer racing a tap must not send twice.
+  const submittingRef = useRef(false);
   const submitQuizRef = useRef<(isAutoSubmit?: boolean) => Promise<void>>(async () => undefined);
 
   const attempt = attemptQuery.data;
@@ -81,10 +67,9 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
       const savedAnswer = attempt.answers.find((answer) => answer.question === question.id);
 
       nextAnswers[question.id] = {
-        question: question.id,
+        ...emptyAnswerState(question.id),
         selected_choice: savedAnswer?.selected_choice ?? null,
         text_answer: savedAnswer?.text_answer ?? "",
-        dirty: false,
       };
     });
 
@@ -118,12 +103,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
     setAnswersByQuestion((current) => ({
       ...current,
       [questionId]: {
-        ...(current[questionId] ?? {
-          question: questionId,
-          selected_choice: null,
-          text_answer: "",
-          dirty: false,
-        }),
+        ...(current[questionId] ?? emptyAnswerState(questionId)),
         ...partial,
       },
     }));
@@ -136,10 +116,15 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
       return true;
     }
 
+    // Clearing a text answer is not savable (the backend needs a choice or text).
+    if (!isAnswered(question, answerState)) {
+      return true;
+    }
+
     try {
       await saveAnswerMutation.mutateAsync({
         attemptId,
-        payload: getQuestionAnswerPayload(question, answerState),
+        payload: toAnswerPayload(question, answerState),
       });
 
       updateAnswerState(question.id, { dirty: false });
@@ -199,37 +184,37 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
       });
   };
 
-  const handleSubmitQuiz = async (isAutoSubmit = false) => {
-    if (!attempt) {
+  const submitNow = async (isAutoSubmit = false) => {
+    if (!attempt || submittingRef.current) {
       return;
     }
 
-    if (currentQuestion) {
-      const saved = await saveQuestionAnswer(currentQuestion);
-      if (!saved) {
-        return;
-      }
-    }
-
-    const answers = attempt.quiz.questions.map((question) => {
-      const answerState = answersByQuestion[question.id] ?? {
-        question: question.id,
-        selected_choice: null,
-        text_answer: "",
-        dirty: false,
-      };
-
-      return getQuestionAnswerPayload(question, answerState);
-    });
+    submittingRef.current = true;
 
     try {
+      if (currentQuestion) {
+        const saved = await saveQuestionAnswer(currentQuestion);
+        // When time is up the attempt is submitted even if the last save failed.
+        if (!saved && !isAutoSubmit) {
+          return;
+        }
+      }
+
       await submitQuizMutation.mutateAsync({
         attemptId,
-        payload: { answers },
+        payload: { answers: buildSubmitAnswers(attempt.quiz.questions, answersByQuestion) },
       });
 
       navigation.replace("QuizResult", { attemptId });
     } catch (error) {
+      // A repeated or raced submit is refused by the server; if the attempt is
+      // in fact submitted, the student's place is the result, not an error.
+      const refreshed = await attemptQuery.refetch();
+      if (refreshed.data?.status === "submitted") {
+        navigation.replace("QuizResult", { attemptId });
+        return;
+      }
+
       const message =
         error && typeof error === "object" && "message" in error
           ? String(error.message)
@@ -238,10 +223,38 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
       if (isAutoSubmit) {
         autoSubmittedRef.current = false;
       }
+    } finally {
+      submittingRef.current = false;
     }
   };
 
-  submitQuizRef.current = handleSubmitQuiz;
+  const handleSubmitQuiz = () => {
+    if (!attempt) {
+      return;
+    }
+
+    const unanswered = getUnansweredPositions(attempt.quiz.questions, answersByQuestion);
+
+    if (unanswered.length === 0) {
+      void submitNow();
+      return;
+    }
+
+    Alert.alert(
+      "أسئلة بلا إجابة",
+      `لم تجب عن ${unanswered.length} من ${attempt.quiz.questions.length} (الأسئلة: ${unanswered.join("، ")}). تُحسب بلا إجابة بعد التسليم.`,
+      [
+        {
+          text: "راجع الأسئلة",
+          style: "cancel",
+          onPress: () => void moveToQuestion(unanswered[0] - 1),
+        },
+        { text: "سلّم الآن", style: "destructive", onPress: () => void submitNow() },
+      ],
+    );
+  };
+
+  submitQuizRef.current = submitNow;
 
   const confirmAbandon = () => {
     Alert.alert("إنهاء المحاولة", "سيتم اعتبار هذه المحاولة متروكة. هل تريد المتابعة؟", [
@@ -309,12 +322,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
     );
   }
 
-  const currentAnswer = answersByQuestion[currentQuestion.id] ?? {
-    question: currentQuestion.id,
-    selected_choice: null,
-    text_answer: "",
-    dirty: false,
-  };
+  const currentAnswer = answersByQuestion[currentQuestion.id] ?? emptyAnswerState(currentQuestion.id);
 
   const renderChoiceQuestion = (questionType: QuestionType) => (
     <View style={{ gap: spacing.md }}>
@@ -431,7 +439,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           ) : (
             <AppButton
               loading={submitQuizMutation.isPending}
-              onPress={() => void handleSubmitQuiz()}
+              onPress={handleSubmitQuiz}
               rightIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={16} />}
               size="sm"
               title="تسليم"

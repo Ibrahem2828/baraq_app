@@ -58,6 +58,47 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
   const percentage = parsePercentage(result.percentage);
   const isHighScore = percentage >= HIGH_SCORE_THRESHOLD;
 
+  // Mistakes and unanswered questions come first: that is what the student acts on.
+  const needsReview = result.answers.filter((answer) => !answer.is_correct);
+  const answeredCorrectly = result.answers.filter((answer) => answer.is_correct);
+
+  const renderAnswer = (answer: (typeof result.answers)[number]) => {
+    const given = answer.selected_choice?.text ?? (answer.text_answer || null);
+
+    return (
+      <AppCard key={answer.question_id} style={{ gap: spacing.sm }} variant="default">
+        <AppText variant="title" weight="semiBold">
+          {answer.text}
+        </AppText>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
+          <AppIcon
+            color={answer.is_correct ? "semantic.success" : "semantic.error"}
+            name={answer.is_correct ? "checkmark-circle-outline" : "close-circle-outline"}
+            size={16}
+          />
+          <AppText color={answer.is_correct ? "semantic.success" : "semantic.error"} variant="bodySmall">
+            {answer.is_correct ? "إجابة صحيحة" : given ? "إجابة تحتاج مراجعة" : "لم تُجب عن هذا السؤال"}
+          </AppText>
+        </View>
+        {given ? (
+          <AppText color="text.secondary" variant="bodySmall">
+            إجابتك: {given}
+          </AppText>
+        ) : null}
+        {!answer.is_correct ? (
+          <AppText color="text.secondary" variant="bodySmall">
+            الإجابة الصحيحة: {answer.correct_choice?.text ?? "غير متاحة"}
+          </AppText>
+        ) : null}
+        {answer.explanation ? (
+          <AppText color="text.secondary" variant="caption">
+            {answer.explanation}
+          </AppText>
+        ) : null}
+      </AppCard>
+    );
+  };
+
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
@@ -140,37 +181,19 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
           </AppCard>
         ) : null}
 
-        <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader showThread={false} title="مراجعة الأسئلة" />
-          {result.answers.map((answer) => (
-            <AppCard key={answer.question_id} style={{ gap: spacing.sm }} variant="default">
-              <AppText variant="title" weight="semiBold">
-                {answer.text}
-              </AppText>
-              <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-                <AppIcon
-                  color={answer.is_correct ? "semantic.success" : "semantic.error"}
-                  name={answer.is_correct ? "checkmark-circle-outline" : "close-circle-outline"}
-                  size={16}
-                />
-                <AppText color={answer.is_correct ? "semantic.success" : "semantic.error"} variant="bodySmall">
-                  {answer.is_correct ? "إجابة صحيحة" : "إجابة تحتاج مراجعة"}
-                </AppText>
-              </View>
-              <AppText color="text.secondary" variant="bodySmall">
-                إجابتك: {answer.selected_choice?.text ?? answer.text_answer ?? "بدون إجابة"}
-              </AppText>
-              <AppText color="text.secondary" variant="bodySmall">
-                الإجابة الصحيحة: {answer.correct_choice?.text ?? "غير متاحة"}
-              </AppText>
-              {answer.explanation ? (
-                <AppText color="text.secondary" variant="caption">
-                  {answer.explanation}
-                </AppText>
-              ) : null}
-            </AppCard>
-          ))}
-        </View>
+        {needsReview.length > 0 ? (
+          <View style={{ gap: spacing.md }}>
+            <BaraqSectionHeader showThread={false} title={`أسئلة تحتاج مراجعة (${needsReview.length})`} />
+            {needsReview.map((answer) => renderAnswer(answer))}
+          </View>
+        ) : null}
+
+        {answeredCorrectly.length > 0 ? (
+          <View style={{ gap: spacing.md }}>
+            <BaraqSectionHeader showThread={false} title={`إجابات صحيحة (${answeredCorrectly.length})`} />
+            {answeredCorrectly.map((answer) => renderAnswer(answer))}
+          </View>
+        ) : null}
 
         <View style={{ gap: spacing.md }}>
           <AppButton
@@ -178,6 +201,13 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
             leftIcon={<AppIcon color="text.inverse" name="list-outline" size={18} />}
             onPress={() => navigateToTab(navigation, "Quizzes")}
             title="العودة للاختبارات"
+          />
+          <AppButton
+            fullWidth
+            leftIcon={<AppIcon color="brand.primary" name="repeat-outline" size={18} />}
+            onPress={() => navigation.navigate("QuizDetails", { quizId: result.quiz.id })}
+            title="أعد هذا الاختبار"
+            variant="secondary"
           />
           <AppButton
             fullWidth
