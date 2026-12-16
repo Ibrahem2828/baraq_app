@@ -24,6 +24,7 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
+import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import type { UserSubject } from "../../subjects/types";
 import { useCreateQuizMutation } from "../api/quizzesQueries";
@@ -97,7 +98,8 @@ const toOptionalString = (value?: string) => {
   return normalized ? normalized : undefined;
 };
 
-const buildPayload = (values: QuizCreateFormValues): QuizCreateRequest => ({
+const buildPayload = (values: QuizCreateFormValues, project: string): QuizCreateRequest => ({
+  project,
   subject: values.subject,
   title: values.title.trim(),
   description: toOptionalString(values.description),
@@ -119,6 +121,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createQuizMutation = useCreateQuizMutation();
+  const ensureProject = useEnsureProjectMutation();
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
 
   const userSubjects = useMemo(() => userSubjectsQuery.data?.results ?? [], [userSubjectsQuery.data]);
@@ -168,7 +171,10 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const quiz = await createQuizMutation.mutateAsync(buildPayload(values));
+      // The backend refuses a quiz outside a project; the student never has to pick one.
+      const subjectName = userSubjects.find((item) => item.subject.id === values.subject)?.subject.name;
+      const { project } = await ensureProject.mutateAsync({ id: values.subject, name: subjectName });
+      const quiz = await createQuizMutation.mutateAsync(buildPayload(values, project.public_id));
       navigation.replace("QuizDetails", { quizId: quiz.id });
     } catch {
       // Mutation error is rendered below.
@@ -442,16 +448,16 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
             </View>
           </View>
 
-          {createQuizMutation.error ? (
+          {ensureProject.error || createQuizMutation.error ? (
             <AppText color="semantic.error" variant="bodySmall">
-              {createQuizMutation.error.message || "فشل إنشاء الاختبار"}
+              {(ensureProject.error ?? createQuizMutation.error)?.message || "فشل إنشاء الاختبار"}
             </AppText>
           ) : null}
 
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="sparkles-outline" size={18} />}
-            loading={createQuizMutation.isPending}
+            loading={ensureProject.isPending || createQuizMutation.isPending}
             onPress={onSubmit}
             title="إنشاء الاختبار"
           />

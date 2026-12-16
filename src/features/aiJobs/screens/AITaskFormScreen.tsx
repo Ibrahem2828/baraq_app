@@ -98,7 +98,7 @@ const Chips = ({ children }: { children: React.ReactNode }) => (
 
 const FieldError = ({ message }: { message?: string }) =>
   message ? (
-    <AppText accessibilityRole="alert" color="status.error" variant="caption">
+    <AppText accessibilityRole="alert" color="semantic.error" variant="caption">
       {message}
     </AppText>
   ) : null;
@@ -473,7 +473,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         {serverError ? (
           <View accessibilityRole="alert">
             <AppCard style={{ gap: spacing.xs }} variant="muted">
-              <AppText color="status.error" weight="semiBold">
+              <AppText color="semantic.error" weight="semiBold">
                 تعذر إرسال الطلب
               </AppText>
               <AppText color="text.secondary" variant="bodySmall">

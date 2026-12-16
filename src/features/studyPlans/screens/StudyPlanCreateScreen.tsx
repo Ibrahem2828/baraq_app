@@ -25,6 +25,7 @@ import type { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { formatApiDate, isValidApiDate } from "../../../utils/dates";
+import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import type { UserSubject } from "../../subjects/types";
 import { useCreateStudyPlanMutation } from "../api/studyPlansQueries";
@@ -84,7 +85,8 @@ const toOptionalString = (value?: string) => {
   return normalized ? normalized : undefined;
 };
 
-const buildCreatePayload = (values: StudyPlanCreateFormValues): StudyPlanCreateRequest => ({
+const buildCreatePayload = (values: StudyPlanCreateFormValues, project: string): StudyPlanCreateRequest => ({
+  project,
   title: values.title.trim(),
   description: toOptionalString(values.description),
   subject: values.subject,
@@ -105,6 +107,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createMutation = useCreateStudyPlanMutation();
+  const ensureProject = useEnsureProjectMutation();
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
 
   const userSubjects = useMemo(() => userSubjectsQuery.data?.results ?? [], [userSubjectsQuery.data]);
@@ -145,7 +148,10 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const plan = await createMutation.mutateAsync(buildCreatePayload(values));
+      // The backend refuses a plan outside a project; the student never has to pick one.
+      const subjectName = userSubjects.find((item) => item.subject.id === values.subject)?.subject.name;
+      const { project } = await ensureProject.mutateAsync({ id: values.subject, name: subjectName });
+      const plan = await createMutation.mutateAsync(buildCreatePayload(values, project.public_id));
       navigation.replace("StudyPlanDetails", { planId: plan.id });
     } catch {
       // Normalized mutation error is rendered below.
@@ -405,9 +411,9 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
             />
           </View>
 
-          {createMutation.error ? (
+          {ensureProject.error || createMutation.error ? (
             <AppText color="semantic.error" variant="bodySmall">
-              {createMutation.error.message || "فشل إنشاء الخطة"}
+              {(ensureProject.error ?? createMutation.error)?.message || "فشل إنشاء الخطة"}
             </AppText>
           ) : null}
 
@@ -418,7 +424,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
                 <AppIcon color="text.inverse" name="add-circle-outline" size={18} />
               ) : undefined
             }
-            loading={createMutation.isPending}
+            loading={ensureProject.isPending || createMutation.isPending}
             onPress={onSubmit}
             title="إنشاء الخطة"
           />

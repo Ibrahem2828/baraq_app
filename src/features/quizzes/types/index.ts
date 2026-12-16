@@ -84,6 +84,8 @@ export type QuizAttemptQuizSnapshot = {
 };
 
 export type QuizCreateRequest = {
+  /** Public id of the student's project; the backend refuses a quiz without one. */
+  project: string;
   subject: number;
   title: string;
   description?: string;
