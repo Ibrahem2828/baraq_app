@@ -262,10 +262,32 @@ Findings:
 - **F-55 again:** "ابدأ" only (second word cut) on the disabled start button (`59`).
 - Not verified: the answer text restoring after leaving and returning to a quiz (MOB-P06-002), the timed-quiz countdown and auto-submit, resuming an attempt from the list (MOB-P06-001), "ترك المحاولة", an expired-attempt response, a time-limited quiz, dark and fire themes, large text.
 
+## Plans tab, week, details and plan form: twelfth emulator run, commit `149e3cd` plus the task-count fix
+
+Same emulator image and local backend (`ce57fb5`, no AI service). Seeded for `mobile-ready@example.com`: two active plans (2 and 8 tasks, 16-23 December 2026) with tasks on consecutive days, three of them on the 16th. APK built from `149e3cd`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Plans tab before | the hero, two shortcut buttons and a full-screen "تصفية الخطط" block come first; the two plans start about two screens down; the filter chips wrap with "الملغاة" alone on a second line; "البحث الحالي: بدون بحث" and a "مسح البحث" button show with no search | `60`, `61` |
+| Plans tab after | a row "اليوم - 2 من 3 مهام مكتملة · 1 ساعة و45 دقيقة" with a progress bar, then "الأسبوع" and "خطة جديدة", a search field, one line of filter chips (scrolls sideways), and the first plan card is on the first screen | `62` |
+| Week plan | weekday names in Arabic with "17 ديسمبر" instead of the ISO text; all of the day's tasks are listed | `63` |
+| Skip wording | after "تخطي" the task shows "متخطاة" with "إعادة فتح" (it showed "مؤجلة"); `POST /study-tasks/6/skip/` returns 200 | `65`, server log |
+| Plan details | the bottom has only "حذف الخطة": the disabled "تعديل الخطة سيضاف لاحقًا" button is gone | UI tree, `64` |
+| Plan form | each date shows its readable form under the field ("16 ديسمبر 2026"); "شهر" sets the end date to 2027-01-15 and shows "15 يناير 2027" | `66`, UI tree |
+
+Automated: typecheck pass, lint pass (0 warnings), Jest 64 suites / 276 tests pass. New tests: the today line, the plans tab (today row, no "current search" text, plans listed, opening today's tasks), the date-keyed today cache key and that the shared prefix still invalidates it, Arabic-Indic digits (and that a date typed with them passes the date check), the Arabic task-count agreement. The new tests were not run against the old code to prove they fail.
+
+Findings:
+- **F-70 (fixed):** the week screen said "1 مهام" (`63`); counts now agree with the noun (مهمة واحدة / مهمتان / 3 مهام / 11 مهمة). Fixed after the device run; not re-checked on the device.
+- **F-71 (fixed, code and device):** the skip button is "تخطي" but the result label was "مؤجلة" (postponed), in four places.
+- **F-72 (open, small):** on the new plans row, "الأسبوع" and "خطة جديدة" do not share the row's width evenly and leave an empty gap (`62`); the `flex: 1` style does not reach the button's outer view.
+- **F-73 (open):** the plan and task cards show a gold bar above each title (`64`), the same decoration as on the solve screen choices (F-69); not checked whether it is intended.
+- **Not verified (carried from the plan):** the "empty week" navigation (no empty week was seeded), pull-to-refresh on the new tab, the midnight change of the today key, the task details screen, delete-plan navigation, plan filters and search on the device, typing Arabic-Indic digits on the device (unit-tested only; `adb input text` cannot type them), the AI-job route of "خطة جديدة" beyond opening the form, dark and fire themes, large text. MOB-P06-008 (pagination and debounced search) and MOB-P06-011 (recommendations) were not started.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/53`-`59` (quiz solving and results run, `784571a`, `b6d22f4`), `evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/60`-`66` (plans run, `149e3cd`), `evidence/53`-`59` (quiz solving and results run, `784571a`, `b6d22f4`), `evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.

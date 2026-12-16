@@ -1,10 +1,10 @@
 # Handoff / continuation record
 
-Last updated 2026-12-16. Branch `impl/mobile-ui-20261216`, code tip `b6d22f4` + this documentation commit. Tree clean before the docs commit.
+Last updated 2026-12-16. Branch `impl/mobile-ui-20261216`, code tip `149e3cd` + the task-count commit + this documentation commit. Tree clean before the docs commit.
 
 ## Completed IDs
 
-MOB-P03-001, MOB-P03-002, MOB-P03-003 (list contract), MOB-P04-001 (upload transport), MOB-P06-001 (attempt start), MOB-P06-003 (submit safety), MOB-P06-004 (result review, partly: no short-answer key, English recommendations are backend). Verified on an emulator against a local backend; see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md).
+MOB-P03-001, MOB-P03-002, MOB-P03-003 (list contract), MOB-P04-001 (upload transport), MOB-P06-001 (attempt start), MOB-P06-003 (submit safety), MOB-P06-004 (result review, partly: no short-answer key, English recommendations are backend), MOB-P06-006/007/009/010 (in part, plans). Verified on an emulator against a local backend; see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md).
 
 ## Blockers
 
@@ -18,6 +18,7 @@ No product decision blocks the work. D-03 is decided (app-created project, `eacc
 4. **Home: done at `519b134`. Unified AI task form: done at `21798eb`/`bdeb804`; manual quiz and plan forms send a project since `3dc68f8` (F-60).** All verified on the emulator against the local backend (QA run 9). Still open from this area: a finished AI job's result screen and the replace-on-result behaviour (need the AI service or a contract-faithful fixture), a per-code Arabic error copy for credits and disabled capabilities, and whether the live backend (`0a86642`) has the same project rule for manual quizzes and plans.
 5. **Create/detail screens: done at `f971378`** (F-61 compact hero, F-59 compact confirmation, Arabic quiz status; device run 10). F-57 was a wrong finding and is retracted. **Next:** F-62 (quiz with 0 questions offers a start button), F-63 (tab-root header buttons flush with the left edge), the offline banner's double top inset, then the rest of Phase 06 (plan details, MOB-P06-006..011). Then Phases 07 and 08 per [PRIORITIZED_BACKLOG.md](../PRIORITIZED_BACKLOG.md), and the upload `onProgress`/`signal` wiring (MOB-P04-002). F-55 stays open and needs a physical device or another Android version.
 6. **Quiz solving and results: done at `784571a` and `b6d22f4`** (F-64 start crash, F-65 submit with gaps, F-62 start guard, F-66 score order; device run 11). **Next in this area:** answer persistence when leaving the screen (MOB-P06-002), the timer and auto-submit, resuming an attempt from the list, abandon; F-69 (gold bar inside choice cards). Backend-owned: F-67 (English recommendations), F-68 (no short-answer key, exact-match grading).
+7. **Plans tab, week, details, plan form: done at `149e3cd` (+ the task-count fix)** (MOB-P06-006/007/009/010 in part, F-70, F-71; device run 12). **Next in this area:** MOB-P06-008 (pagination, debounced search), MOB-P06-011 (recommendations), the task details screen, an empty week and pull-to-refresh on the new tab on a device, F-72 (button row widths) and F-73 (gold bar on cards). Then Phases 07 and 08.
 
 ## Device-run recipe (worked on 2026-12-16)
 

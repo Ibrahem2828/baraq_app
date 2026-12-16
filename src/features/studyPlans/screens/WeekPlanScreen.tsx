@@ -27,6 +27,7 @@ import { formatMinutes } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useWeekPlanQuery } from "../api/studyPlansQueries";
 import type { StudyTaskStatus } from "../types";
+import { formatTaskCount } from "../utils/taskCount";
 
 type Props = NativeStackScreenProps<AppStackParamList, "WeekPlan">;
 
@@ -153,7 +154,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
 
                 <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
                   <AppText color="text.secondary" variant="bodySmall">
-                    {day.summary.total_tasks} مهام
+                    {formatTaskCount(day.summary.total_tasks)}
                   </AppText>
                   <AppText color="text.secondary" variant="bodySmall">
                     {day.summary.completed_tasks} مكتملة

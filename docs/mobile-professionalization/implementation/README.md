@@ -21,6 +21,7 @@ Branch `impl/mobile-ui-20261216`, cut from `docs/mobile-plan-20261215` (`1e18b8d
 | `94ed701` | – | Lint rule in the new tests | – |
 | `519b134` | MOB-P01-006 | Home rebuilt in the plan's priority order (new vs returning student, today's tasks with done/skip, continue, Rasheed advice, quick links); stat cards, hero and English badge removed | `homeState.test.ts` (6 tests); emulator run 8 |
 | `4c82917` | MOB-P01-003 (part), 004, 005, 008, 009 (part) | `navigateToTab`, five duplicate stack routes removed, Khota/Fahes/CharactersHub screens retired, slim header menu, tab Back, replace-on-result | typecheck, lint, Jest 49 suites / 221 tests; emulator run for tabs, Back and the header menu (not for replace-on-result) |
+| `149e3cd` + the task-count fix | MOB-P06-006 (part), 007 (part), 009 (part), 010, F-71, F-70 | Plans tab shows today and the plans first; week screen with readable dates and all tasks; "متخطاة" wording; plan details without developer text or the dead button; today's plan cached per date; plan form with readable dates, Arabic digits and duration buttons | unit (new tests) and device (run 12) |
 | `784571a` | F-64, F-65, F-62, MOB-P06-001/003/004 | Start no longer crashes the solve screen; submit sends only answered questions after a confirmation, one at a time; start is disabled with a reason for draft/archived/empty quizzes; result review lists mistakes first and offers a retake | unit (new tests mutation-checked) and device (run 11) |
 | `b6d22f4` | F-66 | Score reads "1 من 4" (was reordered to "4.00 / 1.00"); compact result header; the solve screen's "saved" line no longer moves the buttons | unit and device (run 11) |
 | `f971378` | F-61, F-59 | Character hero is an 88 dp picture beside the name; compact success confirmation is one small card; quiz status shown in Arabic | unit (3 tests) and device (run 10) |
@@ -32,7 +33,7 @@ Branch `impl/mobile-ui-20261216`, cut from `docs/mobile-plan-20261215` (`1e18b8d
 | `eacc1cf` | F-51, D-03, MOB-P04-003 | `ensureProjectForSubject()` finds or creates the student's project before a folder or upload; folder creation and the upload form use it; the multipart body carries `project` | 6 helper tests + 1 transport test; emulator run with a student who had no project, see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md) |
 | `9651977` | F-02, MOB-P02-002 | Direction helpers in `src/config/rtl.ts` are logical (row, auto, paddingStart/End, Start/End radii); native RTL does the mirroring; text inputs drop the forced physical right alignment | `src/config/__tests__/rtl.test.ts`; emulator before/after on login and Home, see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md) |
 
-After these commits: typecheck pass, lint pass (0 warnings), Jest 59 suites / 264 tests pass.
+After these commits: typecheck pass, lint pass (0 warnings), Jest 64 suites / 276 tests pass.
 
 ## Verified on an emulator (2026-12-16)
 

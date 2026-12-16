@@ -91,6 +91,12 @@ tab screens by those names, which pushed a headerless duplicate without the tab 
 - **Result:** the score and percentage are in a compact card on the first screen; "أسئلة تحتاج مراجعة" (wrong and unanswered) comes first, correct answers after; the correct answer is shown only where the student was wrong; a retake button opens the quiz details. The score is written "1 من 4", because a slash between numbers is reordered in an Arabic line.
 - **Not decided / open:** answer persistence across leaving the screen (MOB-P06-002), timer behaviour, backend-owned English recommendations and the missing short-answer key (F-67, F-68).
 
+## 2f. The plans tab opens on today and the plans (MOB-P06-006/007/009/010) - unit, device
+
+- **Before:** a hero, shortcuts and a filter block of a full screen came before the first plan; "البحث الحالي: بدون بحث" and a clear-search button showed with no search; skipped tasks read "مؤجلة" under a "تخطي" button; the week screen showed raw dates and "1 مهام"; plan details carried developer wording ("الباك") and a disabled "edit later" button; dates were typed as `YYYY-MM-DD` only.
+- **Now:** the tab starts with a row for today (done of total, planned time, a progress bar) that opens today's tasks, then the week and new-plan buttons, a search field and one line of filter chips, then the plans. No hero on this tab; the character identity is in the tab and the screens it opens. Skipped tasks are "متخطاة". The week screen shows readable dates, every task of a day, and keeps its week buttons when a week is empty. Plan details drop the developer text and the dead button and tolerate an unknown status, difficulty or a missing subject. Today's plan is cached per local date. The plan form shows each date in words, accepts Arabic-Indic digits and has week / two weeks / month buttons for the end date.
+- **Not decided:** a real date picker (needs a native module and a rebuild; the buttons and the readable date were chosen instead), pagination and debounced search (MOB-P06-008), whether list tab roots elsewhere should drop their hero too.
+
 ## 3. Right-to-left: native RTL only (F-02, MOB-P02-002) - device, unit
 
 `App.tsx` forces native RTL, so React Native already mirrors `row`, flex alignment and start/end props.
