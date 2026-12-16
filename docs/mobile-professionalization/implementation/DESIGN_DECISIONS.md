@@ -80,6 +80,32 @@ the product requirement is that enlarged text lays out flexibly.
 
 **Text is clipped on Android (F-55, device).** Content-sized Arabic labels lose their second word: the login field label shows "كلمة" instead of "كلمة المرور" (`evidence/21`), the first theme chip showed "حسب" for "حسب الجهاز" (`evidence/24`), and two full-width buttons on source details wrapped "معالجة المصدر" and "حذف المصدر" onto two lines (`evidence/20`). The accessibility tree reports the full text with a box about 10-15% narrower than the text needs, so the box is measured too small for the glyphs that are drawn. All affected labels are medium or semi-bold weights of the platform font; the bundled typeface decision below is the intended fix because it gives the measurer and the renderer the same font. The new chip label was shortened to one word so the feature does not ship visibly clipped; the underlying defect is not fixed.
 
-**Typeface (D-04) is still open.** The app uses the platform sans-serif. Bundling IBM Plex Sans Arabic or
-Noto Sans Arabic (both SIL Open Font License) needs the font files to be downloaded into the repository; that
-has not been done and is waiting for approval of the exact source and files.
+**Typeface (D-04): IBM Plex Sans Arabic, bundled (commit `0b139a7`).** Four files (Regular, Medium, SemiBold,
+Bold; 236-247 KB each, about 970 KB in total) were downloaded with the owner's approval from the `google/fonts`
+repository (`ofl/ibmplexsansarabic`) into `assets/fonts/`, together with its SIL Open Font License 1.1 text
+(`OFL-IBMPlexSansArabic.txt`). Each weight is its own font family registered in `src/config/fonts.ts`, and `AppText`
+sets `fontWeight: "normal"` on top of the family so Android never synthesises a bold on a bold file. Device result:
+the login, Home and Account screens render in the new face with correct shaping and diacritics
+(`evidence/26`-`28`). Not checked: Arabic numerals and Arabic/Latin mixes beyond the file names and dates already
+on screen, and how the face looks in the dark and fire themes.
+
+**The font did not fix F-55.** The bundled face was the first thing tried, on the guess that the measure and the
+renderer were using different fonts. They were not: with the font in place the login label is still "كلمة"
+(`evidence/26`). Six more single-variable experiments followed, each built only in a throwaway copy and run on the
+same screens (login label, "رفع مصدر" button and link, source-details buttons). None of them changed the result:
+
+| Variable changed (throwaway build only) | Result |
+|---|---|
+| Entrance animation (`FadeInView`) replaced by a plain `View` | still wraps (`evidence/29`) |
+| `writingDirection: "rtl"` removed from `AppText` | still clipped |
+| `textBreakStrategy="simple"` and `android_hyphenationFrequency="none"` | still clipped |
+| Every `AppText` forced to the Regular family | still clipped (the box got narrower, as expected) |
+| `lineHeight` and `letterSpacing` removed from `AppText` | still clipped |
+
+What is established: the accessibility tree gives the right text and a box about as wide as the whole string, but the
+second word is not drawn (a one-line box) or wraps to a second line (a two-line box). It only affects text whose width
+comes from its own content (labels beside icons, buttons that are not full width), never text that fills a column.
+What is not established: the cause. The next things to try are the same screens on a physical device and on another
+Android version, to separate an emulator or Android 15 problem from a React Native 0.81 new-architecture text
+measuring problem, and a reproduction with a bare `Text` in a row in a scratch app. Until then the defect is open and
+the one-word theme chip is a workaround, not a fix.

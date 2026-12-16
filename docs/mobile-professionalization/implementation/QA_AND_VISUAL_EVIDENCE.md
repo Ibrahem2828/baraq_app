@@ -121,10 +121,28 @@ Automated at this commit: typecheck pass, lint pass (0 warnings), Jest 47 suites
 
 Not verified in this run: the dark theme beyond Home, the fire theme, enlarged text, hardware back, and the Plans, Quizzes tabs. The WCAG figures in DESIGN_DECISIONS are computed from the token values, not measured on screen.
 
+## Bundled typeface and the F-55 experiments: sixth emulator run
+
+Same emulator and local backend (backend `ce57fb5`), fresh install, student `mobile-fresh` (local test account). Build one is the app exactly as committed at `0b139a7`; builds two to six are throwaway copies with one change each (see DESIGN_DECISIONS section 6). All are local debug-style builds with cleartext HTTP to the host loopback, none was distributed. The first full build from a fresh copy took 2 h 10 min on this machine; later incremental builds took about a minute.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Bundled IBM Plex Sans Arabic loads and renders (login, Home, Account) | yes, shaping and diacritics correct | `26`, `27`, `28` |
+| Theme chip "تلقائي" (one word) shows in full | yes | `28` |
+| Login label "كلمة المرور" | **still shows "كلمة"** with the new font | `26` |
+| Source-details buttons with the entrance animation off | **still wrap to two lines** | `29` |
+| `writingDirection`, break strategy, hyphenation, weight, `lineHeight`, `letterSpacing` | none of them changes the clipping | table in DESIGN_DECISIONS section 6 |
+
+Findings and status:
+- **F-55 is open.** Six hypotheses were tested and rejected; the cause is unknown. This is an emulator observation (Android 15, software-rendered); nothing has been seen on a physical device.
+- Home dark-theme hero legibility (F-58) and F-08 are unchanged and visible in `27`.
+
+Automated at `0b139a7`: typecheck pass, lint pass (0 warnings), Jest 48 suites / 213 tests pass (new: bundled font registration).
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
