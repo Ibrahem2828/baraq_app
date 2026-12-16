@@ -6,7 +6,7 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 
 | Tab | Screen | Device status | Unit test |
 |---|---|---|---|
-| Home (tab) | `HomeScreen` | Device-viewed in every run, light theme and device-dark. States seen: loaded with zero data. Not seen: loading, error, offline. Evidence 22, 25, 27 | none on the screen itself |
+| Home (tab) | `HomeScreen` | Rebuilt at `519b134`; device-exercised in run 8. States seen: new student, returning student with two tasks, task completed from Home, light and dark. Not seen: loading, the error/retry state, offline, the "continue" card (no in-progress quiz or active job existed), a real Rasheed advice card. Evidence 33-37 | `homeState.test.ts` (first-use only when counts are known zero; greeting) |
 | Plans (tab) | `StudyPlansScreen` | Device-viewed in run 7: hero, create button, new Today and Week buttons. Evidence 30. Plan list and empty/error states not seen | none on the screen itself |
 | Quizzes (tab) | `QuizListScreen` | Tab label verified ("اختباراتي"); the screen itself was not opened | none on the screen itself |
 | Library (tab) | `SourcesScreen` | Device-viewed in runs 3-7: empty, folder with sources, upload entry. Evidence 23. F-55 on the upload link | none on the screen itself |

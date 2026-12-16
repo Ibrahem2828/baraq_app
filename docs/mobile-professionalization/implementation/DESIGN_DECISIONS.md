@@ -53,6 +53,19 @@ tab screens by those names, which pushed a headerless duplicate without the tab 
   that separates deferred Kholasa and Sada route types. `AccountDeletion` is typed but not registered and was left
   alone because its contract is incomplete. Deep links are unchanged: only the password-reset link exists.
 
+## 2b. Home shows the next useful action (MOB-P01-006) - unit, device
+
+- **Before:** a hero with text over artwork, four stat cards (zeros while loading or on error), four character cards with 2-3 buttons each. The first screen held no task and no next step.
+- **Now:** a one-row greeting, then by state:
+  - *new student* (both plan and quiz counts known to be 0): a three-step explainer with one primary button "ارفع أول ملف دراسي", and a Rasheed note that advice comes after the first quiz;
+  - *returning student*: "اليوم" (up to 3 tasks, done/skip/reopen as before), "تابع" (an in-progress quiz attempt, or the newest AI job the server says is still running), "نصيحة رشيد" (the newest recommendation, or an empty note), and four quick buttons.
+  - The profile and subjects nudges are one small card above everything, shown only when needed.
+- **Why counts decide "new":** `resolveHomeMode` returns `loading` or `unknown` when a request is pending or failed. A failed request therefore shows a retry state instead of the first-use screen or a zero (the old stat cards showed 0 on error).
+- **Removed:** the stat cards, the character cards, the hero, the English "Baraq Home" badge. `StatCard` and `FeatureCard` remain exported but unused on Home.
+- **Data used (no new endpoints):** `useStudyPlansQuery`, `useQuizzesQuery`, `useQuizAttemptsQuery({status:"in_progress"})`, `useRecommendationsQuery`, `useTodayPlanQuery`, and the locally tracked AI job ids (`useLatestActiveAIJob`, which re-reads the job from the server and hides finished ones).
+- **Device result (run 8, emulator, local backend):** new-student view fits one screen; returning view shows two seeded tasks in the first viewport and marking one done updates its badge to "مكتملة" with "إعادة فتح" (real PATCH to the local backend); the upload button opens "رفع مصدر" and Back returns to Home; dark theme has readable text everywhere (`evidence/33`-`37`).
+- **Not exercised:** the continue card, a real advice card, the loading/error/offline states, 1.3x text.
+
 ## 3. Right-to-left: native RTL only (F-02, MOB-P02-002) - device, unit
 
 `App.tsx` forces native RTL, so React Native already mirrors `row`, flex alignment and start/end props.

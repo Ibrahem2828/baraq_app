@@ -135,7 +135,7 @@ Same emulator and local backend (backend `ce57fb5`), fresh install, student `mob
 
 Findings and status:
 - **F-55 is open.** Six hypotheses were tested and rejected; the cause is unknown. This is an emulator observation (Android 15, software-rendered); nothing has been seen on a physical device.
-- Home dark-theme hero legibility (F-58) and F-08 are unchanged and visible in `27`.
+- Home dark-theme hero legibility (F-58) and F-08 were fixed by the Home rebuild (`519b134`); the white boxes around character art remain.
 
 Automated at `0b139a7`: typecheck pass, lint pass (0 warnings), Jest 48 suites / 213 tests pass (new: bundled font registration).
 
@@ -161,10 +161,32 @@ Automated at `4c82917`: typecheck pass, lint pass (0 warnings), Jest 49 suites /
 
 Not exercised on device: replace-on-result after an AI job, the Quizzes tab content, `navigateToTab` from the source and folder delete flows, the other 40 stack routes (see SCREEN_ACCEPTANCE_MATRIX.md).
 
+## Home rebuild: eighth emulator run, commit `519b134`
+
+Same emulator image and local backend (`ce57fb5`). The APK was rebuilt from a fresh worktree; the first attempt failed because my manifest edit duplicated `usesCleartextTraffic` (the copied manifest already declares it `false`; flip it to `true` instead), the second built in 3 min 19 s. Synthetic data only: a plan "مراجعة الفيزياء" with two tasks for `mobile-ready` (seeded in the local database); `mobile-fresh` has no plan or quiz.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Returning student, first viewport | greeting, "لديك 2 من المهام اليوم", both tasks with إكمال/تخطي visible without scrolling | `33` |
+| Scrolled to the end | Rasheed empty note, four quick buttons, last button fully above the tab bar (no clipped band) | `34` |
+| Complete a task from Home | local backend accepted it; badge became "مكتملة", button "إعادة فتح" | `35` |
+| Dark theme (device night mode), returning | all text readable; the old unreadable hero is gone | `36` |
+| New student (no plan, no quiz), dark | one screen: explainer, primary "ارفع أول ملف دراسي", Rasheed note | `37` |
+| Primary button | opens "رفع مصدر"; Back returns to Home | UI tree |
+
+Automated: typecheck pass, lint pass (0 warnings), Jest 50 suites / 227 tests pass (6 new in `homeState.test.ts`). The screen itself has no render test.
+
+New findings:
+- **F-59:** the "تم تحديث المهمة" success card (`AppSuccessState`) is about 650 px tall with a large character image, so after one tap the tasks are pushed below the fold (`35`). It should become a one-line confirmation.
+- **F-58 (changed):** the unreadable hero text is gone with the hero. What remains is that the character PNGs have opaque white backgrounds, so they sit in white boxes on dark cards (`36`, `37`); that needs transparent artwork, not code.
+- The greeting uses the first word of the full name, so the seeded names show as "Ready" and "Fresh"; real accounts will show their own names.
+
+Not exercised: the continue card (no in-progress quiz or running job existed), a real Rasheed advice card, loading/error/offline on Home, large text, the fire theme.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
