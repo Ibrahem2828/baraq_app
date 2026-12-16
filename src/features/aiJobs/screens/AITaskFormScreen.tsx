@@ -110,7 +110,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
   const { colors } = useAppTheme();
   const text = copy[character];
   const subjectsQuery = useUserSubjectsQuery({ page_size: 100 });
-  const sourcesQuery = useStudentSourcesQuery({ status: "ready", page_size: 100, ordering: "-created_at" });
+  const sourcesQuery = useStudentSourcesQuery({ page_size: 100, ordering: "-created_at" });
   const folderQuery = useSourceCollectionQuery(collectionId);
   const createMutation = useCreateAIJobMutation();
   const ensureProject = useEnsureProjectMutation();
@@ -126,7 +126,12 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
     navigation.setOptions({ title: text.title });
   }, [navigation, text.title]);
 
-  const sources = useMemo(() => sourcesQuery.data?.results ?? [], [sourcesQuery.data?.results]);
+  // The backend accepts "uploaded" (every non-text file stays there once stored) and "ready"; only files still
+  // being processed or that failed are refused, so those are the ones left out.
+  const sources = useMemo(
+    () => (sourcesQuery.data?.results ?? []).filter((item) => item.status === "ready" || item.status === "uploaded"),
+    [sourcesQuery.data?.results],
+  );
   const userSubjects = useMemo(() => subjectsQuery.data?.results ?? [], [subjectsQuery.data?.results]);
   const lockedFolder = collectionId !== undefined;
 

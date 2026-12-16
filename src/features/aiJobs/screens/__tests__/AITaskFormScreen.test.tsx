@@ -7,7 +7,9 @@ const mockCreate = jest.fn();
 const mockEnsure = jest.fn();
 const sources = [
   { id: 7, title: "ملف الفيزياء", subject: 4, subject_name: "الفيزياء", status: "ready" },
-  { id: 8, title: "ملف الكيمياء", subject: 5, subject_name: "الكيمياء", status: "ready" },
+  { id: 8, title: "ملف الكيمياء", subject: 5, subject_name: "الكيمياء", status: "uploaded" },
+  { id: 9, title: "قيد المعالجة", subject: 5, subject_name: "الكيمياء", status: "processing" },
+  { id: 10, title: "ملف فاشل", subject: 5, subject_name: "الكيمياء", status: "failed" },
 ];
 
 jest.mock("../../../../components/layout", () => ({
@@ -76,6 +78,14 @@ it("sends one request for a preselected file even when the button is pressed twi
 
   await act(async () => finish({ public_id: "job-1" }));
   expect(navigation.replace).toHaveBeenCalledWith("AIJobProgress", { jobId: "job-1", label: "اختبار من ملفاتك" });
+});
+
+it("lists uploaded and ready files but not ones still processing or failed", () => {
+  const screen = renderForm({ character: "fahes" });
+  expect(screen.getByRole("checkbox", { name: "ملف الفيزياء" })).toBeTruthy();
+  expect(screen.getByRole("checkbox", { name: "ملف الكيمياء" })).toBeTruthy();
+  expect(screen.queryByRole("checkbox", { name: "قيد المعالجة" })).toBeNull();
+  expect(screen.queryByRole("checkbox", { name: "ملف فاشل" })).toBeNull();
 });
 
 it("sends several chosen files as source_ids", async () => {
