@@ -56,6 +56,8 @@ export const AppShell = ({
       }}
     >
       <AppScreen
+        // The shell animates its own content below; AppScreen must not add a second entrance.
+        animate={false}
         backgroundColor={resolvedBackground}
         contentContainerStyle={[{ paddingBottom: spacing["2xl"] }, contentContainerStyle]}
         padding={padding}

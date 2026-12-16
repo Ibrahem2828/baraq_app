@@ -11,9 +11,10 @@ import { themeModeOptions, useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import type { AppThemeMode } from "../../../theme/themes";
+import type { ThemePreference } from "../../../store/themeStore";
 
-const themeModeIcons: Record<AppThemeMode, React.ComponentProps<typeof AppIcon>["name"]> = {
+const themeModeIcons: Record<ThemePreference, React.ComponentProps<typeof AppIcon>["name"]> = {
+  system: "phone-portrait-outline",
   light: "sunny-outline",
   dark: "moon-outline",
   fire: "flame-outline",
@@ -23,7 +24,7 @@ type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
 export const SettingsScreen = ({ navigation }: Props) => {
   const { logout } = useAuth();
-  const { mode, setMode } = useAppTheme();
+  const { preference, setPreference } = useAppTheme();
 
   const confirmLogout = () =>
     Alert.alert("هل تريد تسجيل الخروج؟", "ستُحذف بيانات الجلسة من هذا الجهاز.", [
@@ -57,13 +58,13 @@ export const SettingsScreen = ({ navigation }: Props) => {
                 label={option.label}
                 leftIcon={
                   <AppIcon
-                    color={mode === option.value ? "brand.primary" : "text.secondary"}
+                    color={preference === option.value ? "brand.primary" : "text.secondary"}
                     name={themeModeIcons[option.value]}
                     size={16}
                   />
                 }
-                onPress={() => setMode(option.value)}
-                selected={mode === option.value}
+                onPress={() => setPreference(option.value)}
+                selected={preference === option.value}
               />
             ))}
           </View>

@@ -2,6 +2,7 @@ import React, { Component, type ErrorInfo, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { reportError } from "../../services/observability";
+import { appThemes } from "../../theme/themes";
 import { AppButton, AppText } from "../ui";
 
 type Props = {
@@ -62,7 +63,8 @@ export class AppErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
-    backgroundColor: "#F8FAFF",
+    // Rendered outside the theme provider, so it reads the light palette directly.
+    backgroundColor: appThemes.light.colors.surface.background,
     flex: 1,
     justifyContent: "center",
     padding: 24,

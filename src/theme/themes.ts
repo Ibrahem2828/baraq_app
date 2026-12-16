@@ -109,16 +109,18 @@ const lightThemeColors: AppThemeColors = {
     scrim: "rgba(6,11,22,0.30)",
   },
   text: {
+    // Light-theme text tokens are tuned to WCAG AA (4.5:1) on background, card and muted surfaces;
+    // themeContrast.test.ts fails if an edit breaks that. `disabled` is exempt from AA.
     primary: "#17233B",
-    secondary: "#6B7280",
-    muted: "#8A95A8",
+    secondary: "#4B5565",
+    muted: "#5B6577",
     inverse: "#FFFFFF",
-    disabled: "#AEB9CC",
+    disabled: "#7C879B",
   },
   characters: {
     khota: "#C92A35",
     fahes: "#1B8EF3",
-    kholasa: "#EF6AA5",
+    kholasa: "#D6417F",
     rasheed: "#1FA463",
     sada: "#7B3FF2",
   },

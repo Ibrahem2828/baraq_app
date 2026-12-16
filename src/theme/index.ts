@@ -7,6 +7,7 @@ import { appThemes } from "./themes";
 import { typography } from "./typography";
 
 export * from "./colors";
+export * from "./contrast";
 export * from "./motion";
 export * from "./radius";
 export * from "./shadows";
