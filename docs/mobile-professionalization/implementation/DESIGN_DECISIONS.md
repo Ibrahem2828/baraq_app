@@ -66,6 +66,16 @@ tab screens by those names, which pushed a headerless duplicate without the tab 
 - **Device result (run 8, emulator, local backend):** new-student view fits one screen; returning view shows two seeded tasks in the first viewport and marking one done updates its badge to "مكتملة" with "إعادة فتح" (real PATCH to the local backend); the upload button opens "رفع مصدر" and Back returns to Home; dark theme has readable text everywhere (`evidence/33`-`37`).
 - **Not exercised:** the continue card, a real advice card, the loading/error/offline states, 1.3x text.
 
+## 2c. One form per AI task, one place to start it (MOB-P01-007) - unit, device
+
+- **Before:** a student could start a quiz or a plan in four ways (character screen, source screen, folder screen, the manual create forms) and each behaved differently. The source and folder screens created the AI job directly, with no input at all, and the manual create forms carried a "generation type" selector whose AI choice the backend cannot serve: `POST /study-plans` with `generation_type: "ai"` is always rejected, and `POST /quizzes` accepts it but nothing ever generates the questions.
+- **Now:** `AITaskForm` (route params: character, optional source or folder) is the single place to start a Fahes, Khota or Rasheed job. Every entry point opens it; a source or folder only pre-fills its scope. Kholasa and Sada keep their direct path because they stay gated.
+- **Scope rules follow the backend:** one folder sends `collection`; one file sends `source`; several files send `source_ids` (they are mutually exclusive); a project is sent only when there is no file or folder, and it is found or created from the subject by the same helper as the first upload (D-03), so the student never meets the word "project".
+- **Fields per character, only what the backend accepts:** Fahes: count 3-50, question types, difficulty, topic, instructions. Khota: subject, plan length (week, two weeks, month, mapped to an end date), daily minutes, session minutes. Rasheed: an optional goal. Limits and validation messages are in one tested module (`taskPayload.ts`).
+- **Files offered:** `ready` and `uploaded`. Non-text files stay `uploaded` once stored and the backend accepts them; filtering on `ready` alone hides every PDF.
+- **Manual forms:** the AI selector was removed. A line says the form is manual and a button leads to the AI form. Manual quiz and plan creation now send the student's project (see QA run 9: before this they got a 400).
+- **Honest limits:** no progress percentage is invented; the screen after submit is the existing job progress screen. A completed job's result screen was not exercised because the local AI service is not running.
+
 ## 3. Right-to-left: native RTL only (F-02, MOB-P02-002) - device, unit
 
 `App.tsx` forces native RTL, so React Native already mirrors `row`, flex alignment and start/end props.

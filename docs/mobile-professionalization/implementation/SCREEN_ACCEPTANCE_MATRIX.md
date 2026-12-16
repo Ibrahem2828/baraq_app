@@ -1,6 +1,6 @@
 # Screen acceptance matrix
 
-Generated from the routes registered in `src/navigation/AppNavigator.tsx` at commit `4c82917` plus the five tab roots. **Status words:** *device-exercised* = the main action was performed on the emulator; *device-viewed* = the screen was seen but not every state or action; *not run on device* = nothing was observed. A row is not accepted until its loading, empty, error, offline and permission states are checked, so no row here is marked accepted. Auth screens (login, register, verification, password reset) live in `AuthNavigator`; login was exercised on device, the rest were not.
+Generated from the routes registered in `src/navigation/AppNavigator.tsx` at commit `4c82917`, updated for `3dc68f8` (adds `AITaskForm`) plus the five tab roots. **Status words:** *device-exercised* = the main action was performed on the emulator; *device-viewed* = the screen was seen but not every state or action; *not run on device* = nothing was observed. A row is not accepted until its loading, empty, error, offline and permission states are checked, so no row here is marked accepted. Auth screens (login, register, verification, password reset) live in `AuthNavigator`; login was exercised on device, the rest were not.
 
 ## Tab roots
 
@@ -12,7 +12,7 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | Library (tab) | `SourcesScreen` | Device-viewed in runs 3-7: empty, folder with sources, upload entry. Evidence 23. F-55 on the upload link | none on the screen itself |
 | Account (tab) | `SettingsScreen` | Device-viewed: theme chips and account list. Evidence 24, 28 | none on the screen itself |
 
-## Stack routes (46 registered, 6 behind feature flags)
+## Stack routes (47 registered, 6 behind feature flags)
 
 | Route | Screen | Device status | Unit test |
 |---|---|---|---|
@@ -27,8 +27,9 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | `TranscriptionDetails` | `TranscriptionDetailsScreen` | Gated off in student V1.0.1; not reachable | none on the screen itself |
 | `SourceUpload` | `SourceUploadScreen` | Device-exercised (real multipart upload, run 3). Evidence 14-16 | none on the screen itself |
 | `SourceDetails` | `SourceDetailsScreen` | Device-viewed (runs 4-6). Evidence 20, 29. F-55 wrapping on two buttons | none on the screen itself |
-| `SourceUse` | `SourceUseScreen` | Not run on device | none on the screen itself |
-| `AIJobProgress` | `AIJobProgressScreen` | Not run on device | none on the screen itself |
+| `SourceUse` | `SourceUseScreen` | Opens `AITaskForm` for Fahes, Khota and Rasheed (code and unit); the folder equivalent was run on device (evidence 43, 44) | none on the screen itself |
+| `AIJobProgress` | `AIJobProgressScreen` | Device-viewed after a queued job (run 9). Evidence 41. A finished job was not exercised (no AI service) | none on the screen itself |
+| `AITaskForm` | `AITaskFormScreen` | Device-exercised (run 9): Fahes with and without a file, Khota with a subject, folder-first; one job stored per submit. Evidence 38-44. Result screen after a finished job not run; button label cut by F-55 (39) | 6 tests in `AITaskFormScreen.test.tsx`, 17 in `taskPayload.test.ts` |
 | `Recommendations` | `RecommendationsScreen` | Not run on device | none on the screen itself |
 | `RecommendationDetails` | `RecommendationDetailsScreen` | Not run on device | none on the screen itself |
 | `Subscription` | `SubscriptionScreen` | Not run on device | none on the screen itself |
@@ -40,7 +41,7 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | `CollectionCreate` | `CollectionCreateScreen` | Device-exercised (folder created, run 3) | none on the screen itself |
 | `CollectionDetails` | `CollectionDetailsScreen` | Device-viewed once in run 7, no stored screenshot | none on the screen itself |
 | `CollectionEdit` | `CollectionEditScreen` | Not run on device | none on the screen itself |
-| `CollectionUse` | `CollectionUseScreen` | Not run on device | none on the screen itself |
+| `CollectionUse` | `CollectionUseScreen` | Device-exercised (run 9). Evidence 43. Buttons lead to `AITaskForm` with the folder locked | none on the screen itself |
 | `Projects` | `ProjectsScreen` | Not run on device | none on the screen itself |
 | `ProjectCreate` | `ProjectCreateScreen` | Not run on device | none on the screen itself |
 | `ProjectDetails` | `ProjectDetailsScreen` | Not run on device | none on the screen itself |
@@ -49,10 +50,10 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | `SubjectsSelection` | `SubjectsSelectionScreen` | Device-exercised: save returns to the Home tab, one Back leaves the app. Evidence 31 | none on the screen itself |
 | `TodayTasks` | `TodayTasksScreen` | Reached from the Plans tab button (not opened on device) | none on the screen itself |
 | `WeekPlan` | `WeekPlanScreen` | Reached from the Plans tab button (not opened on device) | none on the screen itself |
-| `StudyPlanCreate` | `StudyPlanCreateScreen` | Not run on device | none on the screen itself |
+| `StudyPlanCreate` | `StudyPlanCreateScreen` | Device-exercised (run 9): manual plan created (201). Evidence 48. Large hero (F-61) | none on the screen itself |
 | `StudyPlanDetails` | `StudyPlanDetailsScreen` | Not run on device | none on the screen itself |
 | `StudyTaskDetails` | `StudyTaskDetailsScreen` | Not run on device | none on the screen itself |
-| `QuizCreate` | `QuizCreateScreen` | Not run on device | none on the screen itself |
+| `QuizCreate` | `QuizCreateScreen` | Device-exercised (run 9): 400 before the project fix, 201 after. Evidence 45-47. Large hero (F-61), F-55 on two labels | none on the screen itself |
 | `QuizDetails` | `QuizDetailsScreen` | Not run on device | none on the screen itself |
 | `QuizSolve` | `QuizSolveScreen` | Not run on device | none on the screen itself |
 | `QuizResult` | `QuizResultScreen` | Not run on device | none on the screen itself |

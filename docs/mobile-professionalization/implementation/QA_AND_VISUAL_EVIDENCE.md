@@ -183,10 +183,37 @@ New findings:
 
 Not exercised: the continue card (no in-progress quiz or running job existed), a real Rasheed advice card, loading/error/offline on Home, large text, the fire theme.
 
+## Unified AI task form and manual create forms: ninth emulator run, commits `21798eb`, `bdeb804`, `3dc68f8`
+
+Same emulator image, local backend (`ce57fb5`, AI service not running) and disposable accounts. Two APKs were built and installed: one from `bdeb804` (form and picker), one from `3dc68f8` (manual forms and error colour). Two synthetic sources were added to the test student (one `ready`, one `uploaded`).
+
+| Check | Result | Evidence |
+|---|---|---|
+| Home "اختبار جديد" opens the unified Fahes form | intro, file list, count, question types, difficulty, topic, instructions | `38`, `39` |
+| File list | shows `uploaded` and `ready` files (the first picker filtered on `ready` only and would have hidden every PDF; found by reading the backend status rules, fixed in `bdeb804`, test added) | `38` |
+| Submit with no file | nothing sent; message under the list, red since `3dc68f8` (it was black on the earlier build: the form used a colour token that does not exist) | `40` |
+| Submit with one file | one `POST /ai/jobs/`; stored job: `fahes_generate_quiz`, status `queued`, `source_ids ["69"]`, `question_count 10`, `question_types [mcq, true_false]`, `language ar`, project and subject set; app moved to the progress screen | `41`, database read |
+| Khota form, subject only | one job: `khota_generate_plan`, start 2026-12-16, end 2026-12-22, 60 and 45 minutes, `subject_ids ["9"]`, no sources, the student's existing project reused (still one project) | `42`, database read |
+| Folder first (Library, folder, "استخدام مع الشخصيات", Fahes) | form opens with the folder locked as scope ("سنستخدم كل ملفات هذا المجلد") and no file list | `43`, `44` |
+| Manual quiz form | AI selector gone; pointer text and "إنشاء اختبار من ملفاتك" button present | `45`, `46` |
+| Manual quiz submit, build `bdeb804` | `POST /quizzes/` returned **400**: the backend refuses a quiz without a project and the form sent none | Django log |
+| Manual quiz submit, build `3dc68f8` | `POST /quizzes/` returned **201**; quiz details screen opened with the right title and subject | `47`, Django log |
+| Manual plan submit, build `3dc68f8` | `POST /study-plans/` returned **201**; plan details opened, 0 of 8 tasks | `48`, Django log |
+
+Not run: the same plan request on the old build (the 400 is confirmed for quizzes only; the plan serializer has the same rule in code). No AI job could complete because the AI service is not running, so the result screen after a finished job and the replace-on-result behaviour are not exercised.
+
+Automated: typecheck pass, lint pass (0 warnings), Jest 53 suites / 252 tests pass. New: 17 in `taskPayload.test.ts`, 6 in `AITaskFormScreen.test.tsx` (double press sends once, checked by removing the guard; picker status filter), 2 in `QuizCreateScreen.test.tsx` (project in the payload, checked by removing it; nothing sent if the project step fails).
+
+Findings from this run:
+- **F-60 (new, real defect, fixed):** manual quiz and plan creation could not work against this backend because no project was sent. Fixed in `3dc68f8`. Whether the live backend (`0a86642`) has the same rule is not verified.
+- **F-61 (new):** on the create and detail screens the character hero card is about 580 px tall (`45`, `47`, `48`), so the first fields or facts start below the middle of the screen. Quiz details also show the raw status word `draft` in English (`47`).
+- **F-55 again:** the full-width primary button of the Fahes form reads "أنشئ" instead of "أنشئ الاختبار" (`39`), and the manual quiz button wraps onto two lines next to its icon (`46`). Cause still unknown.
+- Still true: the manual quiz form label "عنوان الاختبار" renders as "عنوان" (`45`).
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
