@@ -120,7 +120,7 @@ export const AppTextInput = ({
               color: colors.text.primary,
               fontSize: 16,
               lineHeight: 24,
-              textAlign: isLeftToRight ? "left" : inputDirection === "rtl" ? "right" : getTextAlign("auto"),
+              textAlign: isLeftToRight ? "left" : getTextAlign("auto"),
               writingDirection: isLeftToRight ? "ltr" : inputDirection ?? getWritingDirection(),
               textAlignVertical: multiline ? "top" : "center",
             },
