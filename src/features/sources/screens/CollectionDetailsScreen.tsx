@@ -25,6 +25,7 @@ import {
   useSourceCollectionSourcesQuery,
 } from "../api/sourceCollectionsQueries";
 import { getCollectionSources } from "../utils/sourceFormatters";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "CollectionDetails">;
 
@@ -47,7 +48,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
         onPress: async () => {
           try {
             await deleteMutation.mutateAsync(collectionId);
-            navigation.replace("Sources");
+            navigateToTab(navigation, "Library");
           } catch {
             // Rendered below.
           }

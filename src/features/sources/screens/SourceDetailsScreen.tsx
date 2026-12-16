@@ -23,6 +23,7 @@ import {
   useProcessStudentSourceMutation,
   useStudentSourceQuery,
 } from "../api/sourcesQueries";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SourceDetails">;
 
@@ -66,7 +67,7 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
               navigation.replace("CollectionDetails", { collectionId });
               return;
             }
-            navigation.replace("Sources");
+            navigateToTab(navigation, "Library");
           } catch {
             // The normalized message is rendered from deleteMutation.error.
           }
@@ -219,7 +220,7 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
             onPress={() =>
               collectionId
                 ? navigation.navigate("CollectionDetails", { collectionId })
-                : navigation.navigate("Sources")
+                : navigateToTab(navigation, "Library")
             }
             title={collectionId ? "العودة إلى المجلد" : "العودة إلى مكتبتي"}
             variant="secondary"

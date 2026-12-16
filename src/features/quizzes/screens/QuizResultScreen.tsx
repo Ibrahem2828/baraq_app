@@ -22,6 +22,7 @@ import { spacing } from "../../../theme";
 import { formatPercentage, parsePercentage } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizResultQuery } from "../api/quizzesQueries";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 const HIGH_SCORE_THRESHOLD = 80;
 
@@ -80,7 +81,7 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
         <AppSuccessState
           action={{
             label: "العودة للاختبارات",
-            onPress: () => navigation.navigate("QuizList"),
+            onPress: () => navigateToTab(navigation, "Quizzes"),
             variant: "secondary",
           }}
           description={`${result.attempt.score} / ${result.attempt.max_score}`}
@@ -175,7 +176,7 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="list-outline" size={18} />}
-            onPress={() => navigation.navigate("QuizList")}
+            onPress={() => navigateToTab(navigation, "Quizzes")}
             title="العودة للاختبارات"
           />
           <AppButton
@@ -185,7 +186,7 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
             title="إنشاء اختبار جديد"
             variant="secondary"
           />
-          <AppButton fullWidth onPress={() => navigation.navigate("Home")} title="العودة للرئيسية" variant="ghost" />
+          <AppButton fullWidth onPress={() => navigateToTab(navigation, "Home")} title="العودة للرئيسية" variant="ghost" />
         </View>
       </View>
     </AppShell>

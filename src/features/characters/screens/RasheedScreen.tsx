@@ -23,6 +23,7 @@ import { spacing } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import { CharacterActionCard } from "../components/CharacterActionCard";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Rasheed">;
 
@@ -106,7 +107,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
               description="راجع بيانات حسابك وانتقل إلى الإعدادات عند الحاجة."
               icon="person-outline"
               onPress={() => navigation.navigate("Profile")}
-              onSecondaryAction={() => navigation.navigate("Settings")}
+              onSecondaryAction={() => navigateToTab(navigation, "Account")}
               secondaryActionLabel="الإعدادات"
               title="حسابك"
             />
@@ -117,7 +118,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
               actionLabel="فتح مكتبتي"
               description="نظّم مصادر المادة في مجلد، ثم اطلب من رشيد توصيات تساعدك على التقدم."
               icon="folder-open-outline"
-              onPress={() => navigation.navigate("Sources")}
+              onPress={() => navigateToTab(navigation, "Library")}
               title="نظّم مصادر مادة كاملة"
             />
           </FadeInView>
@@ -166,7 +167,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
           </View>
           <AppButton
             fullWidth
-            onPress={() => navigation.navigate("Home")}
+            onPress={() => navigateToTab(navigation, "Home")}
             size="sm"
             title="العودة إلى الرئيسية"
             variant="secondary"

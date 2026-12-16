@@ -10,6 +10,7 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Kholasa">;
 
@@ -38,7 +39,7 @@ export const KholasaScreen = ({ navigation }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.primary" name="folder-open-outline" size={16} />}
-            onPress={() => navigation.navigate("Sources")}
+            onPress={() => navigateToTab(navigation, "Library")}
             title="اختيار مصدر"
             variant="secondary"
           />

@@ -95,7 +95,7 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
     }
   };
   const openResult = () => {
-    const outcome = openAIJobResult(navigation, job);
+    const outcome = openAIJobResult(navigation, job, { replaceCurrent: true });
     if (!outcome.opened) setNotice(outcome.message);
   };
 

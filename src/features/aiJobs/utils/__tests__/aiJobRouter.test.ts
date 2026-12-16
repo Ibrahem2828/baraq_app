@@ -5,9 +5,11 @@ import { openAIResultReference } from "../aiJobRouter";
 
 const createNavigation = () => {
   const navigate = jest.fn();
+  const dispatch = jest.fn();
   return {
     navigate,
-    navigation: { navigate } as unknown as NavigationProp<AppStackParamList>,
+    dispatch,
+    navigation: { navigate, dispatch } as unknown as NavigationProp<AppStackParamList>,
   };
 };
 
@@ -24,6 +26,27 @@ describe("openAIResultReference", () => {
     expect(result).toEqual({ opened: true });
     expect(navigate).toHaveBeenCalledWith(route, params);
   });
+
+  it.each([
+    ["study_plan", 11, "StudyPlanDetails", { planId: 11 }],
+    ["quiz", 12, "QuizDetails", { quizId: 12 }],
+    ["recommendation", 13, "RecommendationDetails", { recommendationId: 13 }],
+  ] as const)(
+    "replaces the progress screen with a %s result so Back does not return to the finished job",
+    (resultType, resultId, route, params) => {
+      const { navigate, dispatch, navigation } = createNavigation();
+
+      const result = openAIResultReference(
+        navigation,
+        { result_type: resultType, result_id: resultId },
+        { replaceCurrent: true },
+      );
+
+      expect(result).toEqual({ opened: true });
+      expect(navigate).not.toHaveBeenCalled();
+      expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "REPLACE", payload: { name: route, params } }));
+    },
+  );
 
   it.each(["summary", "transcription"])("does not open %s results in mobile V1", (resultType) => {
     const { navigate, navigation } = createNavigation();

@@ -17,26 +17,11 @@ import { useAppTheme } from "../../hooks/useAppTheme";
 import { useAuth } from "../../hooks/useAuth";
 import type { AppStackParamList } from "../../navigation/types";
 import { radius, spacing } from "../../theme";
-import { AppBadge, AppIcon, AppIconButton, AppText } from "../ui";
+import { AppIcon, AppIconButton, AppText } from "../ui";
 
 type MenuEntry = {
   label: string;
-  route?:
-    | "Home"
-    | "CharactersHub"
-    | "Khota"
-    | "Fahes"
-    | "Rasheed"
-    | "Sources"
-    | "SourceUpload"
-    | "StudyPlans"
-    | "TodayTasks"
-    | "WeekPlan"
-    | "QuizList"
-    | "Profile"
-    | "SubjectsSelection"
-    | "Settings"
-    | "About";
+  route?: "SourceUpload" | "TodayTasks" | "WeekPlan" | "Profile" | "SubjectsSelection" | "About";
   destructive?: boolean;
   onPress?: () => void;
 };
@@ -70,27 +55,9 @@ export const AppHeaderMenu = () => {
       {
         title: "التعلم",
         items: [
-          { label: "الرئيسية", route: "Home" },
-          { label: "خططي الدراسية", route: "StudyPlans" },
           { label: "مهام اليوم", route: "TodayTasks" },
           { label: "خطة الأسبوع", route: "WeekPlan" },
-          { label: "اختباراتي", route: "QuizList" },
-        ],
-      },
-      {
-        title: "مكتبتي",
-        items: [
-          { label: "مكتبتي الدراسية", route: "Sources" },
           { label: "رفع مصدر", route: "SourceUpload" },
-        ],
-      },
-      {
-        title: "الشخصيات",
-        items: [
-          { label: "الشخصيات", route: "CharactersHub" },
-          { label: "خُطى", route: "Khota" },
-          { label: "فاحص", route: "Fahes" },
-          { label: "رشيد", route: "Rasheed" },
         ],
       },
       {
@@ -98,7 +65,6 @@ export const AppHeaderMenu = () => {
         items: [
           { label: "الملف الشخصي", route: "Profile" },
           { label: "اختيار المواد", route: "SubjectsSelection" },
-          { label: "الإعدادات", route: "Settings" },
           { label: "حول برّاق", route: "About" },
           { label: "تسجيل الخروج", destructive: true, onPress: confirmLogout },
         ],
@@ -181,10 +147,9 @@ export const AppHeaderMenu = () => {
                             برّاق
                           </AppText>
                           <AppText color="text.secondary" variant="bodySmall">
-                            {user?.full_name || user?.email || "تنقل سريع داخل التطبيق"}
+                            {user?.full_name || user?.email || "قائمة برّاق"}
                           </AppText>
                         </View>
-                        <AppBadge label="MVP Beta" tone="blue" />
                       </View>
                     </View>
 

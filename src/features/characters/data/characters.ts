@@ -2,17 +2,8 @@ import type { CharacterKey } from "../../../config/constants";
 import { assets } from "../../../assets/assets";
 import { isCharacterAvailable } from "../../../config/featureFlags";
 
-export type CharacterRouteName =
-  | "CharactersHub"
-  | "Khota"
-  | "Fahes"
-  | "Rasheed"
-  | "Kholasa"
-  | "Sada";
-
 export type CharacterDefinition = {
   key: CharacterKey;
-  route: CharacterRouteName;
   name: string;
   role: string;
   shortDescription: string;
@@ -26,7 +17,6 @@ const getCharacterThumbnail = (key: CharacterKey) => assets.characters[key].thum
 export const characterDefinitions: CharacterDefinition[] = [
   {
     key: "khota",
-    route: "Khota",
     name: "خُطى",
     role: "تنظيم اليوم والخطط",
     shortDescription: "ترتّب مهامك اليومية والأسبوعية وتربطك بخططك الدراسية.",
@@ -35,7 +25,6 @@ export const characterDefinitions: CharacterDefinition[] = [
   },
   {
     key: "fahes",
-    route: "Fahes",
     name: "فاحص",
     role: "الاختبارات والمراجعة",
     shortDescription: "يساعدك على إنشاء الاختبارات ومراجعة نتائجك بعد كل محاولة.",
@@ -44,7 +33,6 @@ export const characterDefinitions: CharacterDefinition[] = [
   },
   {
     key: "kholasa",
-    route: "Kholasa",
     name: "خلاصة",
     role: "التلخيص والمراجعة السريعة",
     shortDescription: "تُتاح للمصادر والمجموعات التي يحددها الخادم.",
@@ -53,7 +41,6 @@ export const characterDefinitions: CharacterDefinition[] = [
   },
   {
     key: "rasheed",
-    route: "Rasheed",
     name: "رشيد",
     role: "الإرشاد والتوصيات",
     shortDescription: "يوجهك لإكمال الملف الدراسي واختيار المواد وتحسين استخدام التطبيق.",
@@ -62,7 +49,6 @@ export const characterDefinitions: CharacterDefinition[] = [
   },
   {
     key: "sada",
-    route: "Sada",
     name: "صدى",
     role: "الصوت والمحادثة",
     shortDescription: "تُتاح للمصادر الصوتية المدعومة بحسب الخادم.",

@@ -19,6 +19,7 @@ import {
 } from "../api/studyPlansQueries";
 import { StudyTaskActionButtons, StudyTaskListItem, TodaySummaryCard } from "../components";
 import type { TodayTask } from "../types";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "TodayTasks">;
 
@@ -135,7 +136,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
             compact
             action={{
               label: "العودة للرئيسية",
-              onPress: () => navigation.navigate("Home"),
+              onPress: () => navigateToTab(navigation, "Home"),
               variant: "secondary",
             }}
             description={feedback.message}

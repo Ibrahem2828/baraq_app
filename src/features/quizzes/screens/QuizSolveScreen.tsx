@@ -25,6 +25,7 @@ import {
   useSubmitQuizMutation,
 } from "../api/quizzesQueries";
 import type { QuizQuestion, QuestionType, SubmitAnswerRequest } from "../types";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "QuizSolve">;
 
@@ -251,7 +252,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
         onPress: async () => {
           try {
             await abandonAttemptMutation.mutateAsync(attemptId);
-            navigation.navigate("QuizList");
+            navigateToTab(navigation, "Quizzes");
           } catch {
             setFeedbackMessage(
               abandonAttemptMutation.error?.message ?? "تعذر إنهاء المحاولة الحالية.",

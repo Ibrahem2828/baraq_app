@@ -38,6 +38,7 @@ import {
 } from "../../studyPlans/components";
 import type { TodayTask } from "../../studyPlans/types";
 import { useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
@@ -350,7 +351,7 @@ export const HomeScreen = ({ navigation }: Props) => {
               />
             </View>
             <View style={{ gap: spacing.sm }}>
-              <AppButton fullWidth onPress={() => navigation.navigate("QuizList")} title="اختباراتي" />
+              <AppButton fullWidth onPress={() => navigateToTab(navigation, "Quizzes")} title="اختباراتي" />
               <AppButton
                 fullWidth
                 onPress={() => navigation.navigate("QuizCreate")}
@@ -428,7 +429,7 @@ export const HomeScreen = ({ navigation }: Props) => {
               />
             </View>
             <View style={{ gap: spacing.sm }}>
-              <AppButton fullWidth onPress={() => navigation.navigate("Sources")} title="فتح المكتبة" />
+              <AppButton fullWidth onPress={() => navigateToTab(navigation, "Library")} title="فتح المكتبة" />
               <AppButton
                 fullWidth
                 onPress={() => navigation.navigate("SourceUpload")}
@@ -506,7 +507,7 @@ export const HomeScreen = ({ navigation }: Props) => {
           <BaraqSectionHeader
             action={
               <AppButton
-                onPress={() => navigation.navigate("StudyPlans")}
+                onPress={() => navigateToTab(navigation, "Plans")}
                 rightIcon={<AppIcon color="brand.primary" name="chevron-back" size={16} />}
                 size="sm"
                 title="عرض الكل"

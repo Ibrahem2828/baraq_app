@@ -82,6 +82,23 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
           title="إنشاء خطة جديدة"
         />
 
+        <View style={{ flexDirection: getDirectionalRow(), gap: spacing.md }}>
+          <AppButton
+            leftIcon={<AppIcon color="text.primary" name="today-outline" size={18} />}
+            onPress={() => navigation.navigate("TodayTasks")}
+            style={{ flex: 1 }}
+            title="مهام اليوم"
+            variant="secondary"
+          />
+          <AppButton
+            leftIcon={<AppIcon color="text.primary" name="calendar-outline" size={18} />}
+            onPress={() => navigation.navigate("WeekPlan")}
+            style={{ flex: 1 }}
+            title="خطة الأسبوع"
+            variant="secondary"
+          />
+        </View>
+
         <View style={{ gap: spacing.md }}>
           <BaraqSectionHeader showThread={false} title="تصفية الخطط" />
           <AppTextInput

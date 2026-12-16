@@ -34,6 +34,7 @@ import {
 } from "../api/studyPlansQueries";
 import { StudyPlanStatusBadge, StudyTaskActionButtons, StudyTaskListItem } from "../components";
 import type { DifficultyLevel, GenerationType, StudyTask } from "../types";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "StudyPlanDetails">;
 
@@ -107,7 +108,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   const deletePlan = async () => {
     try {
       await deleteMutation.mutateAsync(planId);
-      navigation.navigate("StudyPlans");
+      navigateToTab(navigation, "Plans");
     } catch {
       // Mutation error is rendered inline.
     }

@@ -47,7 +47,7 @@ const tabMeta: Record<
 > = {
   Home: { icon: "home-outline", iconActive: "home", title: "الرئيسية" },
   Plans: { icon: "checkmark-circle-outline", iconActive: "checkmark-circle", title: "خطتي" },
-  Quizzes: { icon: "help-circle-outline", iconActive: "help-circle", title: "فاحص" },
+  Quizzes: { icon: "help-circle-outline", iconActive: "help-circle", title: "اختباراتي" },
   Library: { icon: "library-outline", iconActive: "library", title: "مكتبتي" },
   Account: { icon: "person-circle-outline", iconActive: "person-circle", title: "حسابي" },
 };
@@ -58,6 +58,8 @@ export const MainTabNavigator = () => {
   return (
     <Tab.Navigator
       initialRouteName="Home"
+      // Android Back on any other tab goes to Home first; Back on Home leaves the app (MOB-P01-008).
+      backBehavior="initialRoute"
       screenOptions={({ route }) => {
         const meta = tabMeta[route.name];
 

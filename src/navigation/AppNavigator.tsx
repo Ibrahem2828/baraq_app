@@ -18,24 +18,18 @@ import { SupportTicketDetailsScreen } from "../features/support/screens/SupportT
 import { SupportTicketsScreen } from "../features/support/screens/SupportTicketsScreen";
 import { TranscriptionDetailsScreen } from "../features/transcriptions/screens/TranscriptionDetailsScreen";
 import { TranscriptionsScreen } from "../features/transcriptions/screens/TranscriptionsScreen";
-import { CharactersHubScreen } from "../features/characters/screens/CharactersHubScreen";
-import { FahesScreen } from "../features/characters/screens/FahesScreen";
 import { KholasaScreen } from "../features/characters/screens/KholasaScreen";
-import { KhotaScreen } from "../features/characters/screens/KhotaScreen";
 import { RasheedScreen } from "../features/characters/screens/RasheedScreen";
 import { SadaScreen } from "../features/characters/screens/SadaScreen";
-import { HomeScreen } from "../features/home/screens/HomeScreen";
 import { EditProfileScreen } from "../features/profile/screens/EditProfileScreen";
 import { ProfileScreen } from "../features/profile/screens/ProfileScreen";
 import { ProfileSetupScreen } from "../features/profile/screens/ProfileSetupScreen";
 import { QuizCreateScreen } from "../features/quizzes/screens/QuizCreateScreen";
 import { QuizDetailsScreen } from "../features/quizzes/screens/QuizDetailsScreen";
-import { QuizListScreen } from "../features/quizzes/screens/QuizListScreen";
 import { QuizResultScreen } from "../features/quizzes/screens/QuizResultScreen";
 import { QuizSolveScreen } from "../features/quizzes/screens/QuizSolveScreen";
 import { AboutScreen } from "../features/settings/screens/AboutScreen";
 import { PrivacyPolicyScreen } from "../features/settings/screens/PrivacyPolicyScreen";
-import { SettingsScreen } from "../features/settings/screens/SettingsScreen";
 import { JoinOrganizationScreen } from "../features/organizations/screens/JoinOrganizationScreen";
 import { TermsScreen } from "../features/settings/screens/TermsScreen";
 import { ProjectCreateScreen } from "../features/projects/screens/ProjectCreateScreen";
@@ -47,12 +41,10 @@ import { CollectionDetailsScreen } from "../features/sources/screens/CollectionD
 import { CollectionEditScreen } from "../features/sources/screens/CollectionEditScreen";
 import { CollectionUseScreen } from "../features/sources/screens/CollectionUseScreen";
 import { SourceDetailsScreen } from "../features/sources/screens/SourceDetailsScreen";
-import { SourcesScreen } from "../features/sources/screens/SourcesScreen";
 import { SourceUploadScreen } from "../features/sources/screens/SourceUploadScreen";
 import { SourceUseScreen } from "../features/sources/screens/SourceUseScreen";
 import { StudyPlanCreateScreen } from "../features/studyPlans/screens/StudyPlanCreateScreen";
 import { StudyPlanDetailsScreen } from "../features/studyPlans/screens/StudyPlanDetailsScreen";
-import { StudyPlansScreen } from "../features/studyPlans/screens/StudyPlansScreen";
 import { StudyTaskDetailsScreen } from "../features/studyPlans/screens/StudyTaskDetailsScreen";
 import { TodayTasksScreen } from "../features/studyPlans/screens/TodayTasksScreen";
 import { WeekPlanScreen } from "../features/studyPlans/screens/WeekPlanScreen";
@@ -86,14 +78,6 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
     >
       <Stack.Screen component={MainTabNavigator} name="MainTabs" options={{ headerShown: false }} />
       <Stack.Screen component={OnboardingPreviewScreen} name="OnboardingPreview" options={{ headerShown: false }} />
-      <Stack.Screen component={HomeScreen} name="Home" options={{ title: "الرئيسية", animation: "fade" }} />
-      <Stack.Screen
-        component={CharactersHubScreen}
-        name="CharactersHub"
-        options={{ title: "الشخصيات", animation: "slide_from_right" }}
-      />
-      <Stack.Screen component={KhotaScreen} name="Khota" options={{ title: "خُطى", animation: "slide_from_right" }} />
-      <Stack.Screen component={FahesScreen} name="Fahes" options={{ title: "فاحص", animation: "slide_from_right" }} />
       <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "slide_from_right" }} />
       {featureFlags.kholasa ? (
         <>
@@ -109,7 +93,6 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
           <Stack.Screen component={TranscriptionDetailsScreen} name="TranscriptionDetails" options={{ title: "تفاصيل التفريغ", animation: "slide_from_right" }} />
         </>
       ) : null}
-      <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مكتبتي الدراسية", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceUploadScreen} name="SourceUpload" options={{ title: "رفع مصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceDetailsScreen} name="SourceDetails" options={{ title: "تفاصيل المصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
@@ -142,7 +125,6 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       />
       <Stack.Screen component={TodayTasksScreen} name="TodayTasks" options={{ title: "مهام اليوم", animation: "slide_from_right" }} />
       <Stack.Screen component={WeekPlanScreen} name="WeekPlan" options={{ title: "خطة الأسبوع", animation: "slide_from_right" }} />
-      <Stack.Screen component={StudyPlansScreen} name="StudyPlans" options={{ title: "خططي الدراسية", animation: "slide_from_right" }} />
       <Stack.Screen component={StudyPlanCreateScreen} name="StudyPlanCreate" options={{ title: "إنشاء خطة", animation: "slide_from_right" }} />
       <Stack.Screen
         component={StudyPlanDetailsScreen}
@@ -154,7 +136,6 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
         name="StudyTaskDetails"
         options={{ title: "تفاصيل المهمة", animation: "slide_from_right" }}
       />
-      <Stack.Screen component={QuizListScreen} name="QuizList" options={{ title: "اختباراتي", animation: "slide_from_right" }} />
       <Stack.Screen component={QuizCreateScreen} name="QuizCreate" options={{ title: "إنشاء اختبار", animation: "slide_from_right" }} />
       <Stack.Screen
         component={QuizDetailsScreen}
@@ -169,7 +150,6 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
         name="EditProfile"
         options={{ title: "تعديل الملف الشخصي", animation: "slide_from_right" }}
       />
-      <Stack.Screen component={SettingsScreen} name="Settings" options={{ title: "الإعدادات", animation: "slide_from_right" }} />
       <Stack.Screen component={JoinOrganizationScreen} name="JoinOrganization" options={{ title: "الانضمام لجهة تعليمية" }} />
       <Stack.Screen component={AboutScreen} name="About" options={{ title: "حول برّاق", animation: "slide_from_right" }} />
       <Stack.Screen

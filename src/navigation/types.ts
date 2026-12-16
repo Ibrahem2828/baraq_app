@@ -7,14 +7,14 @@ export type AppTabParamList = { Home: undefined; Plans: undefined; Quizzes: unde
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
   OnboardingPreview: undefined;
-  Home: undefined; CharactersHub: undefined; Khota: undefined; Fahes: undefined; Rasheed: undefined; Kholasa: undefined; Sada: undefined;
-  Sources: undefined; SourceUpload: { collectionId?: number | string } | undefined; SourceDetails: { sourceId: number | string }; SourceUse: { sourceId: number | string };
+  Rasheed: undefined; Kholasa: undefined; Sada: undefined;
+  SourceUpload: { collectionId?: number | string } | undefined; SourceDetails: { sourceId: number | string }; SourceUse: { sourceId: number | string };
   CollectionCreate: undefined; CollectionDetails: { collectionId: number | string }; CollectionEdit: { collectionId: number | string }; CollectionUse: { collectionId: number | string };
   Projects: undefined; ProjectCreate: undefined; ProjectDetails: { projectId: string }; ProjectEdit: { projectId: string };
   AIJobProgress: { jobId: string; label?: string };
-  ProfileSetup: undefined; SubjectsSelection: undefined; TodayTasks: undefined; WeekPlan: undefined; StudyPlans: undefined; StudyPlanCreate: undefined; StudyPlanDetails: { planId: number }; StudyTaskDetails: { taskId: number; planId?: number };
-  QuizList: undefined; QuizCreate: undefined; QuizDetails: { quizId: number }; QuizSolve: { attemptId: number; quizId?: number }; QuizResult: { attemptId: number };
+  ProfileSetup: undefined; SubjectsSelection: undefined; TodayTasks: undefined; WeekPlan: undefined; StudyPlanCreate: undefined; StudyPlanDetails: { planId: number }; StudyTaskDetails: { taskId: number; planId?: number };
+  QuizCreate: undefined; QuizDetails: { quizId: number }; QuizSolve: { attemptId: number; quizId?: number }; QuizResult: { attemptId: number };
   Recommendations: undefined; RecommendationDetails: { recommendationId: number }; Summaries: undefined; SummaryDetails: { summaryId: number }; Transcriptions: undefined; TranscriptionDetails: { transcriptionId: number };
   Subscription: undefined; Notifications: undefined; SupportTickets: undefined; SupportTicketCreate: undefined; SupportTicketDetails: { ticketId: number }; ChangePassword: undefined;
-  Profile: undefined; EditProfile: undefined; Settings: undefined; JoinOrganization: undefined; AccountDeletion: undefined; About: undefined; PrivacyPolicy: undefined; Terms: undefined;
+  Profile: undefined; EditProfile: undefined; JoinOrganization: undefined; AccountDeletion: undefined; About: undefined; PrivacyPolicy: undefined; Terms: undefined;
 };
