@@ -1,0 +1,68 @@
+# Screen acceptance matrix
+
+Generated from the routes registered in `src/navigation/AppNavigator.tsx` at commit `4c82917` plus the five tab roots. **Status words:** *device-exercised* = the main action was performed on the emulator; *device-viewed* = the screen was seen but not every state or action; *not run on device* = nothing was observed. A row is not accepted until its loading, empty, error, offline and permission states are checked, so no row here is marked accepted. Auth screens (login, register, verification, password reset) live in `AuthNavigator`; login was exercised on device, the rest were not.
+
+## Tab roots
+
+| Tab | Screen | Device status | Unit test |
+|---|---|---|---|
+| Home (tab) | `HomeScreen` | Device-viewed in every run, light theme and device-dark. States seen: loaded with zero data. Not seen: loading, error, offline. Evidence 22, 25, 27 | none on the screen itself |
+| Plans (tab) | `StudyPlansScreen` | Device-viewed in run 7: hero, create button, new Today and Week buttons. Evidence 30. Plan list and empty/error states not seen | none on the screen itself |
+| Quizzes (tab) | `QuizListScreen` | Tab label verified ("اختباراتي"); the screen itself was not opened | none on the screen itself |
+| Library (tab) | `SourcesScreen` | Device-viewed in runs 3-7: empty, folder with sources, upload entry. Evidence 23. F-55 on the upload link | none on the screen itself |
+| Account (tab) | `SettingsScreen` | Device-viewed: theme chips and account list. Evidence 24, 28 | none on the screen itself |
+
+## Stack routes (46 registered, 6 behind feature flags)
+
+| Route | Screen | Device status | Unit test |
+|---|---|---|---|
+| `MainTabs` | `MainTabNavigator` | Device-exercised (5 tabs, Back behaviour). Evidence 22-25, 30-31 | none on the screen itself |
+| `OnboardingPreview` | `OnboardingPreviewScreen` | Not run on device | none on the screen itself |
+| `Rasheed` | `RasheedScreen` | Not run on device | none on the screen itself |
+| `Kholasa` | `KholasaScreen` | Gated off in student V1.0.1; not reachable | none on the screen itself |
+| `Summaries` | `SummariesScreen` | Gated off in student V1.0.1; not reachable | none on the screen itself |
+| `SummaryDetails` | `SummaryDetailsScreen` | Gated off in student V1.0.1; not reachable | none on the screen itself |
+| `Sada` | `SadaScreen` | Gated off in student V1.0.1; not reachable | none on the screen itself |
+| `Transcriptions` | `TranscriptionsScreen` | Gated off in student V1.0.1; not reachable | none on the screen itself |
+| `TranscriptionDetails` | `TranscriptionDetailsScreen` | Gated off in student V1.0.1; not reachable | none on the screen itself |
+| `SourceUpload` | `SourceUploadScreen` | Device-exercised (real multipart upload, run 3). Evidence 14-16 | none on the screen itself |
+| `SourceDetails` | `SourceDetailsScreen` | Device-viewed (runs 4-6). Evidence 20, 29. F-55 wrapping on two buttons | none on the screen itself |
+| `SourceUse` | `SourceUseScreen` | Not run on device | none on the screen itself |
+| `AIJobProgress` | `AIJobProgressScreen` | Not run on device | none on the screen itself |
+| `Recommendations` | `RecommendationsScreen` | Not run on device | none on the screen itself |
+| `RecommendationDetails` | `RecommendationDetailsScreen` | Not run on device | none on the screen itself |
+| `Subscription` | `SubscriptionScreen` | Not run on device | none on the screen itself |
+| `Notifications` | `NotificationsScreen` | Seen once on device (empty state) during an experiment, no stored screenshot | none on the screen itself |
+| `SupportTickets` | `SupportTicketsScreen` | Not run on device | none on the screen itself |
+| `SupportTicketCreate` | `SupportTicketCreateScreen` | Not run on device | none on the screen itself |
+| `SupportTicketDetails` | `SupportTicketDetailsScreen` | Not run on device | none on the screen itself |
+| `ChangePassword` | `ChangePasswordScreen` | Not run on device | none on the screen itself |
+| `CollectionCreate` | `CollectionCreateScreen` | Device-exercised (folder created, run 3) | none on the screen itself |
+| `CollectionDetails` | `CollectionDetailsScreen` | Device-viewed once in run 7, no stored screenshot | none on the screen itself |
+| `CollectionEdit` | `CollectionEditScreen` | Not run on device | none on the screen itself |
+| `CollectionUse` | `CollectionUseScreen` | Not run on device | none on the screen itself |
+| `Projects` | `ProjectsScreen` | Not run on device | none on the screen itself |
+| `ProjectCreate` | `ProjectCreateScreen` | Not run on device | none on the screen itself |
+| `ProjectDetails` | `ProjectDetailsScreen` | Not run on device | none on the screen itself |
+| `ProjectEdit` | `ProjectEditScreen` | Not run on device | none on the screen itself |
+| `ProfileSetup` | `ProfileSetupScreen` | Not run on device | none on the screen itself |
+| `SubjectsSelection` | `SubjectsSelectionScreen` | Device-exercised: save returns to the Home tab, one Back leaves the app. Evidence 31 | none on the screen itself |
+| `TodayTasks` | `TodayTasksScreen` | Reached from the Plans tab button (not opened on device) | none on the screen itself |
+| `WeekPlan` | `WeekPlanScreen` | Reached from the Plans tab button (not opened on device) | none on the screen itself |
+| `StudyPlanCreate` | `StudyPlanCreateScreen` | Not run on device | none on the screen itself |
+| `StudyPlanDetails` | `StudyPlanDetailsScreen` | Not run on device | none on the screen itself |
+| `StudyTaskDetails` | `StudyTaskDetailsScreen` | Not run on device | none on the screen itself |
+| `QuizCreate` | `QuizCreateScreen` | Not run on device | none on the screen itself |
+| `QuizDetails` | `QuizDetailsScreen` | Not run on device | none on the screen itself |
+| `QuizSolve` | `QuizSolveScreen` | Not run on device | none on the screen itself |
+| `QuizResult` | `QuizResultScreen` | Not run on device | none on the screen itself |
+| `Profile` | `ProfileScreen` | Not run on device | none on the screen itself |
+| `EditProfile` | `EditProfileScreen` | Not run on device | none on the screen itself |
+| `JoinOrganization` | `JoinOrganizationScreen` | Not run on device | screen test |
+| `About` | `AboutScreen` | Not run on device | none on the screen itself |
+| `PrivacyPolicy` | `PrivacyPolicyScreen` | Not run on device | none on the screen itself |
+| `Terms` | `TermsScreen` | Not run on device | none on the screen itself |
+
+## Removed in this batch
+
+`Home`, `StudyPlans`, `QuizList`, `Sources`, `Settings` (duplicate stack copies of tabs), `CharactersHub`, `Khota`, `Fahes` (landing screens). `AccountDeletion` is typed but not registered and was left unchanged.

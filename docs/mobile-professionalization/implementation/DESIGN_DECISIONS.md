@@ -17,7 +17,41 @@ fixed in place (see the migration map for what remains).
 
 The 96 dp character bar was removed. It covered content and swallowed taps (a tap on the Physics subject
 button opened Fahes). Each enabled character stays reachable from a screen that explains it: Home cards,
-the Plans and Quizzes tabs, Library actions, and the characters hub in the header menu.
+the Plans and Quizzes tabs, and Library actions. The characters hub and the Khota and Fahes landing screens
+were retired in the next step (2a).
+
+## 2a. Each main tab exists once (MOB-P01-003..005, 008) - unit, device
+
+Home, Plans, Quizzes, Library and Account are registered only inside `MainTabs`. Before, the stack also held a
+second copy of five of them (`Home`, `StudyPlans`, `QuizList`, `Sources`, `Settings`), and 27 call sites reached the
+tab screens by those names, which pushed a headerless duplicate without the tab bar on top of the real one.
+
+- **`navigateToTab(navigation, tab)`** (`src/navigation/navigateToTab.ts`) dispatches `StackActions.popTo("MainTabs",
+  { screen: tab })`: it pops back to the existing `MainTabs` and selects the tab; if `MainTabs` is not on the stack yet
+  (profile setup as the first screen) it opens it. It works from a stack screen or a tab screen because the action
+  bubbles up. A mutation check showed the tests fail if `popTo` is replaced by `push`.
+- **Lint guard:** `no-restricted-syntax` rejects `navigate`/`replace`/`push` with `Home|Plans|Quizzes|Library|Account`
+  as the route name (proved with a probe file that the rule fires).
+- **Retired screens:** `CharactersHubScreen`, `KhotaScreen`, `FahesScreen` (each only linked to screens that already
+  have a home). Their unique entries moved: "مهام اليوم" and "خطة الأسبوع" are now buttons at the top of the Plans
+  tab. `Rasheed` stays a stack screen reached from Home. The unused `route` field of the character data was removed.
+- **Header menu** keeps only destinations that are not tabs (today, week, upload, profile, subject choice, about,
+  logout). The "MVP Beta" badge was removed from it; the About screen text still says "MVP Beta" (account batch).
+- **Quizzes tab** is labelled "اختباراتي" (it was "فاحص"); the other four labels already matched the plan.
+- **Back:** the tab navigator sets `backBehavior="initialRoute"` so Back on another tab goes to Home, then leaves
+  the app. The AI progress screen replaces itself with the finished result (`replaceCurrent`), so Back from a result
+  does not land on a finished job.
+- **Device result** (emulator, local backend, fresh student): the tab bar reads الرئيسية، خطتي، اختباراتي، مكتبتي، حسابي.
+  Hardware Back on Library went to Home, and Back on Home left the app. From the subjects screen (a stack screen reached
+  from the Account tab), "بدء الاستخدام" ended on the Home tab with the tab bar visible, and one Back then left the
+  app, which shows the stack held only `MainTabs` (the old duplicate `Home` would have needed two). The Plans tab shows
+  the new Today and Week buttons and the slimmed header menu has no tab entries and no badge (`evidence/30`-`32`).
+  **Not exercised on device:** the replace-on-result behaviour (no AI job was run, unit tests only), the Quizzes tab
+  content, and `navigateToTab` from the delete flows of sources and folders.
+- **Not done here:** MOB-P01-003's segmented Plan/Quiz tab content (the character content is not merged into the tabs
+  beyond the two buttons), MOB-P01-006 (Home rebuild), MOB-P01-007 (one AI task form), and the part of MOB-P01-009
+  that separates deferred Kholasa and Sada route types. `AccountDeletion` is typed but not registered and was left
+  alone because its contract is incomplete. Deep links are unchanged: only the password-reset link exists.
 
 ## 3. Right-to-left: native RTL only (F-02, MOB-P02-002) - device, unit
 
@@ -103,8 +137,10 @@ same screens (login label, "رفع مصدر" button and link, source-details but
 | `lineHeight` and `letterSpacing` removed from `AppText` | still clipped |
 
 What is established: the accessibility tree gives the right text and a box about as wide as the whole string, but the
-second word is not drawn (a one-line box) or wraps to a second line (a two-line box). It only affects text whose width
-comes from its own content (labels beside icons, buttons that are not full width), never text that fills a column.
+second word is not drawn (a one-line box) or wraps to a second line (a two-line box). It mostly affects labels whose width
+comes from their own content (beside icons, buttons that are not full width), but the header-menu entry "رفع مصدر" also
+wraps inside a full-width row (`evidence/32`), so container width is not the whole story. The words are separated by
+plain spaces (U+0020), checked in the source.
 What is not established: the cause. The next things to try are the same screens on a physical device and on another
 Android version, to separate an emulator or Android 15 problem from a React Native 0.81 new-architecture text
 measuring problem, and a reproduction with a bare `Text` in a row in a scratch app. Until then the defect is open and

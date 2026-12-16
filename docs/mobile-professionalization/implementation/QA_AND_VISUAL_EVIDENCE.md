@@ -139,10 +139,32 @@ Findings and status:
 
 Automated at `0b139a7`: typecheck pass, lint pass (0 warnings), Jest 48 suites / 213 tests pass (new: bundled font registration).
 
+## Navigation: seventh emulator run, commit `4c82917`
+
+Same emulator image and local backend (backend `ce57fb5`), fresh install, student `mobile-fresh`, app built from a worktree at `4c82917` (6 minutes with the warm Gradle cache). Local build with cleartext HTTP, not distributed.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Tab labels | الرئيسية، خطتي، اختباراتي، مكتبتي، حسابي (the Quizzes tab was "فاحص") | UI tree dump |
+| Hardware Back on Library | goes to Home | observed |
+| Hardware Back on Home | leaves the app (launcher in front) | `dumpsys` top activity |
+| Subjects screen "بدء الاستخدام" then one Back | lands on the Home tab, tab bar visible, then the app exits: no leftover or duplicate Home on the stack | `31` |
+| Plans tab | Today and Week buttons show next to "إنشاء خطة جديدة" | `30` |
+| Header menu | only today, week, upload and account entries; no tab destinations, no "MVP Beta" | `32` |
+
+New or changed findings:
+- **F-55 widened:** "رفع مصدر" wraps to two lines inside a full-width header-menu row (`32`), so the clipping is not limited to content-sized text.
+- The "تعديل" button of folder details renders as plain text next to the red "حذف" button (not captured, seen during navigation).
+- The Khota hero card on the Plans tab fills the whole first screen; the Home rebuild (MOB-P01-006) is where this gets fixed.
+
+Automated at `4c82917`: typecheck pass, lint pass (0 warnings), Jest 49 suites / 221 tests pass. New: `navigateToTab` against a real stack with nested tabs (4 cases) and tab Back behaviour; the router's replace-on-result cases. A mutation check (`popTo` swapped for `push`) made 3 of the 5 new navigation tests fail, then the original was restored. A probe file proved the ESLint rule fires.
+
+Not exercised on device: replace-on-result after an AI job, the Quizzes tab content, `navigateToTab` from the source and folder delete flows, the other 40 stack routes (see SCREEN_ACCEPTANCE_MATRIX.md).
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
