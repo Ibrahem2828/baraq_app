@@ -19,10 +19,11 @@ Branch `impl/mobile-ui-20261216`, cut from `docs/mobile-plan-20261215` (`1e18b8d
 | `dfafb2c` | F-01, MOB-P03-001/002/003 | `unwrapPage` keeps `meta` from the backend envelope; every paginated list API uses it; malformed list responses throw instead of becoming empty lists | `src/services/api/__tests__/listContract.test.ts` is built from the backend renderer's shape. It failed 9/9 before the change and passes 9/9 after |
 | `f9f798d` | F-03, MOB-P04-001 | Upload declares `multipart/form-data`, has no 20 s timeout, accepts `onProgress` and `signal` | `src/features/sources/api/__tests__/uploadTransport.test.ts` uses the real `apiClient` with a capturing adapter. It shows that FormData is serialized to JSON on the default header (the bug) and stays FormData after the fix |
 | `94ed701` | – | Lint rule in the new tests | – |
+| `ffde8b9` | F-06, MOB-P01-001 | Global `CharacterBottomBar` removed with its overlay, padding, `showCharacterBar` prop (6 call sites) and the unused `characterRouteByAppRoute` map | `AppShell.test.tsx`; emulator before/after on Home, Library, upload form and source details, see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md) |
 | `eacc1cf` | F-51, D-03, MOB-P04-003 | `ensureProjectForSubject()` finds or creates the student's project before a folder or upload; folder creation and the upload form use it; the multipart body carries `project` | 6 helper tests + 1 transport test; emulator run with a student who had no project, see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md) |
 | `9651977` | F-02, MOB-P02-002 | Direction helpers in `src/config/rtl.ts` are logical (row, auto, paddingStart/End, Start/End radii); native RTL does the mirroring; text inputs drop the forced physical right alignment | `src/config/__tests__/rtl.test.ts`; emulator before/after on login and Home, see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md) |
 
-After these commits: typecheck pass, lint pass (0 warnings), Jest 41 suites / 171 tests pass.
+After these commits: typecheck pass, lint pass (0 warnings), Jest 42 suites / 173 tests pass.
 
 ## Verified on an emulator (2026-12-16)
 

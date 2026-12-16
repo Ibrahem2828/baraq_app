@@ -79,10 +79,31 @@ New observation (F-06, runtime): on the folder-less upload form the "Physics" su
 
 Not verified for this change: a failed project lookup or create (only unit-tested), a student with more than 100 projects (unit-tested paging only), a folder created before the project rule that has no project (the upload form handles it in code; not run), and the Arabic wording of backend validation errors (F-52).
 
+## Global character bar removed (F-06, MOB-P01-001): fourth emulator run, commit `ffde8b9`
+
+Same emulator and local backend, fresh student logged in again. The 96 dp character bar and its overlay are gone; every enabled character keeps an entry point (Home cards for Khota, Fahes and Rasheed, the Plans and Quizzes tabs, the Library character actions, the characters hub in the header menu).
+
+| Screen | Before (bar present) | After (`ffde8b9`) |
+|---|---|---|
+| Home | the bar covered the lower pair of stat cards (`02-home-after-login.png`, `10-home-after-rtl.png`) | all four stat cards fully visible, next card shows below (`17-nobar-home.png`) |
+| Library | the bar overlapped the folder card and the sources heading (`11-library-after-rtl.png`) | folder card and its "فتح" button complete (`18-nobar-library.png`) |
+| Upload form | the Physics subject button sat under the bar; my tap opened Fahes instead (`16-f06-tap-intercepted-by-character-bar.png`) | Physics and "رفع المصدر" fully visible; tapping Physics selects it ("المادة المختارة: Physics") (`19-nobar-upload-form-bottom.png`) |
+| Source details | the bar covered the delete button (`15-fresh-upload-no-folder-result.png`) | "حذف المصدر" fully visible (`20-nobar-source-details.png`) |
+
+The upload from the same form then succeeded: `GET projects/` (existing project found), `POST student-sources/` 201.
+
+Automated: `src/components/layout/__tests__/AppShell.test.tsx` (renders content only, no "الانتقال إلى ..." buttons, rejects the removed `showCharacterBar` prop). Full suite: typecheck pass, lint pass (0 warnings), Jest 42 suites / 173 tests pass. This test was not run against the old code to prove it fails there.
+
+New observations, not changed by this commit:
+- **F-55:** on source details the full-width "معالجة المصدر" and "حذف المصدر" buttons wrap their two-word labels onto two lines even though the button is full width (`20-nobar-source-details.png`).
+- **F-56:** on tab roots content is clipped about 65 px above the tab bar, so the last visible card is cut by a horizontal edge with an empty band under it (`17`, `18`). It looks like a shell or safe-area inset and belongs to the shell and tokens batch (MOB-P02-001).
+
+Not verified for this change: the other tab roots (Plans, Quizzes, Account), the quiz-solve flow and account deletion (they previously passed `showCharacterBar={false}` and now use the same layout as every screen), the dark and fire themes, enlarged text, and hardware back behaviour.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
