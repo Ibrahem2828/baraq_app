@@ -281,7 +281,7 @@ export const HomeScreen = ({ navigation }: Props) => {
                           isSkipping={isActionPending(task.id, "skip")}
                           onComplete={() => void runTaskAction(task, "complete", "تم إكمال المهمة.")}
                           onReopen={() => void runTaskAction(task, "reopen", "تمت إعادة فتح المهمة.")}
-                          onSkip={() => void runTaskAction(task, "skip", "تم تأجيل المهمة.")}
+                          onSkip={() => void runTaskAction(task, "skip", "تم تخطي المهمة.")}
                           status={task.status}
                         />
                       }

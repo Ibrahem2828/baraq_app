@@ -36,7 +36,7 @@ const statusMeta: Record<
   pending: { label: "بانتظارك", tone: "warning" },
   in_progress: { label: "قيد التنفيذ", tone: "info" },
   completed: { label: "مكتملة", tone: "success" },
-  skipped: { label: "مؤجلة", tone: "neutral" },
+  skipped: { label: "متخطاة", tone: "neutral" },
 };
 
 const priorityMeta: Record<
@@ -190,7 +190,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           isSkipping={pendingAction === "skip"}
           onComplete={() => void runAction("complete", "تم إكمال المهمة.")}
           onReopen={() => void runAction("reopen", "تمت إعادة فتح المهمة.")}
-          onSkip={() => void runAction("skip", "تم تأجيل المهمة.")}
+          onSkip={() => void runAction("skip", "تم تخطي المهمة.")}
           status={task.status}
         />
       </View>

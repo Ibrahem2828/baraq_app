@@ -147,8 +147,9 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   }
 
   const completion = parsePercentage(plan.completion_percentage);
-  const difficulty = difficultyMeta[plan.difficulty_level];
-  const generation = generationMeta[plan.generation_type];
+  // A value the app does not know yet must not crash the screen.
+  const difficulty = difficultyMeta[plan.difficulty_level] ?? { label: plan.difficulty_level, tone: "neutral" as const };
+  const generation = generationMeta[plan.generation_type] ?? { label: plan.generation_type, tone: "neutral" as const };
   const isActionPending = (taskId: number, action: TaskActionType) =>
     pendingAction?.taskId === taskId && pendingAction?.action === action;
 
@@ -175,7 +176,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
             <AppIcon color="brand.primary" name="book-outline" size={18} />
             <AppText variant="title" weight="bold">
-              {plan.subject.name}
+              {plan.subject?.name ?? "بدون مادة"}
             </AppText>
           </View>
           <AppText color="text.secondary" variant="bodySmall">
@@ -235,7 +236,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           <BaraqSectionHeader description={`${plan.tasks.length} مهمة`} showThread={false} title="مهام الخطة" />
           {plan.tasks.length === 0 ? (
             <AppEmptyState
-              description="قد ينشئ الباك المهام بعد إنشاء الخطة أو تبقى الخطة بدون مهام حاليًا."
+              description="لم تُضف مهام لهذه الخطة بعد."
               imageSource={assets.empty.studyPlans}
               title="لا توجد مهام في هذه الخطة"
             />
@@ -251,7 +252,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
                         isSkipping={isActionPending(task.id, "skip")}
                         onComplete={() => void runTaskAction(task, "complete", "تم إكمال المهمة.")}
                         onReopen={() => void runTaskAction(task, "reopen", "تمت إعادة فتح المهمة.")}
-                        onSkip={() => void runTaskAction(task, "skip", "تم تأجيل المهمة.")}
+                        onSkip={() => void runTaskAction(task, "skip", "تم تخطي المهمة.")}
                         status={task.status}
                       />
                     }
@@ -276,13 +277,6 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <AppButton
-            disabled
-            fullWidth
-            leftIcon={<AppIcon color="text.disabled" name="create-outline" size={18} />}
-            title="تعديل الخطة سيضاف لاحقًا"
-            variant="secondary"
-          />
           <AppButton
             fullWidth
             leftIcon={

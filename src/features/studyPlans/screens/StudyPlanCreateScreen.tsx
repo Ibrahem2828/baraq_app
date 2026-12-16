@@ -24,7 +24,8 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
-import { formatApiDate, isValidApiDate } from "../../../utils/dates";
+import { formatApiDate, formatDisplayDate, isValidApiDate } from "../../../utils/dates";
+import { normalizeDigits } from "../../../utils/digits";
 import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import type { UserSubject } from "../../subjects/types";
@@ -102,6 +103,13 @@ const getSubjectLabel = (userSubject?: UserSubject) =>
   userSubject
     ? `${userSubject.subject.name}${userSubject.subject.grade_level ? ` - ${userSubject.subject.grade_level}` : ""}`
     : undefined;
+
+// Typing two dates is the slow part of this form; most plans are one of these.
+const durationShortcuts = [
+  { label: "أسبوع", days: 7 },
+  { label: "أسبوعان", days: 14 },
+  { label: "شهر", days: 30 },
+];
 
 export const StudyPlanCreateScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
@@ -323,9 +331,10 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
               render={({ field: { onBlur, onChange, value } }) => (
                 <AppTextInput
                   error={errors.start_date?.message}
+                  helperText={isValidApiDate(value) ? formatDisplayDate(value) : "الصيغة: 2026-12-20"}
                   label="تاريخ البداية"
                   onBlur={onBlur}
-                  onChangeText={onChange}
+                  onChangeText={(text) => onChange(normalizeDigits(text))}
                   placeholder="YYYY-MM-DD"
                   required
                   value={value}
@@ -338,15 +347,32 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
               render={({ field: { onBlur, onChange, value } }) => (
                 <AppTextInput
                   error={errors.end_date?.message}
+                  helperText={isValidApiDate(value) ? formatDisplayDate(value) : "الصيغة: 2026-12-20"}
                   label="تاريخ النهاية"
                   onBlur={onBlur}
-                  onChangeText={onChange}
+                  onChangeText={(text) => onChange(normalizeDigits(text))}
                   placeholder="YYYY-MM-DD"
                   required
                   value={value}
                 />
               )}
             />
+            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+              {durationShortcuts.map((shortcut) => (
+                <AppChip
+                  key={shortcut.days}
+                  label={shortcut.label}
+                  onPress={() => {
+                    const start = watch("start_date");
+                    if (isValidApiDate(start)) {
+                      setValue("end_date", formatApiDate(dayjs(start).add(shortcut.days, "day")), {
+                        shouldValidate: true,
+                      });
+                    }
+                  }}
+                />
+              ))}
+            </View>
           </View>
 
           <Controller

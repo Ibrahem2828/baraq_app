@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
 
 import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { formatApiDate } from "../../../utils/dates";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   StudyPlanCreateRequest,
@@ -73,7 +75,10 @@ export const studyPlansQueryKeys = {
   studyPlan: (id: number) => ["studyPlan", id] as const,
   studyPlanTasks: (id: number) => ["studyPlanTasks", id] as const,
   studyTask: (id: number) => ["studyTask", id] as const,
+  // Prefix used to invalidate every day's entry; the query itself is keyed by
+  // the local date so a plan fetched yesterday is not shown as today's.
   todayPlan: ["todayPlan"] as const,
+  todayPlanFor: (date: string) => ["todayPlan", date] as const,
   weekPlan: (startDate?: string) => ["weekPlan", startDate] as const,
 };
 
@@ -175,7 +180,7 @@ export const useStudyPlanTasksQuery = (id: number, params?: StudyPlanTasksParams
 
 export const useTodayPlanQuery = () =>
   useQuery<TodayPlan, NormalizedApiError>({
-    queryKey: studyPlansQueryKeys.todayPlan,
+    queryKey: studyPlansQueryKeys.todayPlanFor(formatApiDate(dayjs())),
     queryFn: async () => {
       try {
         return await getTodayPlanApi();

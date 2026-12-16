@@ -166,7 +166,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
                     isSkipping={isActionPending(task.id, "skip")}
                     onComplete={() => void runAction(task, "complete", "مكتملة")}
                     onReopen={() => void runAction(task, "reopen", "بانتظارك")}
-                    onSkip={() => void runAction(task, "skip", "مؤجلة")}
+                    onSkip={() => void runAction(task, "skip", "تم تخطي المهمة.")}
                     status={task.status}
                   />
                 }
