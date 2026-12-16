@@ -4,20 +4,30 @@ Last updated 2026-12-16. Branch `impl/mobile-ui-20261216`, tip `94ed701` + this 
 
 ## Completed IDs
 
-MOB-P03-001, MOB-P03-002, MOB-P03-003 (list contract), MOB-P04-001 (upload transport, unit level only).
+MOB-P03-001, MOB-P03-002, MOB-P03-003 (list contract), MOB-P04-001 (upload transport). Both verified on an emulator against a local backend; see [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md).
 
 ## Blockers
 
-None for code work. Runtime evidence needs an Android emulator session and a local Django backend (see the README); both are available on this machine but not yet started.
+One product decision: how students get a project so they can upload (F-51, D-03). Everything else can proceed.
 
 ## Next executable steps, in order
 
-1. **Runtime baseline.** Start the AVD (record its process id; stop only that process afterwards). Build or reuse an APK pointing at a local backend (`EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8000`). Seed a disposable student with a completed profile and one subject. Confirm F-01 is fixed on `dfafb2c` (and failing on `9456694` if a before screenshot is wanted).
-2. **Native upload check (F-03).** Upload a small PDF to the local backend from the app. Confirm the stored file's size and bytes, and the refreshed library list.
-3. **MOB-P02-002 RTL evidence.** Screenshot representative screens (login, home, a form, a list) before changing `src/config/rtl.ts`. Then implement the single direction strategy, with before/after screenshots.
-4. **Shell, tokens, typography** (MOB-P02-001/003/004/005/006/013), then **navigation** (MOB-P01-001..005: remove `CharacterBottomBar`, de-duplicate tab routes).
-5. **Home and Library** as the first representative screens; review on the emulator before propagating.
-6. Continue with phases 05, 06, 07, 08 per [PRIORITIZED_BACKLOG.md](../PRIORITIZED_BACKLOG.md).
+1. **Decide the project rule for uploads (F-51, D-03).** The backend requires a project for every source and every folder; the app has no project step, so a student cannot upload. Options: (a) the app creates or picks a project before the first upload or folder, (b) a backend change (B-04) so a subject-scoped upload gets an implicit project. This needs the owner's product decision before MOB-P04-004 and the Library journey can be finished.
+2. **MOB-P02-002 RTL.** Evidence screenshots exist (`evidence/01`, `02`). Implement the single direction strategy in `src/config/rtl.ts`, then re-shoot the same screens.
+3. **Shell, tokens, typography** (MOB-P02-001/003/004/005/006/013), then **navigation** (MOB-P01-001..005: remove `CharacterBottomBar`, de-duplicate tab routes; see F-06 evidence).
+4. **Home and Library** as the first representative screens; review on the emulator before propagating.
+5. Phases 05, 06, 07, 08 per [PRIORITIZED_BACKLOG.md](../PRIORITIZED_BACKLOG.md). Wire the upload `onProgress`/`signal` into the form (MOB-P04-002).
+
+## Device-run recipe (worked on 2026-12-16)
+
+Everything below is local and disposable; nothing touches production.
+
+1. **Postgres:** `D:\baraaq\runtime\envs\ai312\Scripts\python.exe` with `pgserver` (`get_server(Path(r"D:\baraaq\runtime\envs\pgdata"), cleanup_mode=None)`), create a database such as `baraq_mobile`. The role `baraq_backend_ci` already exists. Stop it later with `pg_ctl stop` from the `pgserver` binaries.
+2. **Redis:** `fakeredis.TcpFakeServer(("127.0.0.1", 6379), server_type="redis")` from `D:\baraaq\runtime\envs\backend312`. Do not name the script `redis.py`; it shadows the real package.
+3. **Backend:** env from `D:\baraaq\runtime\envs\backend_ci_env.sh`, then `DATABASE_URL` for your database, `ALLOWED_HOSTS` including `10.0.2.2` and `api.baraqapp.com` (settings require the public API host), relaxed `THROTTLE_*`, `MEDIA_ROOT` outside the repo. `python manage.py migrate`, seed a student with a completed profile and a subject, then `runserver 127.0.0.1:8000 --noreload`. For uploads also seed a project and a folder inside it (F-51).
+4. **APK:** copy the generated `android/` from the 2026-12-06 QA worktree into a throwaway worktree of this branch (do not modify the repository). In that copy only: `usesCleartextTraffic="true"` in `AndroidManifest.xml`; a `metro.config.js` with `watchFolders` for the real `node_modules` target and an `index.js` entry if `node_modules` is a junction (Metro refuses files outside the project root). Build with JDK 21, `ANDROID_HOME=D:\baraaq\toolchain\android-sdk`, `GRADLE_USER_HOME=D:\baraaq\toolchain\gradle-home`, `EXPO_PUBLIC_APP_ENV=development`, `EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8000`, and in PowerShell quote the Gradle arguments (`'-Dorg.gradle.parallel=false'`): `.\gradlew.bat :app:assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=x86_64`. About 7 minutes cold. Generating a new native project needs Node 22.
+5. **Emulator:** `baraq_test`, headless (`-no-window -gpu swiftshader_indirect -memory 3072`), then `adb shell svc wifi enable; svc data enable` (the AVD is saved with networking off). Drive it with `adb` plus `uiautomator dump`; set `MSYS_NO_PATHCONV=1` in Git Bash so `/sdcard` paths are not rewritten.
+6. Stop only the processes you started (record their ids), put the AVD back offline if you want the old default, and remove the throwaway worktree **after removing the `node_modules` junction** so the real dependencies are not deleted.
 
 ## How to review what exists
 

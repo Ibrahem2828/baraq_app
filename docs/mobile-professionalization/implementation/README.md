@@ -22,15 +22,19 @@ Branch `impl/mobile-ui-20261216`, cut from `docs/mobile-plan-20261215` (`1e18b8d
 
 After these commits: typecheck pass, lint pass (0 warnings), Jest 38 suites / 157 tests pass.
 
+## Verified on an emulator (2026-12-16)
+
+See [QA_AND_VISUAL_EVIDENCE.md](QA_AND_VISUAL_EVIDENCE.md). Sign-in, returning launch and a real source upload work on the Android 15 emulator against a local backend: Home loads after login (F-01 fix), and an uploaded PDF is stored with an identical SHA-256 (F-03 fix). The run also found that **uploads are blocked for students without a project** (F-51): a product and backend dependency, not a transport bug.
+
 ## Not verified (state plainly)
 
-- **F-01 on a device.** The signed-in, complete-profile launch has not been run on an emulator or against a backend. The unit test proves the client parses the real envelope; it does not prove the screens render.
-- **F-03 natively.** The test proves what axios hands to the network layer. Whether React Native's networking layer builds a correct multipart body with boundary and file bytes, and that the Django server stores the file, still needs a run against a local backend.
+- **The old build on a device.** F-01 and F-03 failing before the fix is shown by unit tests only; the pre-fix build was not run on the emulator.
+- **Physical device, staging API, signed build.** Not used.
 - **Not started:** UI-facing changes (RTL, shell, typography, tokens, navigation, Home, Library, AI forms, quizzes, plans, account), the upload progress/cancel UI, and all screenshots.
 
 ## Runtime availability
 
-`D:\baraaq\toolchain` holds a JDK 21, the Android SDK and an x86_64 AVD (`baraq_test`, Android 15). `adb` is not on `PATH`; it is under `toolchain\android-sdk\platform-tools`. The 2026-12-06 QA built a release APK with local Gradle (see `D:\baraaq\docs\expo-android-qa-20261206\EXPO_ANDROID_QA_HANDOVER_EN.md`); no emulator has been started for this work.
+Emulator and local build both worked on 2026-12-16; the recipe is in [HANDOFF.md](HANDOFF.md).
 
 ## Files still to create here
 
