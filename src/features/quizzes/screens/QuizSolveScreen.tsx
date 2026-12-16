@@ -413,11 +413,14 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           )}
         </AppCard>
 
-        {feedbackMessage ? (
-          <AppText color="brand.primary" variant="bodySmall">
-            {feedbackMessage}
-          </AppText>
-        ) : null}
+        {/* Height is reserved so the "saved" line does not push the buttons down. */}
+        <View style={{ minHeight: 24 }}>
+          {feedbackMessage ? (
+            <AppText color="brand.primary" variant="bodySmall">
+              {feedbackMessage}
+            </AppText>
+          ) : null}
+        </View>
 
         <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
           <AppButton

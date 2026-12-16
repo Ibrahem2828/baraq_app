@@ -1,5 +1,5 @@
 import React from "react";
-import { ImageBackground, View } from "react-native";
+import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
@@ -16,12 +16,11 @@ import {
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatPercentage, parsePercentage } from "../../../utils/formatters";
-import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizResultQuery } from "../api/quizzesQueries";
+import { formatScore } from "../utils/formatScore";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 
 const HIGH_SCORE_THRESHOLD = 80;
@@ -29,7 +28,6 @@ const HIGH_SCORE_THRESHOLD = 80;
 type Props = NativeStackScreenProps<AppStackParamList, "QuizResult">;
 
 export const QuizResultScreen = ({ navigation, route }: Props) => {
-  const { colors } = useAppTheme();
   const { attemptId } = route.params;
   const resultQuery = useQuizResultQuery(attemptId);
 
@@ -102,30 +100,9 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <ImageBackground
-          imageStyle={{ borderRadius: 28 }}
-          resizeMode="cover"
-          source={assets.backgrounds.resultCelebration}
-          style={{ overflow: "hidden", borderRadius: 28, padding: spacing.md }}
-        >
-          <CharacterHeroCard
-            accentColor={colors.characters.fahes}
-            description="راجع أخطاءك أولًا، ثم أعد الاختبار أو أنشئ واحدًا جديدًا."
-            imageSource={assets.characters.fahes.success}
-            name="فاحص"
-            role="الاختبارات والمراجعة"
-            statusLabel="متاح"
-            title="نتيجتك جاهزة"
-          />
-        </ImageBackground>
-
         <AppSuccessState
-          action={{
-            label: "العودة للاختبارات",
-            onPress: () => navigateToTab(navigation, "Quizzes"),
-            variant: "secondary",
-          }}
-          description={`${result.attempt.score} / ${result.attempt.max_score}`}
+          compact
+          description={formatScore(result.attempt.score, result.attempt.max_score)}
           imageSource={assets.success.quizCompleted}
           title={formatPercentage(result.percentage)}
         />
