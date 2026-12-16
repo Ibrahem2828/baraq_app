@@ -100,10 +100,31 @@ New observations, not changed by this commit:
 
 Not verified for this change: the other tab roots (Plans, Quizzes, Account), the quiz-solve flow and account deletion (they previously passed `showCharacterBar={false}` and now use the same layout as every screen), the dark and fire themes, enlarged text, and hardware back behaviour.
 
+## Shell, tokens and appearance: fifth emulator run, commit `1e43f05` plus a one-word chip label
+
+Same emulator image and local backend (backend `ce57fb5`), fresh install, fresh student, app built from the worktree at `1e43f05`. Build note: the API origin is HTTP on the host loopback, so the build needs `EXPO_PUBLIC_APP_ENV=development`; Gradle does not treat that variable as an input, so the JS bundle task has to be forced to rerun (`:app:createBundleReleaseJsAndAssets --rerun`) after changing it.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Blank band under the header (F-56, top edge) | first Home card at y=338, was y=465 | `22` vs `17` |
+| Empty band above the tab bar (F-56, bottom edge) | gone: Home and Library content reaches the tab bar | `22`, `23` vs `17`, `18` |
+| Device night mode, preference "system" (new install default) | app switched to the dark theme immediately, no restart | `25` |
+| Settings shows the four theme chips with the new one selected | yes | `24` |
+| Login, Home, Library, Account still render and work | yes (login succeeded against the local backend) | `21`-`24` |
+
+Defects found in this run, none fixed here:
+- **F-55 (widened):** second word of content-sized Arabic labels is clipped, see DESIGN_DECISIONS section 6. Examples: login "كلمة" (`21`), theme chip "حسب" (`24`; the chip is now the single word "تلقائي", **not re-checked on the device**), source-details buttons (`20`).
+- **F-57:** `OfflineBanner` is exported but rendered nowhere (searched `src`), so the offline notice never appears; its colours were fixed in code regardless.
+- **F-58 (dark theme, `25`):** the Home hero title and body text are white-on-artwork and unreadable because the artwork is a light image; character artwork has opaque white backgrounds, so it shows as white boxes on dark cards. Both pre-exist and are art/layout work for the Home batch (F-08).
+
+Automated at this commit: typecheck pass, lint pass (0 warnings), Jest 47 suites / 211 tests pass (new: contrast helpers, theme contrast for all three themes, typography, theme preference and migration, safe-area edge selection).
+
+Not verified in this run: the dark theme beyond Home, the fire theme, enlarged text, hardware back, and the Plans, Quizzes tabs. The WCAG figures in DESIGN_DECISIONS are computed from the token values, not measured on screen.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.

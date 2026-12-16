@@ -60,7 +60,7 @@ export const useAppTheme = () => {
 };
 
 export const themeModeOptions: { label: string; value: ThemePreference }[] = [
-  { label: "حسب الجهاز", value: "system" },
+  { label: "تلقائي", value: "system" },
   { label: "فاتح", value: "light" },
   { label: "ليلي", value: "dark" },
   { label: "ناري", value: "fire" },
