@@ -59,10 +59,30 @@ Automated: `src/config/__tests__/rtl.test.ts` (4 tests, both `isRTL` values). Wh
 
 Not verified for this change: every other screen (about 200 `getDirectionalRow()` call sites were not individually inspected), directional icons (back, chevrons, send arrows), swipe gestures, dark and fire themes, enlarged text, Latin and mixed-text alignment inside inputs other than login, and the first launch after a fresh install on a device whose OS language is not Arabic.
 
+## First folder and upload for a student with no project (F-51, MOB-P04-003): third emulator run, commit `eacc1cf`
+
+Same emulator and local backend (`ce57fb5`). A third disposable student was seeded with a completed profile, the Physics subject and **zero projects**, which is the case that used to fail. The app was rebuilt from `eacc1cf`.
+
+| Step | Backend requests observed | Result |
+|---|---|---|
+| Create the first folder, subject Physics | `GET projects/?status=active&page_size=100&page=1` 200 (empty), `POST projects/` 201, `POST student-source-collections/` 201 | Folder created and opened (`14-fresh-folder-created.png`) |
+| Upload a PDF into that folder | `POST student-sources/` 201, no project lookup or create (the folder already carries its project) | Source stored |
+| Upload a PDF with no folder, subject Physics | `GET projects/?status=active...` 200 (found the existing project), **no** `POST projects/`, `POST student-sources/` 201 | Source stored (`15-fresh-upload-no-folder-result.png`) |
+
+Database check afterwards: 1 project ("Physics", subject Physics, active), 2 sources, both with a project; one source in the folder and one without. The stored file is 592 bytes with the same SHA-256 prefix as the picked file (`c319ec1e`).
+
+Before the change this student could not upload at all (F-51: HTTP 400 "A project is required to upload a source").
+
+Automated: `src/features/projects/api/__tests__/ensureProject.test.ts` (6 tests: reuse, create, general project, pagination, one create under concurrent calls, failure not cached) and a transport test for the `project` field. Full suite: typecheck pass, lint pass (0 warnings), Jest 41 suites / 171 tests pass.
+
+New observation (F-06, runtime): on the folder-less upload form the "Physics" subject button sits under the floating character bar, and tapping it opened the Fahes screen instead (`16-f06-tap-intercepted-by-character-bar.png`). The form kept its state when navigating back. The character bar also covers the delete button on the source details screen (`15`). I scrolled the form to reach the control, which a student would have to discover on their own.
+
+Not verified for this change: a failed project lookup or create (only unit-tested), a student with more than 100 projects (unit-tested paging only), a folder created before the project rule that has no project (the upload form handles it in code; not run), and the Arabic wording of backend validation errors (F-52).
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.

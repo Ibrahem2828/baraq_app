@@ -24,6 +24,8 @@ Every decision is **OPEN** unless marked otherwise. Where the plan recommends an
 
 ### D-03 Project context for students
 
+- **DECIDED 2026-12-16 (owner): the app finds or creates the project.** Before the first folder or upload the app looks for the student's active project for the chosen subject, reuses it, or creates one named after the subject (a subject-less upload uses one general project, "مساحتي العامة"). No backend change and no server deploy. Implemented at `eacc1cf` (`ensureProjectForSubject`), verified on the emulator against a local backend. The option list below is the original context. The explicit switcher and the AI-job `project` field (MOB-P04-004, MOB-P05-003) are still open.
+
 - **Context:** projects exist on the server and in a mobile screen reachable only from Settings. Sources, quizzes, plans and AI jobs never carry a project (F-25). The backend requires `project` for AI jobs unless it can inherit one (B-04).
 - **Options:**
   1. A per-student default project, created server-side and invisible in the UI.
