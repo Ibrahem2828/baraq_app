@@ -114,7 +114,7 @@ Same emulator image and local backend (backend `ce57fb5`), fresh install, fresh 
 
 Defects found in this run, none fixed here:
 - **F-55 (widened):** second word of content-sized Arabic labels is clipped, see DESIGN_DECISIONS section 6. Examples: login "كلمة" (`21`), theme chip "حسب" (`24`; the chip is now the single word "تلقائي", **not re-checked on the device**), source-details buttons (`20`).
-- **F-57:** `OfflineBanner` is exported but rendered nowhere (searched `src`), so the offline notice never appears; its colours were fixed in code regardless.
+- **F-57 (retracted in run 10):** I reported `OfflineBanner` as rendered nowhere because I searched `src` only; it is mounted in `App.tsx`. Its colours were fixed in code regardless.
 - **F-58 (dark theme, `25`):** the Home hero title and body text are white-on-artwork and unreadable because the artwork is a light image; character artwork has opaque white backgrounds, so it shows as white boxes on dark cards. Both pre-exist and are art/layout work for the Home batch (F-08).
 
 Automated at this commit: typecheck pass, lint pass (0 warnings), Jest 47 suites / 211 tests pass (new: contrast helpers, theme contrast for all three themes, typography, theme preference and migration, safe-area edge selection).
@@ -210,10 +210,30 @@ Findings from this run:
 - **F-55 again:** the full-width primary button of the Fahes form reads "أنشئ" instead of "أنشئ الاختبار" (`39`), and the manual quiz button wraps onto two lines next to its icon (`46`). Cause still unknown.
 - Still true: the manual quiz form label "عنوان الاختبار" renders as "عنوان" (`45`).
 
+## Create and detail screens: tenth emulator run, commit `f971378`
+
+Same emulator image, local backend (`ce57fb5`, no AI service) and accounts; APK rebuilt from `f971378`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Character hero card on the manual quiz form | the picture is 88 dp beside the name; the hero now ends near y = 915 px instead of about 1385 px, and the first field "المادة" starts at y = 1190 px instead of about 1720 px | `49` (compare `45`) |
+| Quiz details | hero, the quiz card, its facts and the start button fit on one screen; status badge reads "مسودة" instead of `draft` | `50` (compare `47`) |
+| Confirmation after completing a task on Home | the card is about 330 px instead of about 650 px (small mark, two lines, one button), and the tasks are visible right under it | `51` (compare `35`) |
+| Offline banner | with Wi-Fi and data off the dark banner "أنت غير متصل بالإنترنت..." appears at the top; after turning them on it is gone | `52`, UI tree |
+
+Automated: typecheck pass, lint pass (0 warnings), Jest 55 suites / 255 tests pass (3 new: compact hero keeps a small, screen-reader-hidden picture; compact confirmation has text and an action and no large picture; the full version keeps its picture). The new tests were not run against the old code to prove they fail.
+
+Corrections and new findings:
+- **F-57 retracted:** `OfflineBanner` is rendered in `App.tsx` (my earlier search covered `src` only). It works on the device. Its only flaw seen: while it is showing, the navigator header adds its own top inset, leaving a blank band of about 150 px between the banner and the header (`52`). Cosmetic and only while offline.
+- **F-62 (new):** a quiz with 0 questions still shows "ابدأ الاختبار" (`50`). Starting it would open an empty attempt; the button should be disabled with an explanation, or the quiz hidden until it has questions.
+- **F-63 (new, existed before this change):** on the tab roots the header's menu and bell buttons touch the left screen edge (x = 0, the border is clipped), while on stack screens they have the normal margin (compare `33`, `51` with `49`, `50`).
+- **F-55 again:** "ابدأ الاختبار" wraps onto two lines in a full-width button (`50`), and the label "عنوان" still lacks "الاختبار" (`49`).
+- Not yet re-checked after this change: the plan create/detail screens, the task details screen, the quiz result screen, the other character screens that use the same hero card, dark and fire themes, large text.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.

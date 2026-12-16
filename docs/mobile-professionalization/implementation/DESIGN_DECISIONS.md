@@ -76,6 +76,14 @@ tab screens by those names, which pushed a headerless duplicate without the tab 
 - **Manual forms:** the AI selector was removed. A line says the form is manual and a button leads to the AI form. Manual quiz and plan creation now send the student's project (see QA run 9: before this they got a 400).
 - **Honest limits:** no progress percentage is invented; the screen after submit is the existing job progress screen. A completed job's result screen was not exercised because the local AI service is not running.
 
+## 2d. The character hero is identity, not content (F-61, F-59) - unit, device
+
+- **Before:** every create, detail and list screen that uses `CharacterHeroCard` opened with a full-width 220 dp picture, so the first field or fact started below the middle of the screen. The "compact" success confirmation was still a page-sized card (96 dp picture, centred text, full-width button).
+- **Now:** the hero is an 88 dp picture beside the badges and the character name, with the screen's title and description below; the picture is hidden from screen readers. The compact confirmation is a 40 dp mark with its text beside it and a small action under it. The full (non-compact) confirmation is unchanged.
+- **Quiz status** is shown in Arabic (مسودة / منشور / مؤرشف); the backend sends English words and the screen maps them.
+- **Device result (run 10):** the manual quiz form's first field moved up by about 530 px, the quiz details screen fits on one screen, and the Home confirmation card is about half its former height.
+- **Not decided here:** whether list screens should drop the hero entirely (they still show it, now small), and what to do for the opaque white backgrounds of the character PNGs (F-58, needs art).
+
 ## 3. Right-to-left: native RTL only (F-02, MOB-P02-002) - device, unit
 
 `App.tsx` forces native RTL, so React Native already mirrors `row`, flex alignment and start/end props.

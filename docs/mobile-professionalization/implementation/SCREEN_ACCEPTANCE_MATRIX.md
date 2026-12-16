@@ -50,11 +50,11 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | `SubjectsSelection` | `SubjectsSelectionScreen` | Device-exercised: save returns to the Home tab, one Back leaves the app. Evidence 31 | none on the screen itself |
 | `TodayTasks` | `TodayTasksScreen` | Reached from the Plans tab button (not opened on device) | none on the screen itself |
 | `WeekPlan` | `WeekPlanScreen` | Reached from the Plans tab button (not opened on device) | none on the screen itself |
-| `StudyPlanCreate` | `StudyPlanCreateScreen` | Device-exercised (run 9): manual plan created (201). Evidence 48. Large hero (F-61) | none on the screen itself |
+| `StudyPlanCreate` | `StudyPlanCreateScreen` | Device-exercised (run 9): manual plan created (201). Evidence 48. Compact hero not re-checked on this screen | none on the screen itself |
 | `StudyPlanDetails` | `StudyPlanDetailsScreen` | Not run on device | none on the screen itself |
 | `StudyTaskDetails` | `StudyTaskDetailsScreen` | Not run on device | none on the screen itself |
-| `QuizCreate` | `QuizCreateScreen` | Device-exercised (run 9): 400 before the project fix, 201 after. Evidence 45-47. Large hero (F-61), F-55 on two labels | none on the screen itself |
-| `QuizDetails` | `QuizDetailsScreen` | Not run on device | none on the screen itself |
+| `QuizCreate` | `QuizCreateScreen` | Device-exercised (run 9): 400 before the project fix, 201 after. Evidence 45-47, 49 (compact hero). F-55 on two labels | none on the screen itself |
+| `QuizDetails` | `QuizDetailsScreen` | Device-viewed (runs 9, 10). Evidence 47, 50. Fits one screen; Arabic status. F-62 (start offered with 0 questions), F-55 on the start button | none on the screen itself |
 | `QuizSolve` | `QuizSolveScreen` | Not run on device | none on the screen itself |
 | `QuizResult` | `QuizResultScreen` | Not run on device | none on the screen itself |
 | `Profile` | `ProfileScreen` | Not run on device | none on the screen itself |
