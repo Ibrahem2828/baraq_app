@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type { CreateProjectRequest, Project, ProjectActivity, ProjectId, UpdateProjectRequest } from "../types";
+import { ensureProjectForSubject, EnsureProjectInput, EnsureProjectResult } from "./ensureProject";
 import {
   archiveProjectApi,
   createProjectApi,
@@ -38,6 +39,20 @@ const invalidateProject = async (queryClient: ReturnType<typeof useQueryClient>,
     queryClient.invalidateQueries({ queryKey: projectsQueryKeys.lists() }),
     queryClient.invalidateQueries({ queryKey: projectsQueryKeys.detail(id) }),
   ]);
+};
+
+/** Finds or creates the project a folder or upload must belong to (F-51). */
+export const useEnsureProjectMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<EnsureProjectResult, NormalizedApiError, EnsureProjectInput>({
+    mutationFn: (input) => normalizeMutation(() => ensureProjectForSubject(input)),
+    onSuccess: ({ created }) => {
+      if (created) {
+        void queryClient.invalidateQueries({ queryKey: projectsQueryKeys.lists() });
+      }
+    },
+  });
 };
 
 export const useProjectsQuery = (filters?: ProjectsParams) =>

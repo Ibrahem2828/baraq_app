@@ -62,6 +62,8 @@ export type StudentSource = {
 export type StudentSourceCollection = {
   id: SourceId;
   name: string;
+  /** Project public id; folders created before the project rule may not have one. */
+  project?: string | null;
   description?: string | null;
   subject?: SourceId | null;
   subject_name?: string | null;
@@ -83,6 +85,8 @@ export type StudentSourceCollectionDetail = StudentSourceCollection & {
 
 export type CreateCollectionRequest = {
   name: string;
+  /** Project public id. The backend requires one for every folder. */
+  project?: string;
   description?: string;
   subject?: SourceId;
   color?: string;
@@ -160,6 +164,8 @@ export type CollectionUseResponse = {
 
 export type UploadStudentSourcePayload = {
   title: string;
+  /** Project public id. Omit when the chosen folder already belongs to a project. */
+  project?: string;
   description?: string;
   subject?: SourceId;
   collection?: SourceId;

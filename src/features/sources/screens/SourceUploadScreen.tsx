@@ -16,6 +16,7 @@ import {
 import { AppStackParamList } from "../../../navigation/types";
 import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { spacing } from "../../../theme";
+import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import { useSourceCollectionQuery, useSourceCollectionsQuery } from "../api/sourceCollectionsQueries";
 import { useUploadStudentSourceMutation } from "../api/sourcesQueries";
@@ -47,6 +48,7 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
   const collectionsQuery = useSourceCollectionsQuery();
   const lockedCollectionQuery = useSourceCollectionQuery(initialCollectionId);
   const uploadMutation = useUploadStudentSourceMutation();
+  const ensureProject = useEnsureProjectMutation();
   const uploadCoach = useCoachMarkState("source_upload", !uploadMutation.isPending);
   const [file, setFile] = useState<PickedSourceFile | null>(null);
   const [title, setTitle] = useState("");
@@ -118,8 +120,29 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
     }
 
     try {
+      // A folder that already has a project carries it to the source. Otherwise the backend still needs one
+      // (F-51), so find or create the student's project for the chosen subject.
+      const chosenCollection =
+        collections.find((item) => String(item.id) === String(collectionId)) ??
+        (lockedCollectionQuery.data && String(lockedCollectionQuery.data.id) === String(collectionId)
+          ? lockedCollectionQuery.data
+          : undefined);
+      if (collectionId && !chosenCollection) {
+        setLocalError("لم يكتمل تحميل المجلد بعد. حاول مرة أخرى بعد لحظات.");
+        return;
+      }
+      let projectId: string | undefined;
+      if (!chosenCollection?.project) {
+        const effectiveSubjectId = subjectId ?? chosenCollection?.subject ?? null;
+        const { project } = await ensureProject.mutateAsync({
+          id: effectiveSubjectId === null ? null : Number(effectiveSubjectId),
+          name: userSubjects.find((item) => String(item.subject.id) === String(effectiveSubjectId))?.subject.name,
+        });
+        projectId = project.public_id;
+      }
       const source = await uploadMutation.mutateAsync({
         title: title.trim(),
+        project: projectId,
         description: description.trim() || undefined,
         subject: subjectId ?? undefined,
         collection: collectionId ?? undefined,
@@ -219,7 +242,7 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
         <AppButton
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="cloud-upload-outline" size={18} />}
-          loading={uploadMutation.isPending}
+          loading={ensureProject.isPending || uploadMutation.isPending}
           onPress={() => void upload()}
           title="رفع المصدر"
         />

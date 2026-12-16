@@ -64,6 +64,10 @@ export const uploadStudentSource = async (
     formData.append("subject", String(payload.subject));
   }
 
+  if (payload.project) {
+    formData.append("project", payload.project);
+  }
+
   if (payload.collection !== undefined && payload.collection !== null && String(payload.collection).length > 0) {
     formData.append("collection", String(payload.collection));
   }

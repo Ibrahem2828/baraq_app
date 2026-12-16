@@ -73,4 +73,16 @@ describe("source upload transport (F-03)", () => {
       expect(form.has?.("file")).toBe(true);
     }
   });
+
+  it("sends the project public id the backend requires (F-51) and omits it when absent", async () => {
+    const field = async (payload: Record<string, unknown>, name: string) => {
+      await uploadStudentSource({ title: "Physics", file, ...payload } as never);
+      const form = sent?.data as FormData & { get?: (n: string) => unknown };
+      const parts = (form as unknown as { getParts?: () => { fieldName: string; string?: string }[] }).getParts?.();
+      return parts ? parts.find((p) => p.fieldName === name)?.string : form.get?.(name);
+    };
+
+    expect(await field({ project: "proj-public-id" }, "project")).toBe("proj-public-id");
+    expect(await field({}, "project")).toBeFalsy();
+  });
 });

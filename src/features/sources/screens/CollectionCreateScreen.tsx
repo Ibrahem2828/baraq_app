@@ -11,6 +11,7 @@ import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
+import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import { useCreateSourceCollectionMutation } from "../api/sourceCollectionsQueries";
 
@@ -26,6 +27,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
   );
   const subjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createMutation = useCreateSourceCollectionMutation();
+  const ensureProject = useEnsureProjectMutation();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [subjectId, setSubjectId] = useState<number | string | null>(null);
@@ -48,8 +50,14 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
     }
 
     try {
+      // The backend needs a project for every folder; find or create the student's project for this subject.
+      const { project } = await ensureProject.mutateAsync({
+        id: subjectId === null ? null : Number(subjectId),
+        name: selectedSubjectName,
+      });
       const collection = await createMutation.mutateAsync({
         name: name.trim(),
+        project: project.public_id,
         description: description.trim() || undefined,
         subject: subjectId ?? undefined,
         color,
@@ -162,10 +170,10 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
           </View>
         </AppCard>
 
-        {localError || createMutation.isError ? (
+        {localError || ensureProject.isError || createMutation.isError ? (
           <AppErrorState
             compact
-            description={localError ?? createMutation.error?.message}
+            description={localError ?? ensureProject.error?.message ?? createMutation.error?.message}
             title="تعذر إنشاء المجلد"
           />
         ) : null}
@@ -173,7 +181,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
         <AppButton
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
-          loading={createMutation.isPending}
+          loading={ensureProject.isPending || createMutation.isPending}
           onPress={submit}
           title="إنشاء المجلد"
         />
