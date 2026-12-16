@@ -1,13 +1,11 @@
-import React, { useMemo, useState } from "react";
-import { Image, ImageBackground, View } from "react-native";
+import React, { useState } from "react";
+import { Image, View } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
-import { FeatureCard, StatCard } from "../../../components/cards";
 import { AppShell } from "../../../components/layout";
 import { BaraqSectionHeader } from "../../../design/components";
 import {
-  AppBadge,
   AppButton,
   AppCard,
   AppEmptyState,
@@ -18,11 +16,13 @@ import {
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
-import { radius, spacing, withOpacity } from "../../../theme";
-import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
+import { spacing } from "../../../theme";
+import type { AIJobTaskType } from "../../aiJobs/types";
+import { useQuizAttemptsQuery, useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
+import { useRecommendationsQuery } from "../../recommendations/api/recommendationsQueries";
 import {
   useCompleteStudyTaskMutation,
   useReopenStudyTaskMutation,
@@ -30,99 +30,103 @@ import {
   useStudyPlansQuery,
   useTodayPlanQuery,
 } from "../../studyPlans/api/studyPlansQueries";
-import {
-  StudyPlanCard,
-  StudyTaskActionButtons,
-  StudyTaskListItem,
-  TodaySummaryCard,
-} from "../../studyPlans/components";
+import { StudyTaskActionButtons, StudyTaskListItem } from "../../studyPlans/components";
 import type { TodayTask } from "../../studyPlans/types";
-import { useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
-import { navigateToTab } from "../../../navigation/navigateToTab";
+import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
+import { useLatestActiveAIJob } from "../hooks/useLatestActiveAIJob";
+import { firstNameOf, greetingFor, resolveHomeMode } from "../utils/homeState";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
-type PendingAction = {
-  taskId: number;
-  action: TaskActionType;
-} | null;
-
 type TaskActionType = "complete" | "skip" | "reopen";
+type PendingAction = { taskId: number; action: TaskActionType } | null;
+type FeedbackState = { type: "success" | "error"; message: string } | null;
 
-type FeedbackState = {
-  type: "success" | "error";
-  message: string;
-} | null;
+const TODAY_TASK_LIMIT = 3;
+
+const aiJobLabels: Partial<Record<AIJobTaskType, string>> = {
+  fahes_generate_quiz: "جارٍ إنشاء اختبارك",
+  khota_generate_plan: "جارٍ إنشاء خطتك الدراسية",
+  rasheed_recommendations: "جارٍ تحضير نصائح رشيد",
+};
+
+const decorative = {
+  accessible: false,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: "no-hide-descendants",
+} as const;
+
+const SectionCard = ({ children }: { children: React.ReactNode }) => (
+  <AppCard style={{ gap: spacing.md }} variant="elevated">
+    {children}
+  </AppCard>
+);
+
+const Step = ({ icon, text }: { icon: React.ComponentProps<typeof AppIcon>["name"]; text: string }) => (
+  <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
+    <AppIcon color="brand.primary" name={icon} size={22} />
+    <AppText style={{ flex: 1 }} variant="body">
+      {text}
+    </AppText>
+  </View>
+);
 
 export const HomeScreen = ({ navigation }: Props) => {
-  const { colors } = useAppTheme();
   const { studentProfile, user } = useAuth();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const todayPlanQuery = useTodayPlanQuery();
-  const studyPlansQuery = useStudyPlansQuery({ page_size: 3, ordering: "-created_at" });
+  const studyPlansQuery = useStudyPlansQuery({ page_size: 1, ordering: "-created_at" });
   const quizzesQuery = useQuizzesQuery({ page_size: 1, ordering: "-created_at" });
+  const attemptsQuery = useQuizAttemptsQuery({ status: "in_progress", page_size: 1, ordering: "-started_at" });
+  const recommendationsQuery = useRecommendationsQuery();
+  const activeJob = useLatestActiveAIJob();
   const completeMutation = useCompleteStudyTaskMutation();
   const skipMutation = useSkipStudyTaskMutation();
   const reopenMutation = useReopenStudyTaskMutation();
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
 
-  const selectedSubjects = userSubjectsQuery.data?.results ?? [];
-  const selectedSubjectsCount = userSubjectsQuery.data?.count ?? selectedSubjects.length;
+  const mode = resolveHomeMode(
+    {
+      isLoading: studyPlansQuery.isLoading,
+      isError: studyPlansQuery.isError,
+      count: studyPlansQuery.data?.count,
+    },
+    {
+      isLoading: quizzesQuery.isLoading,
+      isError: quizzesQuery.isError,
+      count: quizzesQuery.data?.count,
+    },
+  );
+
   const todayPlan = todayPlanQuery.data;
-  const todayTasks = todayPlan?.tasks.slice(0, 2) ?? [];
-  const latestPlans = studyPlansQuery.data?.results.slice(0, 2) ?? [];
-  const quizCount = quizzesQuery.data?.count ?? quizzesQuery.data?.results.length ?? 0;
-  const latestQuiz = quizzesQuery.data?.results[0];
-  const firstName = user?.full_name?.trim().split(/\s+/)[0] ?? "طالب";
-
-  const hasIncompleteProfile = !studentProfile || studentProfile.is_setup_completed === false;
+  const todayTasks = todayPlan?.tasks.slice(0, TODAY_TASK_LIMIT) ?? [];
+  const todayTotal = todayPlan?.summary.total_tasks ?? 0;
+  const inProgressAttempt = attemptsQuery.data?.results[0];
+  const latestAdvice = [...(recommendationsQuery.data?.results ?? [])].sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
+  )[0];
+  const subjectsCount = userSubjectsQuery.data?.count ?? userSubjectsQuery.data?.results.length ?? 0;
   const hasNoSubjects =
-    !userSubjectsQuery.isLoading && !userSubjectsQuery.isError && selectedSubjectsCount === 0;
+    !userSubjectsQuery.isLoading && !userSubjectsQuery.isError && subjectsCount === 0;
+  const hasIncompleteProfile = !studentProfile || studentProfile.is_setup_completed === false;
+  const name = firstNameOf(user?.full_name);
 
-  const dailyMessage = useMemo(() => {
-    if (todayPlan?.summary.total_tasks) {
-      return `لديك ${todayPlan.summary.total_tasks} مهام اليوم. ابدأ بالأخف ثم انتقل إلى الأهم.`;
-    }
-
-    if (hasNoSubjects) {
-      return "ابدأ باختيار موادك لتظهر لك الخطط والاختبارات المناسبة.";
-    }
-
-    return "ابدأ خطوة صغيرة اليوم، وخُطى سيتكفّل بالباقي.";
-  }, [hasNoSubjects, todayPlan?.summary.total_tasks]);
-
-  const runTaskAction = async (
-    task: TodayTask,
-    action: TaskActionType,
-    successMessage: string,
-  ) => {
+  const runTaskAction = async (task: TodayTask, action: TaskActionType, successMessage: string) => {
     setPendingAction({ taskId: task.id, action });
     setFeedback(null);
-
     try {
-      if (action === "complete") {
-        await completeMutation.mutateAsync({ taskId: task.id, planId: task.plan.id });
-      } else if (action === "skip") {
-        await skipMutation.mutateAsync({ taskId: task.id, planId: task.plan.id });
-      } else {
-        await reopenMutation.mutateAsync({ taskId: task.id, planId: task.plan.id });
-      }
-
-      setFeedback({
-        type: "success",
-        message: successMessage,
-      });
+      const request = { taskId: task.id, planId: task.plan.id };
+      if (action === "complete") await completeMutation.mutateAsync(request);
+      else if (action === "skip") await skipMutation.mutateAsync(request);
+      else await reopenMutation.mutateAsync(request);
+      setFeedback({ type: "success", message: successMessage });
     } catch (error) {
       const message =
         error && typeof error === "object" && "message" in error
           ? String(error.message)
           : "تعذر تحديث المهمة.";
-
-      setFeedback({
-        type: "error",
-        message,
-      });
+      setFeedback({ type: "error", message });
     } finally {
       setPendingAction(null);
     }
@@ -131,422 +135,285 @@ export const HomeScreen = ({ navigation }: Props) => {
   const isActionPending = (taskId: number, action: TaskActionType) =>
     pendingAction?.taskId === taskId && pendingAction?.action === action;
 
+  const showContinue = Boolean(inProgressAttempt) || Boolean(activeJob);
+
   return (
     <AppShell backgroundColor="surface.background" scroll>
-      <View style={{ gap: spacing["2xl"] }}>
-        <ImageBackground
-          imageStyle={{ borderRadius: radius["2xl"] }}
-          resizeMode="cover"
-          source={assets.backgrounds.homeSoftGems}
-          style={{
-            overflow: "hidden",
-            borderRadius: radius["2xl"],
-            padding: spacing.xl,
-          }}
-        >
-          <View style={{ gap: spacing.xl }}>
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: spacing.md,
-              }}
-            >
-              <View style={{ gap: spacing.xs, flex: 1 }}>
-                <AppBadge
-                  icon={<AppIcon color="brand.blue" name="sparkles" size={13} />}
-                  label="Baraq Home"
-                  tone="blue"
-                />
-                <AppText variant="h2" weight="bold">
-                  أهلًا {firstName}
-                </AppText>
-                <AppText color="text.secondary" variant="body">
-                  {dailyMessage}
-                </AppText>
-              </View>
-              <View
-                style={{
-                  width: 72,
-                  height: 72,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: radius.full,
-                  backgroundColor: withOpacity(colors.neutral.white, 88),
-                }}
-              >
-                <Image
-                  resizeMode="contain"
-                  source={assets.logos.icon}
-                  style={{ width: 44, height: 44 }}
-                />
-              </View>
-            </View>
-
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                gap: spacing.md,
-              }}
-            >
-              <Image
-                resizeMode="contain"
-                source={assets.characters.khota.happy}
-                style={{ width: 112, height: 112 }}
-              />
-              <View style={{ flex: 1, gap: spacing.sm }}>
-                <AppText variant="title" weight="bold">
-                  الرئيسية أصبحت نقطة الانطلاق
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  انتقل الآن مباشرة إلى الخطط، الاختبارات، أو تحسين ملفك الدراسي من مكان واحد.
-                </AppText>
-              </View>
-            </View>
-          </View>
-        </ImageBackground>
-
-        <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
-          <View style={{ flexBasis: "48%", flexGrow: 1 }}>
-            <StatCard
-              subtitle="المجدول لليوم الحالي"
-              title="مهام اليوم"
-              tone="red"
-              value={todayPlanQuery.isLoading ? "..." : String(todayPlan?.summary.total_tasks ?? 0)}
-            />
-          </View>
-          <View style={{ flexBasis: "48%", flexGrow: 1 }}>
-            <StatCard
-              subtitle="الخطط الحالية"
-              title="الخطط"
-              tone="green"
-              value={studyPlansQuery.isLoading ? "..." : String(studyPlansQuery.data?.count ?? latestPlans.length)}
-            />
-          </View>
-          <View style={{ flexBasis: "48%", flexGrow: 1 }}>
-            <StatCard
-              subtitle="المواد المختارة"
-              title="المواد"
-              tone="blue"
-              value={userSubjectsQuery.isLoading ? "..." : String(selectedSubjectsCount)}
-            />
-          </View>
-          <View style={{ flexBasis: "48%", flexGrow: 1 }}>
-            <StatCard
-              subtitle={latestQuiz?.title || "لم يتم إنشاء اختبار بعد"}
-              title="الاختبارات"
-              tone="purple"
-              value={quizzesQuery.isLoading ? "..." : String(quizCount)}
-            />
+      <View style={{ gap: spacing.xl }}>
+        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
+          <Image
+            {...decorative}
+            resizeMode="contain"
+            source={assets.characters.khota.thumbnail}
+            style={{ width: 56, height: 56 }}
+          />
+          <View style={{ flex: 1, gap: spacing.xs }}>
+            <AppText variant="h2" weight="bold">
+              {greetingFor(name)}
+            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">
+              {mode === "new"
+                ? "ابدأ برفع أول ملف دراسي، وسنبني منه خطتك واختبارك."
+                : todayTotal > 0
+                  ? `لديك ${todayTotal} من المهام اليوم.`
+                  : "خطوة صغيرة اليوم تكفي."}
+            </AppText>
           </View>
         </View>
 
-        {hasIncompleteProfile ? (
-          <FeatureCard
-            actionLabel="إكمال الملف"
-            description="إكمال الملف الدراسي اختياري، لكنه يجعل الخطط والتجربة أدق."
-            onPress={() => navigation.navigate("ProfileSetup")}
-            title="أكمل ملفك الدراسي"
-            tone="gold"
-          />
+        {hasIncompleteProfile || hasNoSubjects ? (
+          <SectionCard>
+            <AppText variant="title" weight="semiBold">
+              {hasNoSubjects ? "اختر موادك" : "أكمل ملفك الدراسي"}
+            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">
+              {hasNoSubjects
+                ? "نحتاج موادك لنربط بها الخطط والاختبارات."
+                : "إكمال الملف اختياري، لكنه يجعل الخطط أدق."}
+            </AppText>
+            <AppButton
+              fullWidth
+              onPress={() => navigation.navigate(hasNoSubjects ? "SubjectsSelection" : "ProfileSetup")}
+              size="sm"
+              title={hasNoSubjects ? "اختيار المواد" : "إكمال الملف"}
+              variant="secondary"
+            />
+          </SectionCard>
         ) : null}
 
-        {hasNoSubjects ? (
-          <FeatureCard
-            actionLabel="اختيار المواد"
-            description="اختيار المواد لا يمنعك من الاستخدام الآن، لكنه مطلوب لإنشاء خطط واختبارات مرتبطة بموادك."
-            onPress={() => navigation.navigate("SubjectsSelection")}
-            title="اختر موادك"
-            tone="purple"
-          />
-        ) : null}
+        {mode === "loading" ? <AppLoading label="جاري تحميل الرئيسية..." /> : null}
 
-        {feedback?.type === "success" ? (
-          <AppSuccessState
-            compact
-            action={{
-              label: "عرض مهام اليوم",
-              onPress: () => navigation.navigate("TodayTasks"),
-              variant: "secondary",
-            }}
-            description={feedback.message}
-            imageSource={assets.success.taskCompleted}
-            title="تم تحديث المهمة"
-          />
-        ) : null}
-
-        {feedback?.type === "error" ? (
+        {mode === "unknown" ? (
           <AppErrorState
-            compact
-            description={feedback.message}
+            description="تعذر معرفة حالة خططك واختباراتك الآن. تحقق من الاتصال وحاول مرة أخرى."
             imageSource={assets.empty.apiError}
-            title="تعذر تحديث المهمة"
+            onAction={() => {
+              void studyPlansQuery.refetch();
+              void quizzesQuery.refetch();
+            }}
+            title="تعذر تحميل الرئيسية"
           />
         ) : null}
 
-        <View style={{ gap: spacing.md }}>
-          <AppCard style={{ gap: spacing.lg }} variant="elevated">
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: spacing.md,
-              }}
-            >
-              <View style={{ gap: spacing.xs, flex: 1 }}>
-                <AppText variant="title" weight="bold">
-                  خُطى
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  مهام اليوم وخطة الأسبوع وإنشاء الخطط الدراسية.
-                </AppText>
+        {mode === "new" ? (
+          <>
+            <SectionCard>
+              <AppText variant="title" weight="bold">
+                ابدأ من ملفك الدراسي
+              </AppText>
+              <View style={{ gap: spacing.md }}>
+                <Step icon="cloud-upload-outline" text="ارفع ملفًا أو محاضرة من موادك." />
+                <Step icon="calendar-outline" text="اطلب من خُطى خطة دراسية منه." />
+                <Step icon="help-circle-outline" text="اطلب من فاحص اختبارًا لتقيس فهمك." />
               </View>
-              <Image
-                resizeMode="contain"
-                source={assets.characters.khota.pointing}
-                style={{ width: 74, height: 74 }}
-              />
-            </View>
-            <View style={{ gap: spacing.sm }}>
-              <AppButton fullWidth onPress={() => navigation.navigate("TodayTasks")} title="مهام اليوم" />
-              <AppButton
-                fullWidth
-                onPress={() => navigation.navigate("WeekPlan")}
-                title="خطة الأسبوع"
-                variant="secondary"
-              />
-              <AppButton
-                fullWidth
-                onPress={() => navigation.navigate("StudyPlanCreate")}
-                title="إنشاء خطة"
-                variant="ghost"
-              />
-            </View>
-          </AppCard>
-
-          <AppCard style={{ gap: spacing.lg }} variant="elevated">
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: spacing.md,
-              }}
-            >
-              <View style={{ gap: spacing.xs, flex: 1 }}>
-                <AppText variant="title" weight="bold">
-                  فاحص
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  استعرض اختباراتك أو أنشئ اختبارًا جديدًا من المادة المناسبة.
-                </AppText>
-              </View>
-              <Image
-                resizeMode="contain"
-                source={assets.characters.fahes.quiz}
-                style={{ width: 74, height: 74 }}
-              />
-            </View>
-            <View style={{ gap: spacing.sm }}>
-              <AppButton fullWidth onPress={() => navigateToTab(navigation, "Quizzes")} title="اختباراتي" />
-              <AppButton
-                fullWidth
-                onPress={() => navigation.navigate("QuizCreate")}
-                title="إنشاء اختبار"
-                variant="secondary"
-              />
-            </View>
-          </AppCard>
-
-          <AppCard style={{ gap: spacing.lg }} variant="elevated">
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: spacing.md,
-              }}
-            >
-              <View style={{ gap: spacing.xs, flex: 1 }}>
-                <AppText variant="title" weight="bold">
-                  رشيد
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  حسّن إعداداتك وملفك وموادك بدون أي خطوات إلزامية.
-                </AppText>
-              </View>
-              <Image
-                resizeMode="contain"
-                source={assets.characters.rasheed.advice}
-                style={{ width: 74, height: 74 }}
-              />
-            </View>
-            <View style={{ gap: spacing.sm }}>
-              <AppButton
-                fullWidth
-                onPress={() => navigation.navigate("ProfileSetup")}
-                title={hasIncompleteProfile ? "إكمال الملف" : "تعديل الملف"}
-              />
-              <AppButton
-                fullWidth
-                onPress={() => navigation.navigate("SubjectsSelection")}
-                title="اختيار المواد"
-                variant="secondary"
-              />
-              <AppButton
-                fullWidth
-                onPress={() => navigation.navigate("Rasheed")}
-                title="نصائح رشيد"
-                variant="ghost"
-              />
-            </View>
-          </AppCard>
-
-          <AppCard style={{ gap: spacing.lg }} variant="elevated">
-            <View
-              style={{
-                flexDirection: getDirectionalRow(),
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: spacing.md,
-              }}
-            >
-              <View style={{ gap: spacing.xs, flex: 1 }}>
-                <AppText variant="title" weight="bold">
-                  مكتبتي الدراسية
-                </AppText>
-                <AppText color="text.secondary" variant="bodySmall">
-                  نظّم ملفاتك ومحاضراتك في مجلدات، واستخدمها مع خُطى وفاحص ورشيد.
-                </AppText>
-              </View>
-              <Image
-                resizeMode="contain"
-                source={assets.characters.rasheed.pointing}
-                style={{ width: 74, height: 74 }}
-              />
-            </View>
-            <View style={{ gap: spacing.sm }}>
-              <AppButton fullWidth onPress={() => navigateToTab(navigation, "Library")} title="فتح المكتبة" />
               <AppButton
                 fullWidth
                 onPress={() => navigation.navigate("SourceUpload")}
-                title="رفع مصدر"
-                variant="secondary"
+                title="ارفع أول ملف دراسي"
               />
-            </View>
-          </AppCard>
-        </View>
-
-        <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader
-            action={
-              <AppButton
-                onPress={() => navigation.navigate("TodayTasks")}
-                rightIcon={<AppIcon color="brand.primary" name="chevron-back" size={16} />}
-                size="sm"
-                title="كل المهام"
-                variant="ghost"
-              />
-            }
-            showThread={false}
-            title="خطة اليوم"
-          />
-
-          {todayPlanQuery.isLoading ? (
-            <AppLoading label="جاري تحميل خطة اليوم..." />
-          ) : todayPlanQuery.isError ? (
-            <AppErrorState
-              description={todayPlanQuery.error.message}
-              imageSource={assets.empty.apiError}
-              onAction={() => void todayPlanQuery.refetch()}
-              title="فشل تحميل خطة اليوم"
+            </SectionCard>
+            <AppEmptyState
+              compact
+              description="سأعطيك نصائح بعد أول اختبار تحلّه."
+              imageSource={assets.characters.rasheed.advice}
+              title="نصائح رشيد"
             />
-          ) : todayPlan && todayPlan.summary.total_tasks > 0 ? (
+          </>
+        ) : null}
+
+        {mode === "returning" ? (
+          <>
+            {feedback?.type === "success" ? (
+              <AppSuccessState
+                compact
+                action={{
+                  label: "عرض مهام اليوم",
+                  onPress: () => navigation.navigate("TodayTasks"),
+                  variant: "secondary",
+                }}
+                description={feedback.message}
+                imageSource={assets.success.taskCompleted}
+                title="تم تحديث المهمة"
+              />
+            ) : null}
+            {feedback?.type === "error" ? (
+              <AppErrorState
+                compact
+                description={feedback.message}
+                imageSource={assets.empty.apiError}
+                title="تعذر تحديث المهمة"
+              />
+            ) : null}
+
             <View style={{ gap: spacing.md }}>
-              <TodaySummaryCard summary={todayPlan.summary} />
-              {todayTasks.map((task) => (
-                <StudyTaskListItem
-                  key={task.id}
-                  actions={
-                    <StudyTaskActionButtons
-                      isCompleting={isActionPending(task.id, "complete")}
-                      isReopening={isActionPending(task.id, "reopen")}
-                      isSkipping={isActionPending(task.id, "skip")}
-                      onComplete={() => void runTaskAction(task, "complete", "تم إكمال المهمة بنجاح.")}
-                      onReopen={() => void runTaskAction(task, "reopen", "تمت إعادة فتح المهمة.")}
-                      onSkip={() => void runTaskAction(task, "skip", "تم تأجيل المهمة.")}
-                      status={task.status}
+              <BaraqSectionHeader
+                action={
+                  <AppButton
+                    onPress={() => navigation.navigate("TodayTasks")}
+                    rightIcon={<AppIcon color="brand.primary" name="chevron-back" size={16} />}
+                    size="sm"
+                    title="عرض الكل"
+                    variant="ghost"
+                  />
+                }
+                showThread={false}
+                title="اليوم"
+              />
+              {todayPlanQuery.isLoading ? (
+                <AppLoading label="جاري تحميل مهام اليوم..." />
+              ) : todayPlanQuery.isError ? (
+                <AppErrorState
+                  compact
+                  description={todayPlanQuery.error.message}
+                  imageSource={assets.empty.apiError}
+                  onAction={() => void todayPlanQuery.refetch()}
+                  title="تعذر تحميل مهام اليوم"
+                />
+              ) : todayTasks.length > 0 ? (
+                <View style={{ gap: spacing.md }}>
+                  {todayTasks.map((task) => (
+                    <StudyTaskListItem
+                      key={task.id}
+                      actions={
+                        <StudyTaskActionButtons
+                          isCompleting={isActionPending(task.id, "complete")}
+                          isReopening={isActionPending(task.id, "reopen")}
+                          isSkipping={isActionPending(task.id, "skip")}
+                          onComplete={() => void runTaskAction(task, "complete", "تم إكمال المهمة.")}
+                          onReopen={() => void runTaskAction(task, "reopen", "تمت إعادة فتح المهمة.")}
+                          onSkip={() => void runTaskAction(task, "skip", "تم تأجيل المهمة.")}
+                          status={task.status}
+                        />
+                      }
+                      onPress={() =>
+                        navigation.navigate("StudyTaskDetails", { taskId: task.id, planId: task.plan.id })
+                      }
+                      showPlan
+                      task={task}
                     />
-                  }
-                  onPress={() =>
-                    navigation.navigate("StudyTaskDetails", {
-                      taskId: task.id,
-                      planId: task.plan.id,
-                    })
-                  }
-                  showPlan
-                  task={task}
+                  ))}
+                </View>
+              ) : (
+                <AppEmptyState
+                  compact
+                  actionLabel="إنشاء خطة"
+                  description="لا مهام مجدولة لليوم. أنشئ خطة لتظهر مهامك هنا."
+                  imageSource={assets.empty.todayTasks}
+                  onAction={() => navigation.navigate("StudyPlanCreate")}
+                  title="لا توجد مهام اليوم"
                 />
-              ))}
+              )}
             </View>
-          ) : (
-            <AppEmptyState
-              actionLabel="إنشاء خطة"
-              description="لا توجد مهام مجدولة لليوم بعد. أنشئ خطة لتظهر مهامك هنا."
-              imageSource={assets.empty.todayTasks}
-              onAction={() => navigation.navigate("StudyPlanCreate")}
-              title="لا توجد مهام اليوم"
-            />
-          )}
-        </View>
 
-        <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader
-            action={
-              <AppButton
-                onPress={() => navigateToTab(navigation, "Plans")}
-                rightIcon={<AppIcon color="brand.primary" name="chevron-back" size={16} />}
-                size="sm"
-                title="عرض الكل"
-                variant="ghost"
-              />
-            }
-            showThread={false}
-            title="خططي الدراسية"
-          />
+            {showContinue ? (
+              <View style={{ gap: spacing.md }}>
+                <BaraqSectionHeader showThread={false} title="تابع" />
+                {inProgressAttempt ? (
+                  <SectionCard>
+                    <AppText variant="title" weight="semiBold">
+                      {inProgressAttempt.quiz.title}
+                    </AppText>
+                    <AppText color="text.secondary" variant="bodySmall">
+                      اختبار لم تنهِه بعد.
+                    </AppText>
+                    <AppButton
+                      fullWidth
+                      onPress={() =>
+                        navigation.navigate("QuizSolve", {
+                          attemptId: inProgressAttempt.id,
+                          quizId: inProgressAttempt.quiz.id,
+                        })
+                      }
+                      size="sm"
+                      title="متابعة الاختبار"
+                    />
+                  </SectionCard>
+                ) : null}
+                {activeJob ? (
+                  <SectionCard>
+                    <AppText variant="title" weight="semiBold">
+                      {aiJobLabels[activeJob.task_type] ?? "جارٍ تجهيز طلبك"}
+                    </AppText>
+                    <AppButton
+                      fullWidth
+                      onPress={() => navigation.navigate("AIJobProgress", { jobId: activeJob.public_id })}
+                      size="sm"
+                      title="عرض التقدم"
+                      variant="secondary"
+                    />
+                  </SectionCard>
+                ) : null}
+              </View>
+            ) : null}
 
-          {studyPlansQuery.isLoading ? (
-            <AppLoading label="جاري تحميل الخطط..." />
-          ) : studyPlansQuery.isError ? (
-            <AppErrorState
-              description={studyPlansQuery.error.message}
-              imageSource={assets.empty.apiError}
-              onAction={() => void studyPlansQuery.refetch()}
-              title="فشل تحميل الخطط"
-            />
-          ) : latestPlans.length > 0 ? (
             <View style={{ gap: spacing.md }}>
-              {latestPlans.map((plan) => (
-                <StudyPlanCard
-                  key={plan.id}
-                  onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
-                  plan={plan}
+              <BaraqSectionHeader showThread={false} title="نصيحة رشيد" />
+              {recommendationsQuery.isLoading ? (
+                <AppLoading label="جاري تحميل النصائح..." />
+              ) : recommendationsQuery.isError ? (
+                <AppErrorState
+                  compact
+                  description={recommendationsQuery.error.message}
+                  imageSource={assets.empty.apiError}
+                  onAction={() => void recommendationsQuery.refetch()}
+                  title="تعذر تحميل النصائح"
                 />
-              ))}
+              ) : latestAdvice ? (
+                <SectionCard>
+                  <AppText variant="title" weight="semiBold">
+                    {latestAdvice.title}
+                  </AppText>
+                  {latestAdvice.next_best_action ? (
+                    <AppText color="text.secondary" variant="bodySmall">
+                      {latestAdvice.next_best_action}
+                    </AppText>
+                  ) : null}
+                  <AppButton
+                    fullWidth
+                    onPress={() =>
+                      navigation.navigate("RecommendationDetails", { recommendationId: latestAdvice.id })
+                    }
+                    size="sm"
+                    title="التفاصيل"
+                    variant="secondary"
+                  />
+                </SectionCard>
+              ) : (
+                <AppEmptyState
+                  compact
+                  description="سأعطيك نصائح بعد أول اختبار تحلّه."
+                  imageSource={assets.characters.rasheed.advice}
+                  title="لا نصائح بعد"
+                />
+              )}
             </View>
-          ) : (
-            <AppEmptyState
-              actionLabel="إنشاء خطة"
-              description="ابدأ بخطة واحدة مرتبطة بمادة من موادك المختارة."
-              imageSource={assets.empty.studyPlans}
-              onAction={() => navigation.navigate("StudyPlanCreate")}
-              title="لا توجد خطط دراسية بعد"
-            />
-          )}
-        </View>
+
+            <View style={{ gap: spacing.md }}>
+              <BaraqSectionHeader showThread={false} title="ابدأ شيئًا جديدًا" />
+              <View style={{ gap: spacing.sm }}>
+                <AppButton fullWidth onPress={() => navigation.navigate("QuizCreate")} title="اختبار جديد" />
+                <AppButton
+                  fullWidth
+                  onPress={() => navigation.navigate("StudyPlanCreate")}
+                  title="خطة جديدة"
+                  variant="secondary"
+                />
+                <AppButton
+                  fullWidth
+                  onPress={() => navigation.navigate("SourceUpload")}
+                  title="رفع ملف"
+                  variant="secondary"
+                />
+                <AppButton
+                  fullWidth
+                  onPress={() => navigateToTab(navigation, "Library")}
+                  title="مكتبتي"
+                  variant="ghost"
+                />
+              </View>
+            </View>
+          </>
+        ) : null}
       </View>
     </AppShell>
   );
