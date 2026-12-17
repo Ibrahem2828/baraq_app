@@ -68,16 +68,16 @@ export const AppTextInput = ({
   return (
     <View collapsable={false} ref={fieldRef} style={[{ gap: spacing.xs }, style]}>
       {label ? (
-        <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-          <AppText variant="label" weight="medium">
-            {label}
-          </AppText>
+        // A direct child of the column, not a content-sized row: it spans the field's width, so a
+        // multi-word Arabic label cannot wrap into a second, clipped line.
+        <AppText variant="label" weight="medium">
+          {label}
           {required ? (
             <AppText color="semantic.error" variant="caption" weight="bold">
-              *
+              {" *"}
             </AppText>
           ) : null}
-        </View>
+        </AppText>
       ) : null}
 
       {hasError ? <FormErrorText message={error} /> : null}

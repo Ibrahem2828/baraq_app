@@ -133,6 +133,7 @@ export const AppButton = ({
     >
       <View
         style={{
+          alignSelf: "stretch",
           flexDirection: getDirectionalRow(),
           alignItems: "center",
           justifyContent: "center",
@@ -142,7 +143,7 @@ export const AppButton = ({
         {loading ? <ActivityIndicator color={resolveColor(palette.textColor)} size="small" /> : leftIcon}
         <AppText
           color={disabled ? colors.text.disabled : palette.textColor}
-          style={textStyle}
+          style={[{ flexShrink: 1, textAlign: "center" }, textStyle]}
           variant="button"
           weight="semiBold"
         >
