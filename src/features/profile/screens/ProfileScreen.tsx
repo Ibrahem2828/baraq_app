@@ -27,6 +27,7 @@ import { useStudentSourcesQuery } from "../../sources/api/sourcesQueries";
 import { useSourceCollectionsQuery } from "../../sources/api/sourceCollectionsQueries";
 import { useStudentProfileQuery } from "../api/profileQueries";
 import { useAuth } from "../../../hooks/useAuth";
+import { roleLabel } from "../utils/roleLabel";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Profile">;
@@ -133,7 +134,9 @@ export const ProfileScreen = ({ navigation }: Props) => {
             <ProfileDetailRow icon="person-outline" label="الاسم" value={user?.full_name || "-"} />
             <ProfileDetailRow icon="mail-outline" label="البريد" value={user?.email || "-"} />
             <ProfileDetailRow icon="call-outline" label="الهاتف" value={user?.phone_number || "غير مضاف"} />
-            <ProfileDetailRow icon="shield-outline" label="الدور" value={user?.role || "-"} />
+            {roleLabel(user?.role) ? (
+              <ProfileDetailRow icon="shield-outline" label="الدور" value={roleLabel(user?.role) ?? ""} />
+            ) : null}
           </AppCard>
         </FadeInView>
 

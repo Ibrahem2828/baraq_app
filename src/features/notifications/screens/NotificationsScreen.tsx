@@ -71,22 +71,27 @@ export const NotificationsScreen = ({ navigation }: Props) => {
   const openNotification = async (notification: AppNotification) => {
     setNotice(null);
 
-    try {
-      if (!notification.is_read) {
+    // Marking as read is best effort: the student still reaches the result when it fails.
+    let markFailure: string | null = null;
+    if (!notification.is_read) {
+      try {
         await markReadMutation.mutateAsync(notification.id);
+      } catch (error) {
+        markFailure = normalizeApiError(error).message;
       }
+    }
 
-      const reference = readResultReference(notification);
-      if (!reference.result_type && reference.result_id === undefined) {
-        return;
-      }
-
+    const reference = readResultReference(notification);
+    if (reference.result_type || reference.result_id !== undefined) {
       const outcome = openAIResultReference(navigation, reference);
       if (!outcome.opened) {
         setNotice(outcome.message);
+        return;
       }
-    } catch (error) {
-      setNotice(normalizeApiError(error).message);
+    }
+
+    if (markFailure) {
+      setNotice(markFailure);
     }
   };
 

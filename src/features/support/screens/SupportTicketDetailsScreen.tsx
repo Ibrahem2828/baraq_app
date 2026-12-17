@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { FadeInView } from "../../../components/animated";
@@ -20,6 +20,7 @@ import type { AppStackParamList } from "../../../navigation/types";
 import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { radius, spacing } from "../../../theme";
 import { useAddSupportMessageMutation, useCloseSupportTicketMutation, useSupportTicketQuery } from "../api/supportQueries";
+import { supportCategoryLabel } from "../utils/supportLabels";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SupportTicketDetails">;
 
@@ -87,6 +88,19 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
     }
   };
 
+  const confirmClose = () =>
+    Alert.alert("إغلاق التذكرة؟", "لن تتمكن من إضافة ردود جديدة بعد الإغلاق.", [
+      { text: "إلغاء", style: "cancel" },
+      {
+        text: "إغلاق التذكرة",
+        style: "destructive",
+        onPress: () => {
+          setLocalError(null);
+          closeTicket.mutate(ticketId, { onError: (error) => setLocalError(error.message) });
+        },
+      },
+    ]);
+
   return (
     <AppShell backgroundColor="surface.background">
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
@@ -102,7 +116,7 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
             </View>
             <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
               <AppIcon color="text.muted" name="pricetag-outline" size={14} />
-              <AppText color="text.secondary" variant="bodySmall">{ticket.category}</AppText>
+              <AppText color="text.secondary" variant="bodySmall">{supportCategoryLabel(ticket.category)}</AppText>
             </View>
           </AppCard>
 
@@ -139,7 +153,7 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
                 fullWidth
                 leftIcon={<AppIcon color="brand.primary" name="checkmark-done-outline" size={17} />}
                 loading={closeTicket.isPending}
-                onPress={() => void closeTicket.mutate(ticketId)}
+                onPress={confirmClose}
                 title="إغلاق التذكرة"
                 variant="ghost"
               />
@@ -151,10 +165,7 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
             </View>
           )}
 
-          {localError ? <AppErrorState compact description={localError} title="تعذر إرسال الرد" /> : null}
-          {addMessage.isError ? (
-            <AppErrorState compact description={addMessage.error.message} title="تعذر إرسال الرد" />
-          ) : null}
+          {localError ? <AppErrorState compact description={localError} title="تعذر إكمال الطلب" /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </AppShell>

@@ -3,6 +3,8 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/re
 import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
 import { trackEvent } from "../../../services/observability";
 import { reconcileTrackedAIJob, trackActiveAIJob } from "../storage/activeAIJobsStorage";
+import { subscriptionQueryKeys } from "../../subscriptions/api/subscriptionsQueries";
+import { isTerminalAIJobStatus } from "../types";
 import type { AIJob, CreateAIJobPayload, SubmitAIJobFeedbackPayload } from "../types";
 import {
   cancelAIJob,
@@ -29,6 +31,10 @@ export const aiJobQueryKeys = {
 
 const syncJob = (queryClient: QueryClient, job: AIJob): void => {
   queryClient.setQueryData(aiJobQueryKeys.detail(job.public_id), job);
+  if (isTerminalAIJobStatus(job.status)) {
+    // A finished job changes the request count and storage on the usage screen.
+    void queryClient.invalidateQueries({ queryKey: subscriptionQueryKeys.all });
+  }
   void reconcileTrackedAIJob(job);
 };
 
