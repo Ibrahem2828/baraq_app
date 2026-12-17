@@ -10,7 +10,7 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | Plans (tab) | `StudyPlansScreen` | Rebuilt at `149e3cd`, device-viewed in run 12: today row, week and new-plan buttons, search, one line of filters, two plan cards. Evidence 60-62. Not run: empty, error and search-without-results states, pull-to-refresh, filters | `StudyPlansScreen.test.tsx` (2 tests) |
 | Quizzes (tab) | `QuizListScreen` | Tab label verified ("اختباراتي"); the screen itself was not opened | none on the screen itself |
 | Library (tab) | `SourcesScreen` | Device-viewed in runs 3-7: empty, folder with sources, upload entry. Evidence 23. F-55 on the upload link | none on the screen itself |
-| Account (tab) | `SettingsScreen` | Device-viewed: theme chips and account list. Evidence 24, 28 | none on the screen itself |
+| Account (tab) | `SettingsScreen` | Rebuilt at `5cf3eb2`, device-viewed in run 13: identity card, four groups, one-line theme. Evidence 67, 68. Not viewed: the lower groups and the version line | none on the screen itself |
 
 ## Stack routes (47 registered, 6 behind feature flags)
 
@@ -32,7 +32,7 @@ Generated from the routes registered in `src/navigation/AppNavigator.tsx` at com
 | `AITaskForm` | `AITaskFormScreen` | Device-exercised (run 9): Fahes with and without a file, Khota with a subject, folder-first; one job stored per submit. Evidence 38-44. Result screen after a finished job not run; button label cut by F-55 (39) | 6 tests in `AITaskFormScreen.test.tsx`, 17 in `taskPayload.test.ts` |
 | `Recommendations` | `RecommendationsScreen` | Not run on device | none on the screen itself |
 | `RecommendationDetails` | `RecommendationDetailsScreen` | Not run on device | none on the screen itself |
-| `Subscription` | `SubscriptionScreen` | Not run on device | none on the screen itself |
+| `Subscription` | `SubscriptionScreen` | Device-viewed (run 13): Arabic units, "2 من 20", one scroll. Evidence 69. Not run: error and loading states, refresh after a job | none on the screen itself |
 | `Notifications` | `NotificationsScreen` | Seen once on device (empty state) during an experiment, no stored screenshot | none on the screen itself |
 | `SupportTickets` | `SupportTicketsScreen` | Not run on device | none on the screen itself |
 | `SupportTicketCreate` | `SupportTicketCreateScreen` | Not run on device | none on the screen itself |

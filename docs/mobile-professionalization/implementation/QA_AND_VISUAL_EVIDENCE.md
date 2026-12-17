@@ -284,10 +284,31 @@ Findings:
 - **F-73 (open):** the plan and task cards show a gold bar above each title (`64`), the same decoration as on the solve screen choices (F-69); not checked whether it is intended.
 - **Not verified (carried from the plan):** the "empty week" navigation (no empty week was seeded), pull-to-refresh on the new tab, the midnight change of the today key, the task details screen, delete-plan navigation, plan filters and search on the device, typing Arabic-Indic digits on the device (unit-tested only; `adb input text` cannot type them), the AI-job route of "خطة جديدة" beyond opening the form, dark and fire themes, large text. MOB-P06-008 (pagination and debounced search) and MOB-P06-011 (recommendations) were not started.
 
+## Account and support: thirteenth emulator run, commit `5cf3eb2`
+
+Same emulator image, local backend (`ce57fb5`, no AI service), account `mobile-ready@example.com`. APK built from `5cf3eb2` against the local backend.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Account tab before | a full-width card of four theme chips (the fourth wraps alone) is the first thing; no name or email; the list starts below the first screen | `67` |
+| Account tab after | an identity card first (initial, name, email, "عرض الملف الشخصي وتعديله"), then "الدراسة" (4 rows), "المساعدة" (2), the theme as one line of chips under "التطبيق"; the version line is at the bottom of the page (not viewed: the screenshot ends above it) | `68` |
+| Subscription | "طلبات الذكاء الاصطناعي · 2 من 20", "المساحة المستخدمة · 0 ميغابايت من 200 ميغابايت"; plan limits with units ("200 ميغابايت", "50 ميغابايت"); one scroll, no inner scroll area | `69` |
+| Start failure state | with the backend down at launch the app showed "تعذر بدء التطبيق - تعذر الاتصال بالإنترنت" with a retry button; after the backend returned, retry-by-relaunch reached the app (observed by accident when the backend processes had ended overnight; not a planned test) | screenshot not kept |
+
+Automated: typecheck pass, lint pass (0 warnings), Jest 69 suites / 286 tests pass. New tests: Arabic units and "N من M" text, Arabic role names, support category names and message-count agreement, the app version helper, and two notification tests (the result opens when marking as read fails, and the normal path). The new tests were not run against the old code.
+
+Not viewed on a device in this run: support tickets (list, create, close confirmation), notifications, About, privacy and terms, profile (role row), organization join, the version line. Their changes are covered by unit tests or by reading the code only.
+
+Findings:
+- **F-74 (open, owner content):** privacy and terms still need the owner's final text and publication date; the placeholder date line is now hidden instead of shown as "[أدخل التاريخ هنا قبل النشر]". About no longer says "MVP Beta".
+- **F-75 (open, B-02):** account deletion is still absent (route unregistered, no backend re-authentication step); nothing was added to the Account tab.
+- **Not done:** profile edit as one flow with partial-failure messages (MOB-P07-001), setup screens (002), notifications pagination and grouping (005), support pagination (009), organization join stable keys and per-code errors (008).
+- **F-55** did not show on these screens in the screenshots taken.
+
 ## Not verified
 
 Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes (dark, fire), enlarged text, keyboard-avoidance on the other forms, hardware back behaviour, reduced motion, screen-reader order, rapid repeated taps, expired-token refresh on device, offline reconnect during a request, performance. A physical device and a staging API were not used.
 
 ## Evidence files
 
-`evidence/60`-`66` (plans run, `149e3cd`), `evidence/53`-`59` (quiz solving and results run, `784571a`, `b6d22f4`), `evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+`evidence/67`-`69` (account run, `5cf3eb2`), `evidence/60`-`66` (plans run, `149e3cd`), `evidence/53`-`59` (quiz solving and results run, `784571a`, `b6d22f4`), `evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.

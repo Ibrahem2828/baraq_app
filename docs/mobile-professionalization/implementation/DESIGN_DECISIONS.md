@@ -97,6 +97,13 @@ tab screens by those names, which pushed a headerless duplicate without the tab 
 - **Now:** the tab starts with a row for today (done of total, planned time, a progress bar) that opens today's tasks, then the week and new-plan buttons, a search field and one line of filter chips, then the plans. No hero on this tab; the character identity is in the tab and the screens it opens. Skipped tasks are "متخطاة". The week screen shows readable dates, every task of a day, and keeps its week buttons when a week is empty. Plan details drop the developer text and the dead button and tolerate an unknown status, difficulty or a missing subject. Today's plan is cached per local date. The plan form shows each date in words, accepts Arabic-Indic digits and has week / two weeks / month buttons for the end date.
 - **Not decided:** a real date picker (needs a native module and a rebuild; the buttons and the readable date were chosen instead), pagination and debounced search (MOB-P06-008), whether list tab roots elsewhere should drop their hero too.
 
+## 2g. The Account tab starts with the student (MOB-P07-004, 003, 009, 005)
+
+- **Before:** the tab opened on a full-width theme card; the student's name was nowhere on it; subscription figures read "12.4 MB / 50" in Latin units; support categories showed raw keys ("technical"); a support ticket closed on one tap and a failure was silent; a failed "mark as read" stopped a notification from opening its result; About said "MVP Beta" and the legal pages showed a bracketed placeholder date.
+- **Now:** an identity card first, then four titled groups (study, help, app, account); the theme is one line of chips inside "التطبيق"; the version is the last line. Usage and limits are written in Arabic units with "N من M". Support shows Arabic category names and counts, asks before closing and shows the failure. A notification always opens its result. About shows the version; the legal pages show no date until the owner supplies one.
+- **Version source:** `app.json` (read by `src/config/appInfo.ts`), so the number shown is the one the Android build is stamped with. No new package.
+- **Not decided:** the owner's legal text, the retention statement, account deletion (needs B-02), whether "مساحات العمل" should stay now that the app manages projects (kept, last in the study group).
+
 ## 3. Right-to-left: native RTL only (F-02, MOB-P02-002) - device, unit
 
 `App.tsx` forces native RTL, so React Native already mirrors `row`, flex alignment and start/end props.
