@@ -1,3 +1,5 @@
+import { appVersion } from "./appInfo";
+
 export type AppEnvironment = "development" | "staging" | "production";
 
 const API_VERSION_SUFFIX = "/api/v1";
@@ -61,7 +63,7 @@ export const env = {
   API_BASE_URL,
   APP_ENV,
   APP_NAME: process.env.EXPO_PUBLIC_APP_NAME ?? "Baraq",
-  APP_VERSION: process.env.EXPO_PUBLIC_APP_VERSION ?? "1.0.1",
+  APP_VERSION: process.env.EXPO_PUBLIC_APP_VERSION ?? appVersion,
   // Optional: a collector endpoint (e.g. a Sentry ingest URL, or your own
   // logging endpoint) that receives error reports in production. Errors are
   // only ever logged locally when this is unset -- see
