@@ -42,6 +42,8 @@ npm run typecheck; npm run lint; npm test
 
 To see the F-01 test fail, check out `9456694`, copy in `src/test/backendEnvelopes.ts` and `src/services/api/__tests__/listContract.test.ts`, and run Jest on that file.
 
-## Not done and not distributed
+Release 1.1.1 (versionCode 10101) fixed the clipped field labels and is described in `RELEASE_1.1.1.md`; it supersedes 1.1.0 on the download link.
 
-No APK, AAB, EAS build, OTA update or store submission was produced. Nothing was deployed. The Android distribution question (D-01: Capacitor APK versus the Expo app, signing key and versionCode) remains open.
+## Distribution status
+
+Updated 17 December 2026. A locally built, release-key-signed APK (1.1.0, then 1.1.1) was published on the self-hosted download link at the owner's request; see `RELEASE_1.1.0.md` and `RELEASE_1.1.1.md`. No EAS build, OTA update, store submission or AAB was produced, and no server other than the download folder was touched. The D-01 question (Capacitor APK versus the Expo app) was resolved in practice by that request; the in-place upgrade over the old web-wrapper 1.0.0, sign-in against the live backend and a physical-device run are still unverified.

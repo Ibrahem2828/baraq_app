@@ -312,3 +312,10 @@ Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes 
 ## Evidence files
 
 `evidence/67`-`69` (account run, `5cf3eb2`), `evidence/60`-`66` (plans run, `149e3cd`), `evidence/53`-`59` (quiz solving and results run, `784571a`, `b6d22f4`), `evidence/49`-`52` (create and detail screens run, `f971378`), `evidence/38`-`48` (task form and manual forms run, `21798eb` to `3dc68f8`), `evidence/33`-`37` (Home run, `519b134`), `evidence/30`-`32` (navigation run, `4c82917`), `evidence/26`-`29` (typeface run, `0b139a7`), `evidence/21`-`25` (shell and appearance run, `1e43f05`), `evidence/17`-`20` (bar removed, `ffde8b9`), `evidence/12`-`16` (F-51 run, `eacc1cf`), `evidence/08-onboarding-after-rtl.png`, `09-login-after-rtl.png`, `10-home-after-rtl.png`, `11-library-after-rtl.png` (RTL fix, `9651977`), and `evidence/01-login-before.png`, `02-home-after-login.png`, `03-library-empty.png`, `04-upload-form.png`, `05-upload-form-character-bar-overlap.png`, `06-upload-project-required-error.png`, `07-upload-success-source-details.png`. All show disposable local accounts only.
+
+## Run 14: release 1.1.1, label clipping (emulator, signed release APK, no backend)
+
+- Environment: Android 15 x86_64 emulator, light theme, the signed production-config release APK installed over 1.1.0 with `install -r` (upgrade between builds of this app worked). No backend was reachable, so only screens before sign-in were checked.
+- **Before:** login label "كلمة" instead of "كلمة المرور" (`70`). **Only `letterSpacing` change:** still clipped (`71`). **Label and button layout change:** "كلمة المرور" whole on login (`72`); every label whole on registration including "تأكيد كلمة المرور" and "رقم الهاتف" (`73`).
+- Jest 70 suites / 289 tests, typecheck and lint clean. The new AppText tests check that letterSpacing is not set and that the weight lives in the font family; they do not check the on-device layout.
+- **Not re-checked on the device:** the quiz "ابدأ الاختبار" button, the Fahes form button, the header menu rows, badges, tab labels. F-55 stays open for content-sized text outside labels and buttons.

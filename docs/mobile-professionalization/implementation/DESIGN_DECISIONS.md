@@ -196,3 +196,13 @@ What is not established: the cause. The next things to try are the same screens 
 Android version, to separate an emulator or Android 15 problem from a React Native 0.81 new-architecture text
 measuring problem, and a reproduction with a bare `Text` in a row in a scratch app. Until then the defect is open and
 the one-word theme chip is a workaround, not a fix.
+
+## 2h. F-55 mitigation for labels and buttons (1.1.1, `db1b3db`)
+
+New evidence on the login screen: the label's accessibility node had the full text and width (153 px), but only the first
+word was drawn and the view stayed one line high, so the text box was laid out narrower than the text and the second word
+wrapped onto a clipped line. Omitting `letterSpacing: 0` did not change it (screenshot 71). Making the label span the
+field (a direct column child, asterisk as nested text) and letting the button label fill and center in its button did:
+every label on login and registration showed whole (screenshots 72, 73). This is a mitigation of the symptom for these two
+components, not a proven root cause. Other content-sized text, notably the header-menu rows ("رفع مصدر") and badges, was not
+changed and may still show F-55 (see QA run 14).
