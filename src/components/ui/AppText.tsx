@@ -51,7 +51,10 @@ export const AppText = ({
           // fontWeight on top of it makes Android synthesise bold or pick another face.
           fontWeight: "normal",
           fontFamily: resolvedFamily,
-          letterSpacing: variantStyle.letterSpacing,
+          // Arabic is a joined script: on Android an explicit letterSpacing (even 0) makes React
+          // Native wrap the text in a spacing span, which can mis-measure it and clip the last
+          // word of a content-sized label. Only set it when a variant really needs spacing.
+          ...(variantStyle.letterSpacing ? { letterSpacing: variantStyle.letterSpacing } : null),
         },
         style,
       ]}
