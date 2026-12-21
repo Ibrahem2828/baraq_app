@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { FlatList, NativeScrollEvent, NativeSyntheticEvent, useWindowDimensions, View } from "react-native";
+import { FlatList, useWindowDimensions, View, type ViewToken } from "react-native";
 
 import { BaraqLogoMark } from "../../../components/brand";
 import { AppButton, AppCard, AppChip, AppScreen } from "../../../components/ui";
@@ -19,14 +19,22 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
   const { transitionId, trigger } = useBaraqLightTransition();
   const isLastSlide = currentIndex === onboardingSlides.length - 1;
 
-  const handleMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
-    setCurrentIndex(nextIndex);
+  const completed = useRef(false);
+  const finish = () => {
+    if (completed.current) return;
+    completed.current = true;
+    onComplete();
   };
+  // Use item indices so RTL offsets and overscroll do not produce invalid pages.
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 60 }).current;
+  const onVisible = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    const index = viewableItems[0]?.index;
+    if (index != null && index >= 0 && index < onboardingSlides.length) setCurrentIndex(index);
+  }).current;
 
   const handleNext = () => {
     if (isLastSlide) {
-      onComplete();
+      finish();
       return;
     }
     trigger();
@@ -51,7 +59,8 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
               horizontal
               initialNumToRender={3}
               keyExtractor={(item) => item.id}
-              onMomentumScrollEnd={handleMomentumEnd}
+              onViewableItemsChanged={onVisible}
+              viewabilityConfig={viewabilityConfig}
               pagingEnabled
               ref={listRef}
               renderItem={({ item }) => <OnboardingSlide slide={item} width={width} />}
@@ -75,8 +84,8 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
               </View>
 
               <View style={{ gap: spacing.md }}>
-                <AppButton fullWidth onPress={handleNext} title={isLastSlide ? "ابدأ الآن" : "التالي"} />
-                {!isLastSlide ? <AppButton fullWidth onPress={onComplete} title="تخطي" variant="ghost" /> : null}
+                <AppButton testID="welcome-next" accessibilityHint={`الخطوة ${currentIndex + 1} من ${onboardingSlides.length}`} fullWidth onPress={handleNext} title={isLastSlide ? "ابدأ الآن" : "التالي"} />
+                {!isLastSlide ? <AppButton testID="welcome-skip" fullWidth onPress={finish} title="تخطي" variant="ghost" /> : null}
               </View>
             </AppCard>
           </View>

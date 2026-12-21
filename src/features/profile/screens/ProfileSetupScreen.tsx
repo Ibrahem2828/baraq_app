@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { z } from "zod";
@@ -23,6 +23,8 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { useAppStore } from "../../../store/appStore";
 import { spacing } from "../../../theme";
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
+import { asciiDigits, authFeedback, validStudyHours } from "../../auth/authFeedback";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import {
   useEducationStagesQuery,
@@ -34,21 +36,14 @@ type Props = NativeStackScreenProps<AppStackParamList, "ProfileSetup">;
 
 const profileSetupSchema = z.object({
   education_stage: z.number({ error: "اختر المرحلة الدراسية." }).min(1, "اختر المرحلة الدراسية."),
-  grade_level: z.string().trim().min(1, "أدخل الصف الدراسي."),
-  specialization: z.string().trim().optional(),
+  grade_level: z.string().trim().min(1, "أدخل الصف الدراسي.").max(50, "الحد الأقصى 50 حرفًا."),
+  specialization: z.string().trim().max(100, "الحد الأقصى 100 حرف.").optional(),
   study_goal: z.string().trim().optional(),
   daily_study_hours: z
     .string()
     .trim()
     .optional()
-    .refine((value) => {
-      if (!value) {
-        return true;
-      }
-
-      const numberValue = Number(value);
-      return Number.isInteger(numberValue) && numberValue >= 1 && numberValue <= 24;
-    }, "أدخل عدد ساعات بين 1 و24."),
+    .refine(validStudyHours, "أدخل عدد ساعات بين 1 و24."),
 });
 
 type ProfileSetupFormValues = z.infer<typeof profileSetupSchema>;
@@ -59,7 +54,7 @@ const toOptionalString = (value?: string): string | undefined => {
 };
 
 const buildProfilePayload = (values: ProfileSetupFormValues): StudentProfileRequest => {
-  const dailyHours = values.daily_study_hours ? Number(values.daily_study_hours) : undefined;
+  const dailyHours = values.daily_study_hours ? Number(asciiDigits(values.daily_study_hours)) : undefined;
 
   return {
     education_stage: values.education_stage,
@@ -72,6 +67,8 @@ const buildProfilePayload = (values: ProfileSetupFormValues): StudentProfileRequ
 
 export const ProfileSetupScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
+  const submitting = useRef(false);
+  const [incomplete, setIncomplete] = useState(false);
   const stagesQuery = useEducationStagesQuery();
   const setupMutation = useSetupStudentProfileMutation();
   const resetSubjectsSelection = useAppStore((state) => state.resetSubjectsSelection);
@@ -106,7 +103,30 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
   };
 
   const onSubmit = handleSubmit(async (values) => {
-    await setupMutation.mutateAsync(buildProfilePayload(values));
+    if (submitting.current || setupMutation.isPending) return;
+    if (!stagesQuery.data?.some(stage => stage.id === values.education_stage)) {
+      setIsStagePickerOpen(true);
+      return;
+    }
+    setIncomplete(false);
+    const generation = getSessionGeneration();
+    submitting.current = true;
+    try {
+      const profile = await setupMutation.mutateAsync(buildProfilePayload(values));
+      if (profile.is_setup_completed !== true) {
+        submitting.current = false;
+        setIncomplete(true);
+        return;
+      }
+    } catch {
+      // React Query exposes this failure in setupMutation.error below.
+      submitting.current = false;
+      return;
+    }
+    if (generation !== getSessionGeneration() || !navigation.isFocused()) {
+      submitting.current = false;
+      return;
+    }
     resetSubjectsSelection();
     navigation.replace("SubjectsSelection");
   });
@@ -123,7 +143,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={stagesQuery.error.message}
+          description={authFeedback(stagesQuery.error, "تعذّر تحميل المراحل. أعد المحاولة.")}
           imageSource={assets.empty.apiError}
           onAction={() => void stagesQuery.refetch()}
           title="فشل تحميل المراحل الدراسية"
@@ -137,10 +157,11 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
       <AppShell backgroundColor="surface.background" scroll>
         <View style={{ flex: 1, justifyContent: "center", gap: spacing.xl }}>
           <AppEmptyState
-            description="يمكنك التخطي الآن والعودة لاحقًا عندما تتوفر المراحل الدراسية."
+            description="أعد تحميل القائمة عندما تتوفر المراحل الدراسية."
             imageSource={assets.empty.noResults}
             title="لا توجد مراحل دراسية متاحة حاليًا"
           />
+          <AppButton title="إعادة تحميل المراحل" loading={stagesQuery.isFetching} onPress={() => void stagesQuery.refetch()} />
         </View>
       </AppShell>
     );
@@ -165,6 +186,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
             name="education_stage"
             render={() => (
               <AppSelectField
+                testID="academic-stage"
                 error={errors.education_stage?.message}
                 label="المرحلة الدراسية"
                 leftElement={<AppIcon color="text.secondary" name="school-outline" size={18} />}
@@ -219,7 +241,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
                 leftElement={<AppIcon color="text.secondary" name="layers-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={onChange}
-                placeholder="مثال: Grade 12"
+                placeholder="مثال: الصف الثاني عشر"
                 required
                 value={value}
               />
@@ -266,6 +288,9 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
               <AppTextInput
                 error={errors.daily_study_hours?.message}
                 keyboardType="number-pad"
+                inputDirection="ltr"
+                returnKeyType="done"
+                onSubmitEditing={() => void onSubmit()}
                 label="ساعات الدراسة اليومية"
                 leftElement={<AppIcon color="text.secondary" name="time-outline" size={18} />}
                 onBlur={onBlur}
@@ -276,15 +301,21 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
             )}
           />
 
+          {incomplete ? (
+            <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" color="semantic.error" variant="bodySmall">
+              لم يكتمل الملف الدراسي بعد. راجع بيانات المرحلة والصف.
+            </AppText>
+          ) : null}
           {setupMutation.error ? (
-            <AppText color="semantic.error" variant="bodySmall">
-              {setupMutation.error.message || "فشل حفظ الملف الدراسي."}
+            <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" color="semantic.error" variant="bodySmall">
+              {authFeedback(setupMutation.error, "تعذّر حفظ الملف الدراسي. راجع البيانات وحاول مجددًا.")}
             </AppText>
           ) : null}
 
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={18} />}
+            testID="academic-submit"
             loading={setupMutation.isPending}
             onPress={onSubmit}
             title="حفظ ومتابعة"

@@ -10,11 +10,12 @@ describe("today plan cache key", () => {
   });
 
   it("is still reached by the shared prefix every task mutation invalidates", async () => {
-    const client = new QueryClient();
+    const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
     client.setQueryData(studyPlansQueryKeys.todayPlanFor("2026-12-16"), { tasks: [] });
 
     await client.invalidateQueries({ queryKey: studyPlansQueryKeys.todayPlan });
 
     expect(client.getQueryState(studyPlansQueryKeys.todayPlanFor("2026-12-16"))?.isInvalidated).toBe(true);
+    client.clear();
   });
 });

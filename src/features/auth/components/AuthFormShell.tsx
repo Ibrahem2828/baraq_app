@@ -70,6 +70,10 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
             contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing["4xl"] + keyboardHeight, gap: spacing.xl }}
             keyboardDismissMode={Platform.OS === "android" ? "none" : "on-drag"}
             keyboardShouldPersistTaps="handled"
+            onContentSizeChange={() => {
+              // Validation can expand the field after keyboardDidShow.
+              if (keyboardTop.current != null) revealFocusedField();
+            }}
             onScroll={(event) => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}

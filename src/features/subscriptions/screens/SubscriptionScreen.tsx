@@ -1,4 +1,5 @@
 import React from "react";
+import { WalletCard } from "./WalletCard";
 import { RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
@@ -62,7 +63,8 @@ export const SubscriptionScreen = (_: Props) => {
 
   if (subscriptionQuery.isError || !subscription) {
     return (
-      <AppShell backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background" scroll>
+        <WalletCard />
         <AppErrorState
           description={subscriptionQuery.error?.message ?? "تعذر تحميل بيانات الاشتراك."}
           onAction={() => void subscriptionQuery.refetch()}
@@ -134,6 +136,7 @@ export const SubscriptionScreen = (_: Props) => {
       scroll
     >
       <View style={{ gap: spacing.lg }}>
+        <WalletCard />
         <AppCard style={{ gap: spacing.sm }} variant="elevated">
           <View
             style={{

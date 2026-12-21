@@ -24,7 +24,9 @@ const startResponse = {
 
 it("does not seed the attempt cache with the quiz snapshot", async () => {
   mockStart.mockResolvedValue(startResponse);
-  const client = new QueryClient();
+  const client = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity } },
+  });
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -37,4 +39,5 @@ it("does not seed the attempt cache with the quiz snapshot", async () => {
   // The solve screen reads attempt.quiz.questions; a snapshot here has no `quiz`
   // and crashed it. The attempt must come from its own request instead.
   expect(client.getQueryData(quizzesQueryKeys.quizAttempt(1))).toBeUndefined();
+  client.clear();
 });
