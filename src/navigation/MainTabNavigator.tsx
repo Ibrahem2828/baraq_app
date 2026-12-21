@@ -5,6 +5,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { HeaderActions } from "../components/layout/HeaderActions";
 import { AppIcon, type AppIconName } from "../components/ui/AppIcon";
+import { isCharacterAvailable } from "../config/featureFlags";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import { QuizListScreen } from "../features/quizzes/screens/QuizListScreen";
@@ -86,7 +87,9 @@ export const MainTabNavigator = () => {
     >
       <Tab.Screen component={HomeTab} name="Home" options={{ title: tabMeta.Home.title }} />
       <Tab.Screen component={PlansTab} name="Plans" options={{ title: tabMeta.Plans.title }} />
-      <Tab.Screen component={QuizzesTab} name="Quizzes" options={{ title: tabMeta.Quizzes.title }} />
+      {isCharacterAvailable("fahes") ? (
+        <Tab.Screen component={QuizzesTab} name="Quizzes" options={{ title: tabMeta.Quizzes.title }} />
+      ) : null}
       <Tab.Screen component={LibraryTab} name="Library" options={{ title: tabMeta.Library.title }} />
       <Tab.Screen component={AccountTab} name="Account" options={{ title: tabMeta.Account.title }} />
     </Tab.Navigator>

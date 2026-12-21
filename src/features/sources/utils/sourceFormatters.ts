@@ -58,24 +58,27 @@ export const getFileExtension = (fileName?: string | null): string => {
 export const isSupportedSourceFile = (fileName: string, mimeType?: string | null): boolean => {
   const extension = getFileExtension(fileName);
 
-  if (supportedSourceExtensions.includes(extension as (typeof supportedSourceExtensions)[number])) {
-    return true;
-  }
-
-  if (!mimeType) {
-    return false;
-  }
-
-  return (
-    mimeType === "application/pdf" ||
-    mimeType === "text/plain" ||
-    mimeType.startsWith("image/") ||
-    mimeType.startsWith("audio/") ||
-    mimeType.includes("word") ||
-    mimeType.includes("presentation") ||
-    mimeType.includes("powerpoint")
-  );
+  if (!supportedSourceExtensions.some(item => item === extension)) return false;
+  const mime = mimeType?.trim().toLowerCase();
+  return !mime || mime === "application/octet-stream" || mime === inferMimeType(fileName)
+    || (extension === "wav" && mime === "audio/x-wav")
+    || (extension === "m4a" && mime === "audio/x-m4a")
+    || (extension === "mp3" && mime === "audio/mp3");
 };
+
+export function sourceFileError(asset: { name: string; uri: string; size?: number | null; mimeType?: string | null }) {
+  if (!asset || typeof asset.name !== "string" || typeof asset.uri !== "string"
+      || !/^(file|content):\/\/[^?#\s]/i.test(asset.uri) || /[\p{Cc}]/u.test(asset.uri))
+    return "تعذّر قراءة الملف من الجهاز.";
+  if (asset.name.length > 255 || asset.name !== asset.name.trim() || asset.name.startsWith(".")
+      || /[\\/:*?"<>|\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(asset.name)
+      || (asset.mimeType != null && typeof asset.mimeType !== "string")
+      || !isSupportedSourceFile(asset.name, asset.mimeType))
+    return "اسم الملف أو امتداده لا يتوافق مع نوعه.";
+  if (typeof asset.size !== "number" || !Number.isSafeInteger(asset.size) || asset.size <= 0)
+    return "تعذّر التأكد من حجم الملف. اختر نسخة محلية غير فارغة.";
+  return asset.size > MAX_SOURCE_FILE_SIZE_BYTES ? "الحد الأقصى للملف 25 ميغابايت." : "";
+}
 
 export const getSourceTypeFromFile = (
   fileName?: string | null,

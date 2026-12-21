@@ -5,6 +5,7 @@ export type AIJobTaskType =
   | "khota_generate_plan"
   | "rasheed_recommendations"
   | "kholasa_summary"
+  | "kholasa_generate_summary"
   | "sada_transcription";
 
 export type AIJobStatus =
@@ -13,6 +14,8 @@ export type AIJobStatus =
   | "submitted"
   | "processing"
   | "validating"
+  | "output_ready"
+  | "materializing"
   | "completed"
   | "failed"
   | "canceled";
@@ -26,6 +29,8 @@ export type AIJob = {
   collection: number | null;
   subject: number | null;
   external_job_id: string;
+  input_tokens?: number;
+  output_tokens?: number;
   input_payload: Record<string, unknown>;
   parameters: Record<string, unknown>;
   result_payload: Record<string, unknown>;

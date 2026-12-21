@@ -2,6 +2,7 @@ import { StackActions, type NavigationProp } from "@react-navigation/native";
 import { isCharacterAvailable } from "../../../config/featureFlags";
 import type { AppStackParamList } from "../../../navigation/types";
 import { trackEvent } from "../../../services/observability";
+import { positive, uuid } from "../../conversation/content";
 import type { AIJob } from "../types";
 
 export type AIJobResultRouteResult = { opened: true } | { opened: false; message: string };
@@ -18,8 +19,8 @@ export const openAIResultReference = (
   options: OpenResultOptions = {},
 ): AIJobResultRouteResult => {
   const { replaceCurrent = false } = options;
-  const resultId = Number(result.result_id);
-  if (!Number.isFinite(resultId) || resultId <= 0) return { opened: false, message: "اكتملت المهمة، لكن لم يرسل الخادم مرجع نتيجة صالحًا." };
+  const resultId = positive(result.result_id);
+  if (!resultId) return { opened: false, message: "اكتملت المهمة، لكن لم يرسل الخادم مرجع نتيجة صالحًا." };
   trackEvent({ name: "ai_result_opened", attributes: { resultType: result.result_type } });
   switch (result.result_type) {
     case "study_plan":
@@ -52,5 +53,26 @@ export const openAIResultReference = (
   }
 };
 
-export const openAIJobResult = (navigation: NavigationProp<AppStackParamList>, job: AIJob, options?: OpenResultOptions): AIJobResultRouteResult =>
-  openAIResultReference(navigation, job, options);
+export const openAIJobResult = (
+  navigation: NavigationProp<AppStackParamList>,
+  job: AIJob,
+  options: OpenResultOptions = {},
+): AIJobResultRouteResult => {
+  if (job.status !== "completed") return { opened: false, message: "لم تكتمل المهمة بعد." };
+  if (job.character === "kholasa") {
+    const summaryId = positive(job.result_id);
+    if (!summaryId || job.result_type !== "summary" || !uuid(job.public_id) || !isCharacterAvailable("kholasa")) {
+      return { opened: false, message: "مرجع الملخّص غير صالح." };
+    }
+    if (options.replaceCurrent) {
+      navigation.dispatch(StackActions.replace("SummaryDetails", { summaryId, jobId: job.public_id }));
+    } else {
+      navigation.navigate("SummaryDetails", { summaryId, jobId: job.public_id });
+    }
+    return { opened: true };
+  }
+  if (job.character === "khota" && job.result_type !== "study_plan") {
+    return { opened: false, message: "مرجع الخطة غير صالح." };
+  }
+  return openAIResultReference(navigation, job, options);
+};

@@ -12,6 +12,9 @@ const sources = [
   { id: 10, title: "ملف فاشل", subject: 5, subject_name: "الكيمياء", status: "failed" },
 ];
 
+// These cases exercise the shared task form for every assistant it supports.
+// The V1 roster restriction (Khulasa + Khuta only) is enforced by featureFlags and covered in roster.test.ts.
+jest.mock("../../../../config/featureFlags", () => ({ isCharacterAvailable: () => true }));
 jest.mock("../../../../components/layout", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => children,
 }));

@@ -14,9 +14,10 @@ import type {
   UseWithCharacterRequest,
 } from "../types";
 
-export const getSourceCollections = async (): Promise<PaginatedResponse<StudentSourceCollection>> => {
+export const getSourceCollections = async (params?: { search?: string; page?: number }): Promise<PaginatedResponse<StudentSourceCollection>> => {
   const response = await apiClient.get<PaginatedResponse<StudentSourceCollection>>(
     apiRoutes.studentSourceCollections.list,
+    { params },
   );
 
   return unwrapPage<StudentSourceCollection>(response.data);

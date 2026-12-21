@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
@@ -8,68 +8,17 @@ import { AppCard, AppErrorState, AppIcon, AppLoading, AppText } from "../../../c
 import { getDirectionalRow } from "../../../config/rtl";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { useCreateAIJobMutation } from "../../aiJobs";
-import type { AIJobTaskType } from "../../aiJobs";
-import { LibraryCharacterActions } from "../components";
+import { Conversation } from "../../conversation/Conversation";
+import { positive, plain } from "../../conversation/content";
 import { useSourceCollectionCapabilitiesQuery, useSourceCollectionQuery } from "../api/sourceCollectionsQueries";
-import type { SourceCharacter } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "CollectionUse">;
-const taskByCharacter: Record<SourceCharacter, AIJobTaskType> = {
-  fahes: "fahes_generate_quiz",
-  khota: "khota_generate_plan",
-  rasheed: "rasheed_recommendations",
-  kholasa: "kholasa_summary",
-  sada: "sada_transcription",
-};
 
 export const CollectionUseScreen = ({ navigation, route }: Props) => {
-  const { collectionId } = route.params;
+  const collectionId = positive(route.params.collectionId);
   const collectionQuery = useSourceCollectionQuery(collectionId);
-  const capabilitiesQuery = useSourceCollectionCapabilitiesQuery(collectionId);
-  const createMutation = useCreateAIJobMutation();
-  const [pendingCharacter, setPendingCharacter] = useState<SourceCharacter | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const capabilitiesQuery = useSourceCollectionCapabilitiesQuery(collectionQuery.data?.status === "active" ? collectionId : undefined);
   const collection = collectionQuery.data;
-  const capabilities = useMemo(
-    () => capabilitiesQuery.data ?? collection?.capabilities ?? null,
-    [capabilitiesQuery.data, collection?.capabilities],
-  );
-
-  const runCharacter = async (character: SourceCharacter) => {
-    const capability = capabilities?.[character];
-    setNotice(null);
-    if (!capability) {
-      setNotice("لم تصل قدرات هذه المجموعة بعد. أعد المحاولة بعد اكتمال التحميل.");
-      return;
-    }
-    if (!capability.available) {
-      setNotice(capability.message || "هذه الشخصية غير متاحة لهذه المجموعة.");
-      return;
-    }
-    const numericCollectionId = Number(collectionId);
-    if (!Number.isFinite(numericCollectionId)) {
-      setNotice("معرّف المجموعة غير صالح.");
-      return;
-    }
-    if (character === "fahes" || character === "khota" || character === "rasheed") {
-      navigation.navigate("AITaskForm", { character, collectionId });
-      return;
-    }
-    setPendingCharacter(character);
-    try {
-      const job = await createMutation.mutateAsync({
-        task_type: taskByCharacter[character],
-        collection: numericCollectionId,
-      });
-      navigation.navigate("AIJobProgress", { jobId: job.public_id, label: collection?.name });
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "تعذر إنشاء المهمة الذكية.");
-    } finally {
-      setPendingCharacter(null);
-    }
-  };
-
   if (collectionQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
@@ -78,13 +27,13 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
     );
   }
 
-  if (collectionQuery.isError || !collection) {
+  if (collectionQuery.isError || !collection || !collectionId || positive(collection.id) !== collectionId) {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={collectionQuery.error?.message ?? "تعذر تحميل هذه المجموعة."}
+          description={"تعذر تحميل هذه المجموعة."}
           imageSource={assets.empty.apiError}
-          onAction={() => void collectionQuery.refetch()}
+          onAction={() => collectionId ? void collectionQuery.refetch() : navigation.goBack()}
           title="تعذر تحميل المجموعة"
         />
       </AppShell>
@@ -101,7 +50,7 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
             <AppIcon color="text.muted" name="folder-outline" size={15} />
             <AppText color="text.secondary" variant="body">
-              {collection.name}
+              {plain(collection.name, 255)}
             </AppText>
           </View>
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
@@ -116,29 +65,25 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
         {capabilitiesQuery.isError ? (
           <AppErrorState
             compact
-            description={capabilitiesQuery.error.message}
+            description="أعد الاتصال ثم حاول مجددًا."
             onAction={() => void capabilitiesQuery.refetch()}
             title="تعذر جلب القدرات"
           />
         ) : null}
 
-        <LibraryCharacterActions
-          capabilities={capabilities}
-          onUseFahes={() => void runCharacter("fahes")}
-          onUseKhota={() => void runCharacter("khota")}
-          onUseKholasa={() => void runCharacter("kholasa")}
-          onUseRasheed={() => void runCharacter("rasheed")}
-          onUseSada={() => void runCharacter("sada")}
-          pendingCharacter={pendingCharacter}
-          targetType="collection"
+        <AppText variant="bodySmall" color="text.secondary">يستخدم الخادم حتى عشرة ملفات مؤهلة من هذا المجلد بترتيب معرّفاتها.</AppText>
+        <Conversation
+          key={collectionId}
+          initial={route.params.assistant}
+          summaryId={route.params.summaryId}
+          navigation={navigation}
+          target={{
+            kind: "collection",
+            id: collectionId,
+            ready: collection.status === "active" && capabilitiesQuery.isSuccess && !capabilitiesQuery.isFetching,
+            capabilities: capabilitiesQuery.data,
+          }}
         />
-
-        {notice ? (
-          <AppCard style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }} variant="muted">
-            <AppIcon color="text.secondary" name="information-circle-outline" size={18} />
-            <AppText style={{ flex: 1 }}>{notice}</AppText>
-          </AppCard>
-        ) : null}
       </View>
     </AppShell>
   );

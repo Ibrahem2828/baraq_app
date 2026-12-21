@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
+import { positive } from "../../conversation/content";
 import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import { quizzesQueryKeys } from "../../quizzes/api/quizzesQueries";
@@ -97,29 +99,29 @@ const invalidateGeneratedResult = (
   }
 };
 
-export const useSourceCollectionsQuery = () =>
+export const useSourceCollectionsQuery = (params?: { search?: string; page?: number }) =>
   useQuery<PaginatedResponse<StudentSourceCollection>, NormalizedApiError>({
-    queryKey: sourceCollectionQueryKeys.list(),
-    queryFn: () => normalizeMutation(getSourceCollections),
+    queryKey: sourceCollectionQueryKeys.list(params),
+    queryFn: () => normalizeMutation(() => getSourceCollections(params)),
   });
 
 export const useSourceCollectionQuery = (id: SourceId | undefined) =>
   useQuery<StudentSourceCollectionDetail, NormalizedApiError>({
-    enabled: id !== undefined && String(id).length > 0,
+    enabled: !!positive(id),
     queryKey: sourceCollectionQueryKeys.detail(id ?? ""),
     queryFn: () => normalizeMutation(() => getSourceCollection(id ?? "")),
   });
 
 export const useSourceCollectionSourcesQuery = (id: SourceId | undefined) =>
   useQuery<PaginatedResponse<StudentSource> | StudentSource[], NormalizedApiError>({
-    enabled: id !== undefined && String(id).length > 0,
+    enabled: !!positive(id),
     queryKey: sourceCollectionQueryKeys.sources(id ?? ""),
     queryFn: () => normalizeMutation(() => getSourceCollectionSources(id ?? "")),
   });
 
 export const useSourceCollectionCapabilitiesQuery = (id: SourceId | undefined) =>
   useQuery<SourceCapabilities, NormalizedApiError>({
-    enabled: id !== undefined && String(id).length > 0,
+    enabled: !!positive(id),
     queryKey: sourceCollectionQueryKeys.capabilities(id ?? ""),
     queryFn: () => normalizeMutation(() => getSourceCollectionCapabilities(id ?? "")),
   });
@@ -127,9 +129,13 @@ export const useSourceCollectionCapabilitiesQuery = (id: SourceId | undefined) =
 export const useCreateSourceCollectionMutation = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<StudentSourceCollectionDetail, NormalizedApiError, CreateCollectionRequest>({
+  return useMutation<StudentSourceCollectionDetail, NormalizedApiError, CreateCollectionRequest, number>({
+    networkMode: "always",
+    retry: false,
+    onMutate: () => getSessionGeneration(),
     mutationFn: (payload) => normalizeMutation(() => createSourceCollection(payload)),
-    onSuccess: (collection) => {
+    onSuccess: (collection, _payload, generation) => {
+      if (generation !== getSessionGeneration() || !positive(collection?.id)) return;
       queryClient.setQueryData(sourceCollectionQueryKeys.detail(collection.id), collection);
       void queryClient.invalidateQueries({ queryKey: sourceCollectionQueryKeys.lists() });
     },

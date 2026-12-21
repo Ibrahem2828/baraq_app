@@ -26,11 +26,12 @@ import {
 } from "../api/sourceCollectionsQueries";
 import { getCollectionSources } from "../utils/sourceFormatters";
 import { navigateToTab } from "../../../navigation/navigateToTab";
+import { positive } from "../../conversation/content";
 
 type Props = NativeStackScreenProps<AppStackParamList, "CollectionDetails">;
 
 export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
-  const { collectionId } = route.params;
+  const collectionId = positive(route.params.collectionId);
   const collectionQuery = useSourceCollectionQuery(collectionId);
   const sourcesQuery = useSourceCollectionSourcesQuery(collectionId);
   const deleteMutation = useDeleteSourceCollectionMutation();
@@ -46,6 +47,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
         text: "حذف المجلد",
         style: "destructive",
         onPress: async () => {
+          if (!collectionId) return;
           try {
             await deleteMutation.mutateAsync(collectionId);
             navigateToTab(navigation, "Library");
@@ -65,13 +67,13 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
     );
   }
 
-  if (collectionQuery.isError || !collection) {
+  if (collectionQuery.isError || !collection || !collectionId || positive(collection.id) !== collectionId) {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
           description={collectionQuery.error?.message ?? "تعذر العثور على المجلد."}
           imageSource={assets.empty.apiError}
-          onAction={() => void collectionQuery.refetch()}
+          onAction={() => collectionId ? void collectionQuery.refetch() : navigateToTab(navigation, "Library")}
           title="تعذر تحميل المجلد"
         />
       </AppShell>

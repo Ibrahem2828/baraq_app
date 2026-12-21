@@ -15,6 +15,7 @@ import {
   AppSuccessState,
   AppText,
 } from "../../../components/ui";
+import { isCharacterAvailable } from "../../../config/featureFlags";
 import { getDirectionalRow } from "../../../config/rtl";
 import { useAuth } from "../../../hooks/useAuth";
 import { navigateToTab } from "../../../navigation/navigateToTab";
@@ -48,7 +49,14 @@ const aiJobLabels: Partial<Record<AIJobTaskType, string>> = {
   fahes_generate_quiz: "جارٍ إنشاء اختبارك",
   khota_generate_plan: "جارٍ إنشاء خطتك الدراسية",
   rasheed_recommendations: "جارٍ تحضير نصائح رشيد",
+  kholasa_generate_summary: "جارٍ إعداد ملخّصك",
+  kholasa_summary: "جارٍ إعداد ملخّصك",
 };
+
+const kholasaAvailable = isCharacterAvailable("kholasa");
+const khotaAvailable = isCharacterAvailable("khota");
+const fahesAvailable = isCharacterAvailable("fahes");
+const rasheedAvailable = isCharacterAvailable("rasheed");
 
 const decorative = {
   accessible: false,
@@ -135,7 +143,7 @@ export const HomeScreen = ({ navigation }: Props) => {
   const isActionPending = (taskId: number, action: TaskActionType) =>
     pendingAction?.taskId === taskId && pendingAction?.action === action;
 
-  const showContinue = Boolean(inProgressAttempt) || Boolean(activeJob);
+  const showContinue = (fahesAvailable && Boolean(inProgressAttempt)) || Boolean(activeJob);
 
   return (
     <AppShell backgroundColor="surface.background" scroll>
@@ -153,7 +161,7 @@ export const HomeScreen = ({ navigation }: Props) => {
             </AppText>
             <AppText color="text.secondary" variant="bodySmall">
               {mode === "new"
-                ? "ابدأ برفع أول ملف دراسي، وسنبني منه خطتك واختبارك."
+                ? "ابدأ برفع أول ملف دراسي، ونلخّصه ونبني منه خطتك."
                 : todayTotal > 0
                   ? `لديك ${todayTotal} من المهام اليوم.`
                   : "خطوة صغيرة اليوم تكفي."}
@@ -203,8 +211,8 @@ export const HomeScreen = ({ navigation }: Props) => {
               </AppText>
               <View style={{ gap: spacing.md }}>
                 <Step icon="cloud-upload-outline" text="ارفع ملفًا أو محاضرة من موادك." />
-                <Step icon="calendar-outline" text="اطلب من خُطى خطة دراسية منه." />
-                <Step icon="help-circle-outline" text="اطلب من فاحص اختبارًا لتقيس فهمك." />
+                <Step icon="document-text-outline" text="اطلب من خلاصة ملخّصًا وبطاقات مراجعة." />
+                <Step icon="calendar-outline" text="اطلب من خُطى خطة دراسية أو رتّبها بنفسك." />
               </View>
               <AppButton
                 fullWidth
@@ -212,12 +220,14 @@ export const HomeScreen = ({ navigation }: Props) => {
                 title="ارفع أول ملف دراسي"
               />
             </SectionCard>
-            <AppEmptyState
-              compact
-              description="سأعطيك نصائح بعد أول اختبار تحلّه."
-              imageSource={assets.characters.rasheed.advice}
-              title="نصائح رشيد"
-            />
+            {rasheedAvailable ? (
+              <AppEmptyState
+                compact
+                description="سأعطيك نصائح بعد أول اختبار تحلّه."
+                imageSource={assets.characters.rasheed.advice}
+                title="نصائح رشيد"
+              />
+            ) : null}
           </>
         ) : null}
 
@@ -299,7 +309,7 @@ export const HomeScreen = ({ navigation }: Props) => {
                   actionLabel="إنشاء خطة"
                   description="لا مهام مجدولة لليوم. أنشئ خطة لتظهر مهامك هنا."
                   imageSource={assets.empty.todayTasks}
-                  onAction={() => navigation.navigate("AITaskForm", { character: "khota" })}
+                  onAction={() => navigation.navigate("Khota")}
                   title="لا توجد مهام اليوم"
                 />
               )}
@@ -308,7 +318,7 @@ export const HomeScreen = ({ navigation }: Props) => {
             {showContinue ? (
               <View style={{ gap: spacing.md }}>
                 <BaraqSectionHeader showThread={false} title="تابع" />
-                {inProgressAttempt ? (
+                {fahesAvailable && inProgressAttempt ? (
                   <SectionCard>
                     <AppText variant="title" weight="semiBold">
                       {inProgressAttempt.quiz.title}
@@ -346,6 +356,7 @@ export const HomeScreen = ({ navigation }: Props) => {
               </View>
             ) : null}
 
+            {rasheedAvailable ? (
             <View style={{ gap: spacing.md }}>
               <BaraqSectionHeader showThread={false} title="نصيحة رشيد" />
               {recommendationsQuery.isLoading ? (
@@ -387,17 +398,30 @@ export const HomeScreen = ({ navigation }: Props) => {
                 />
               )}
             </View>
+            ) : null}
 
             <View style={{ gap: spacing.md }}>
               <BaraqSectionHeader showThread={false} title="ابدأ شيئًا جديدًا" />
               <View style={{ gap: spacing.sm }}>
-                <AppButton fullWidth onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })} title="اختبار جديد" />
-                <AppButton
-                  fullWidth
-                  onPress={() => navigation.navigate("AITaskForm", { character: "khota" })}
-                  title="خطة جديدة"
-                  variant="secondary"
-                />
+                {kholasaAvailable ? (
+                  <AppButton fullWidth onPress={() => navigation.navigate("Kholasa")} title="ملخّص جديد" />
+                ) : null}
+                {khotaAvailable ? (
+                  <AppButton
+                    fullWidth
+                    onPress={() => navigation.navigate("Khota")}
+                    title="خطة جديدة"
+                    variant={kholasaAvailable ? "secondary" : "primary"}
+                  />
+                ) : null}
+                {fahesAvailable ? (
+                  <AppButton
+                    fullWidth
+                    onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })}
+                    title="اختبار جديد"
+                    variant="secondary"
+                  />
+                ) : null}
                 <AppButton
                   fullWidth
                   onPress={() => navigation.navigate("SourceUpload")}

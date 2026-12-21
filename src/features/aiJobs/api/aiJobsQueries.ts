@@ -2,6 +2,8 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/re
 
 import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
 import { trackEvent } from "../../../services/observability";
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
+import { uuid } from "../../conversation/content";
 import { reconcileTrackedAIJob, trackActiveAIJob } from "../storage/activeAIJobsStorage";
 import { subscriptionQueryKeys } from "../../subscriptions/api/subscriptionsQueries";
 import { isTerminalAIJobStatus } from "../types";
@@ -30,12 +32,14 @@ export const aiJobQueryKeys = {
 };
 
 const syncJob = (queryClient: QueryClient, job: AIJob): void => {
+  if (!uuid(job?.public_id)) return;
   queryClient.setQueryData(aiJobQueryKeys.detail(job.public_id), job);
+  void queryClient.invalidateQueries({ queryKey: ["aiJobs", "conversation"] });
   if (isTerminalAIJobStatus(job.status)) {
     // A finished job changes the request count and storage on the usage screen.
     void queryClient.invalidateQueries({ queryKey: subscriptionQueryKeys.all });
   }
-  void reconcileTrackedAIJob(job);
+  void reconcileTrackedAIJob(job).catch(() => undefined);
 };
 
 export const useAIJobCapabilitiesQuery = () =>
@@ -48,10 +52,13 @@ export const useAIJobCapabilitiesQuery = () =>
 export const useAIJobQuery = (publicId?: string) => {
   const queryClient = useQueryClient();
   return useQuery<AIJob, NormalizedApiError>({
-    enabled: Boolean(publicId),
+    enabled: uuid(publicId),
     queryKey: aiJobQueryKeys.detail(publicId ?? ""),
     queryFn: async () => {
-      const job = await normalize(() => getAIJob(publicId ?? ""));
+      const generation = getSessionGeneration();
+      if (!uuid(publicId)) throw new Error("Invalid job");
+      const job = await normalize(() => getAIJob(publicId));
+      if (generation !== getSessionGeneration() || job?.public_id !== publicId) throw new Error("Stale job");
       syncJob(queryClient, job);
       return job;
     },
@@ -62,9 +69,13 @@ export const useAIJobQuery = (publicId?: string) => {
 
 export const useCreateAIJobMutation = () => {
   const queryClient = useQueryClient();
-  return useMutation<AIJob, NormalizedApiError, CreateAIJobPayload>({
+  return useMutation<AIJob, NormalizedApiError, CreateAIJobPayload, number>({
+    retry: false,
+    networkMode: "always",
+    onMutate: () => getSessionGeneration(),
     mutationFn: (payload) => normalize(() => createAIJob(payload)),
-    onSuccess: (job) => {
+    onSuccess: (job, _request, generation) => {
+      if (generation !== getSessionGeneration() || !uuid(job?.public_id)) return;
       trackEvent({ name: "ai_job_created", attributes: { character: job.character, taskType: job.task_type } });
       syncJob(queryClient, job);
       if (!job.completed_at) {
@@ -76,17 +87,27 @@ export const useCreateAIJobMutation = () => {
 
 export const useRefreshAIJobMutation = () => {
   const queryClient = useQueryClient();
-  return useMutation<AIJob, NormalizedApiError, string>({
+  return useMutation<AIJob, NormalizedApiError, string, number>({
+    retry: false,
+    networkMode: "always",
+    onMutate: () => getSessionGeneration(),
     mutationFn: (publicId) => normalize(() => refreshAIJob(publicId)),
-    onSuccess: (job) => syncJob(queryClient, job),
+    onSuccess: (job, id, generation) => {
+      if (generation === getSessionGeneration() && job?.public_id === id) syncJob(queryClient, job);
+    },
   });
 };
 
 export const useCancelAIJobMutation = () => {
   const queryClient = useQueryClient();
-  return useMutation<AIJob, NormalizedApiError, string>({
+  return useMutation<AIJob, NormalizedApiError, string, number>({
+    retry: false,
+    networkMode: "always",
+    onMutate: () => getSessionGeneration(),
     mutationFn: (publicId) => normalize(() => cancelAIJob(publicId)),
-    onSuccess: (job) => syncJob(queryClient, job),
+    onSuccess: (job, id, generation) => {
+      if (generation === getSessionGeneration() && job?.public_id === id) syncJob(queryClient, job);
+    },
   });
 };
 

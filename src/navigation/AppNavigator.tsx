@@ -1,7 +1,10 @@
 import React from "react";
+import { useNavigation, type NavigationProp } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { AppShell } from "../components/layout";
 import { HeaderActions } from "../components/layout/HeaderActions";
+import { AppButton, AppText } from "../components/ui";
 import { MainTabNavigator } from "./MainTabNavigator";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { AIJobProgressScreen } from "../features/aiJobs/screens/AIJobProgressScreen";
@@ -20,13 +23,14 @@ import { SupportTicketsScreen } from "../features/support/screens/SupportTickets
 import { TranscriptionDetailsScreen } from "../features/transcriptions/screens/TranscriptionDetailsScreen";
 import { TranscriptionsScreen } from "../features/transcriptions/screens/TranscriptionsScreen";
 import { KholasaScreen } from "../features/characters/screens/KholasaScreen";
-import { RasheedScreen } from "../features/characters/screens/RasheedScreen";
+import { KhotaScreen } from "../features/characters/screens/KhotaScreen";
 import { SadaScreen } from "../features/characters/screens/SadaScreen";
 import { EditProfileScreen } from "../features/profile/screens/EditProfileScreen";
 import { ProfileScreen } from "../features/profile/screens/ProfileScreen";
 import { ProfileSetupScreen } from "../features/profile/screens/ProfileSetupScreen";
 import { QuizCreateScreen } from "../features/quizzes/screens/QuizCreateScreen";
 import { QuizDetailsScreen } from "../features/quizzes/screens/QuizDetailsScreen";
+import { QuizListScreen } from "../features/quizzes/screens/QuizListScreen";
 import { QuizResultScreen } from "../features/quizzes/screens/QuizResultScreen";
 import { QuizSolveScreen } from "../features/quizzes/screens/QuizSolveScreen";
 import { AboutScreen } from "../features/settings/screens/AboutScreen";
@@ -42,10 +46,12 @@ import { CollectionDetailsScreen } from "../features/sources/screens/CollectionD
 import { CollectionEditScreen } from "../features/sources/screens/CollectionEditScreen";
 import { CollectionUseScreen } from "../features/sources/screens/CollectionUseScreen";
 import { SourceDetailsScreen } from "../features/sources/screens/SourceDetailsScreen";
+import { SourcesScreen } from "../features/sources/screens/SourcesScreen";
 import { SourceUploadScreen } from "../features/sources/screens/SourceUploadScreen";
 import { SourceUseScreen } from "../features/sources/screens/SourceUseScreen";
 import { StudyPlanCreateScreen } from "../features/studyPlans/screens/StudyPlanCreateScreen";
 import { StudyPlanDetailsScreen } from "../features/studyPlans/screens/StudyPlanDetailsScreen";
+import { StudyPlansScreen } from "../features/studyPlans/screens/StudyPlansScreen";
 import { StudyTaskDetailsScreen } from "../features/studyPlans/screens/StudyTaskDetailsScreen";
 import { TodayTasksScreen } from "../features/studyPlans/screens/TodayTasksScreen";
 import { WeekPlanScreen } from "../features/studyPlans/screens/WeekPlanScreen";
@@ -54,6 +60,20 @@ import { AppStackParamList } from "./types";
 import { featureFlags } from "../config/featureFlags";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
+
+// Keep old navigation targets resolvable without mounting an assistant that is not in the V1 roster.
+function UnavailableAssistant() {
+  const navigation = useNavigation<NavigationProp<AppStackParamList>>();
+  return (
+    <AppShell backgroundColor="surface.background" scroll>
+      <AppText>هذه المساعدة غير متاحة في هذا الإصدار. المساعدتان المتاحتان هما خلاصة وخُطى.</AppText>
+      <AppButton
+        title="العودة إلى الرئيسية"
+        onPress={() => navigation.navigate("MainTabs", { screen: "Home" })}
+      />
+    </AppShell>
+  );
+}
 
 type AppNavigatorProps = { initialRouteName?: keyof AppStackParamList; };
 
@@ -79,7 +99,12 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
     >
       <Stack.Screen component={MainTabNavigator} name="MainTabs" options={{ headerShown: false }} />
       <Stack.Screen component={OnboardingPreviewScreen} name="OnboardingPreview" options={{ headerShown: false }} />
-      <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "slide_from_right" }} />
+      <Stack.Screen component={UnavailableAssistant} name="Rasheed" options={{ title: "غير متاح" }} />
+      <Stack.Screen component={UnavailableAssistant} name="Fahes" options={{ title: "غير متاح" }} />
+      <Stack.Screen component={KhotaScreen} name="Khota" options={{ title: "خُطى", animation: "slide_from_right" }} />
+      <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مكتبتي", animation: "slide_from_right" }} />
+      <Stack.Screen component={StudyPlansScreen} name="StudyPlans" options={{ title: "خططي الدراسية", animation: "slide_from_right" }} />
+      <Stack.Screen component={QuizListScreen} name="QuizList" options={{ title: "الاختبارات", animation: "slide_from_right" }} />
       {featureFlags.kholasa ? (
         <>
           <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />

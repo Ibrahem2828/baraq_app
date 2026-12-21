@@ -12,15 +12,16 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing, withOpacity } from "../../../theme";
 import { useSummariesQuery } from "../api/summariesQueries";
+import { plain, positive } from "../../conversation/content";
 import type { Summary } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Summaries">;
 
 const SummaryStatusBadge = ({ summary }: { summary: Summary }) =>
-  summary.quality_score === null ? (
+  !plain(summary.short_summary) && !plain(summary.detailed_summary) ? (
     <AppBadge
       icon={<AppIcon color="brand.gold" name="time-outline" size={12} />}
-      label="قيد المعالجة"
+      label="بدون نص"
       tone="gold"
     />
   ) : (
@@ -82,7 +83,7 @@ export const SummariesScreen = ({ navigation }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={query.error.message}
+          description="تعذّر تحميل الملخّصات."
           imageSource={assets.empty.apiError}
           onAction={() => void query.refetch()}
           title="تعذر تحميل الملخصات"
@@ -95,7 +96,7 @@ export const SummariesScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" padding={false}>
       <FlatList
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
-        data={query.data?.results ?? []}
+        data={Array.isArray(query.data?.results) ? query.data.results.filter(item => !!positive(item?.id)) : []}
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
           <AppEmptyState
@@ -122,12 +123,12 @@ export const SummariesScreen = ({ navigation }: Props) => {
               }}
             >
               <AppText style={{ flex: 1 }} variant="title" weight="bold">
-                {item.title}
+                {plain(item.title, 255)}
               </AppText>
               <SummaryStatusBadge summary={item} />
             </View>
             <AppText color="text.secondary" numberOfLines={3} variant="bodySmall">
-              {item.short_summary}
+              {plain(item.short_summary, 1000)}
             </AppText>
             <View
               style={{
@@ -144,10 +145,10 @@ export const SummariesScreen = ({ navigation }: Props) => {
                   size={13}
                 />
                 <AppText color="text.muted" variant="caption">
-                  {new Date(item.created_at).toLocaleDateString("ar")}
+                  {new Date(plain(item.created_at, 60)).toLocaleDateString("ar")}
                 </AppText>
               </View>
-              {item.key_points.length ? (
+              {Array.isArray(item.key_points) && item.key_points.length ? (
                 <AppText color="text.muted" variant="caption">
                   {item.key_points.length} نقاط أساسية
                 </AppText>

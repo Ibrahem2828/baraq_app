@@ -26,6 +26,7 @@ import { formatApiDate, formatDateRange } from "../../../utils/dates";
 import { formatMinutes } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useWeekPlanQuery } from "../api/studyPlansQueries";
+import { shift } from "../local/schedule";
 import type { StudyTaskStatus } from "../types";
 import { formatTaskCount } from "../utils/taskCount";
 
@@ -108,8 +109,19 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
     );
   }
 
-  const totalWeekTasks = weekPlan.days.reduce((sum, day) => sum + day.summary.total_tasks, 0);
-  const completedWeekTasks = weekPlan.days.reduce((sum, day) => sum + day.summary.completed_tasks, 0);
+  // Always show all seven days of the week, including days with no scheduled tasks.
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = shift(weekPlan.start_date, i);
+    return (
+      weekPlan.days.find((day) => day.date === date) ?? {
+        date,
+        summary: { total_tasks: 0, completed_tasks: 0, pending_tasks: 0, total_estimated_minutes: 0 },
+        tasks: [],
+      }
+    );
+  });
+  const totalWeekTasks = days.reduce((sum, day) => sum + day.summary.total_tasks, 0);
+  const completedWeekTasks = days.reduce((sum, day) => sum + day.summary.completed_tasks, 0);
   const weekProgress = totalWeekTasks > 0 ? completedWeekTasks / totalWeekTasks : 0;
 
   return (
@@ -137,7 +149,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
         </AppCard>
 
         <View style={{ gap: spacing.md }}>
-          {weekPlan.days.map((day, index) => (
+          {days.map((day, index) => (
             <FadeInView delay={index * 60} key={day.date}>
               <AppCard style={{ gap: spacing.md }} variant="default">
                 <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>

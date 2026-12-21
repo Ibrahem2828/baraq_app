@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
+import { positive } from "../../conversation/content";
 import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import { quizzesQueryKeys } from "../../quizzes/api/quizzesQueries";
@@ -104,14 +106,16 @@ export const useStudentSourcesQuery = (params?: StudentSourcesParams) =>
 
 export const useStudentSourceQuery = (id: SourceId | undefined) =>
   useQuery<StudentSourceDetail, NormalizedApiError>({
-    enabled: id !== undefined && String(id).length > 0,
+    enabled: !!positive(id),
     queryKey: sourceQueryKeys.detail(id ?? ""),
+    refetchInterval: query => !query.state.error && query.state.dataUpdateCount < 60
+      && (query.state.data?.status === "processing" || query.state.data?.status === "uploaded") ? 5000 : false,
     queryFn: () => normalizeMutation(() => getStudentSource(id ?? "")),
   });
 
 export const useStudentSourceCapabilitiesQuery = (id: SourceId | undefined) =>
   useQuery<SourceCapabilities, NormalizedApiError>({
-    enabled: id !== undefined && String(id).length > 0,
+    enabled: !!positive(id),
     queryKey: sourceQueryKeys.capabilities(id ?? ""),
     queryFn: () => normalizeMutation(() => getStudentSourceCapabilities(id ?? "")),
   });
@@ -119,9 +123,13 @@ export const useStudentSourceCapabilitiesQuery = (id: SourceId | undefined) =>
 export const useUploadStudentSourceMutation = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<StudentSourceDetail, NormalizedApiError, UploadStudentSourcePayload>({
+  return useMutation<StudentSourceDetail, NormalizedApiError, UploadStudentSourcePayload, number>({
+    networkMode: "always",
+    retry: false,
+    onMutate: () => getSessionGeneration(),
     mutationFn: (payload) => normalizeMutation(() => uploadStudentSource(payload)),
-    onSuccess: (source, payload) => {
+    onSuccess: (source, payload, generation) => {
+      if (generation !== getSessionGeneration() || !positive(source?.id)) return;
       queryClient.setQueryData(sourceQueryKeys.detail(source.id), source);
       void queryClient.invalidateQueries({ queryKey: sourceQueryKeys.lists() });
       const collectionId = source.collection_id ?? payload.collection;
@@ -164,6 +172,8 @@ export const useProcessStudentSourceMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<ProcessStudentSourceResponse, NormalizedApiError, SourceId>({
+    retry: false,
+    networkMode: "always",
     mutationFn: (id) => normalizeMutation(() => processStudentSource(id)),
     onSuccess: async (_, id) => {
       await invalidateSource(queryClient, id);

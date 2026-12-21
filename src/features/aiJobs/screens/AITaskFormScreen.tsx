@@ -15,8 +15,10 @@ import {
   AppLoading,
   AppText,
 } from "../../../components/ui";
+import { isCharacterAvailable } from "../../../config/featureFlags";
 import { getDirectionalRow } from "../../../config/rtl";
 import { useAppTheme } from "../../../hooks/useAppTheme";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
@@ -196,6 +198,20 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
 
   const busy = ensureProject.isPending || createMutation.isPending;
   const needsSubject = character !== "fahes";
+
+  if (!isCharacterAvailable(character)) {
+    return (
+      <AppShell backgroundColor="surface.background" scroll>
+        <AppEmptyState
+          actionLabel="العودة إلى الرئيسية"
+          description="المساعدتان المتاحتان في هذا الإصدار هما خلاصة وخُطى."
+          imageSource={assets.empty.noResults}
+          onAction={() => navigateToTab(navigation, "Home")}
+          title="هذه المساعدة غير متاحة"
+        />
+      </AppShell>
+    );
+  }
 
   if (subjectsQuery.isLoading || sourcesQuery.isLoading) {
     return (
