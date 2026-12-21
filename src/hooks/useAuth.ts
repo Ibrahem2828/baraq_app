@@ -7,7 +7,7 @@ import {
 } from "../features/auth/api/authApi";
 import { useLoginMutation, useRegisterMutation, useVerifyEmailOTPMutation } from "../features/auth/api/authQueries";
 import type { LoginRequest, RegisterRequest, StudentProfile, VerifyEmailOTPRequest } from "../features/auth/types";
-import { bumpSessionGeneration, clearLocalSession } from "../services/auth/sessionCleanup";
+import { bumpSessionGeneration, clearLocalSession, getSessionGeneration } from "../services/auth/sessionCleanup";
 import { normalizeApiError, type NormalizedApiError } from "../services/api/errorNormalizer";
 import { getAccessToken, getRefreshToken, getTokens, saveTokens } from "../services/api/tokenStorage";
 import { getPendingRefreshRotation, refreshAuthTokens } from "../services/api/apiClient";
@@ -54,7 +54,9 @@ export const useAuth = () => {
         const tokens = { accessToken: response.access, refreshToken: response.refresh };
         await saveTokens(tokens);
         setSession({ ...tokens, user: response.user });
-        setStudentProfile(await fetchProfileOrNull());
+        const generation = getSessionGeneration();
+        const profile = await fetchProfileOrNull();
+        if (generation === getSessionGeneration()) setStudentProfile(profile);
         return response;
       } catch (unknownError) {
         const normalized = normalizeApiError(unknownError);
@@ -87,7 +89,9 @@ export const useAuth = () => {
         const tokens = { accessToken: response.access, refreshToken: response.refresh };
         await saveTokens(tokens);
         setSession({ ...tokens, user: response.user });
-        setStudentProfile(await fetchProfileOrNull());
+        const generation = getSessionGeneration();
+        const profile = await fetchProfileOrNull();
+        if (generation === getSessionGeneration()) setStudentProfile(profile);
         return response;
       } catch (unknownError) {
         const normalized = normalizeApiError(unknownError);
@@ -105,18 +109,21 @@ export const useAuth = () => {
     // refresh token (not the pre-rotation one) is the one we revoke.
     const pendingRotation = getPendingRefreshRotation();
     bumpSessionGeneration();
-    const rotatedTokens = pendingRotation ? await pendingRotation : null;
-    const storedRefreshToken =
-      rotatedTokens?.refreshToken ?? useAuthStore.getState().refreshToken ?? (await getRefreshToken());
     try {
+      const rotatedTokens = pendingRotation ? await pendingRotation : null;
+      const storedRefreshToken =
+        rotatedTokens?.refreshToken ?? useAuthStore.getState().refreshToken ?? (await getRefreshToken());
       if (storedRefreshToken) await logoutApi(storedRefreshToken);
     } catch (unknownError) {
       // Local cleanup in finally is intentional: a disconnected logout must not retain a session.
       setError(normalizeApiError(unknownError));
     } finally {
-      await clearLocalSession();
-      resetProfileSetupPlaceholderBypass();
-      resetSubjectsSelection();
+      try {
+        await clearLocalSession();
+      } finally {
+        resetProfileSetupPlaceholderBypass();
+        resetSubjectsSelection();
+      }
     }
   }, [resetProfileSetupPlaceholderBypass, resetSubjectsSelection]);
 
@@ -136,10 +143,12 @@ export const useAuth = () => {
   const restoreSession = useCallback(async (): Promise<boolean> => {
     setError(null);
     setIsSessionRestoring(true);
+    const generation = getSessionGeneration();
 
     try {
       const persistedTokens = await getTokens();
       const storedRefreshToken = persistedTokens?.refreshToken ?? (await getRefreshToken());
+      if (generation !== getSessionGeneration()) return false;
       if (!storedRefreshToken) {
         await clearLocalSession();
         return false;
@@ -149,6 +158,7 @@ export const useAuth = () => {
         setTokens(persistedTokens);
       } else {
         const storedAccessToken = await getAccessToken();
+        if (generation !== getSessionGeneration()) return false;
         if (storedAccessToken) {
           setTokens({ accessToken: storedAccessToken, refreshToken: storedRefreshToken });
         } else {
@@ -156,9 +166,11 @@ export const useAuth = () => {
         }
       }
 
+      if (generation !== getSessionGeneration()) return false;
       const currentUser = await getCurrentUserApi();
       const latestAccessToken = useAuthStore.getState().accessToken ?? (await getAccessToken());
       const latestRefreshToken = useAuthStore.getState().refreshToken ?? (await getRefreshToken());
+      if (generation !== getSessionGeneration()) return false;
       if (!latestAccessToken || !latestRefreshToken) {
         await clearLocalSession();
         return false;
@@ -169,10 +181,13 @@ export const useAuth = () => {
         refreshToken: latestRefreshToken,
         user: currentUser,
       });
-      setStudentProfile(await fetchProfileOrNull());
+      const profile = await fetchProfileOrNull();
+      if (generation !== getSessionGeneration()) return false;
+      setStudentProfile(profile);
       return true;
     } catch (unknownError) {
       const normalized = normalizeApiError(unknownError);
+      if (generation !== getSessionGeneration()) return false;
       if (normalized.code === "UNAUTHORIZED") {
         await clearLocalSession();
         return false;

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { FocusSession } from "../local/Controls";
+import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
@@ -36,7 +37,7 @@ const statusMeta: Record<
   pending: { label: "بانتظارك", tone: "warning" },
   in_progress: { label: "قيد التنفيذ", tone: "info" },
   completed: { label: "مكتملة", tone: "success" },
-  skipped: { label: "مؤجلة", tone: "neutral" },
+  skipped: { label: "متخطّاة", tone: "neutral" },
 };
 
 const priorityMeta: Record<
@@ -64,10 +65,13 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
   const completeMutation = useCompleteStudyTaskMutation();
   const skipMutation = useSkipStudyTaskMutation();
   const reopenMutation = useReopenStudyTaskMutation();
+  const lock = useRef(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
 
   const runAction = async (action: Exclude<PendingAction, null>, successMessage: string) => {
+    if (lock.current) return;
+    lock.current = true;
     setPendingAction(action);
     setFeedback(null);
 
@@ -89,6 +93,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           : "تعذر تحديث المهمة.";
       setFeedback({ type: "error", message });
     } finally {
+      lock.current = false;
       setPendingAction(null);
     }
   };
@@ -101,7 +106,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
     );
   }
 
-  if (taskQuery.isError || !taskQuery.data) {
+  if (taskQuery.isError || !taskQuery.data || taskQuery.data.id !== taskId) {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
@@ -184,13 +189,14 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           />
         ) : null}
 
+        <FocusSession key={task.id} />
         <StudyTaskActionButtons
           isCompleting={pendingAction === "complete"}
           isReopening={pendingAction === "reopen"}
           isSkipping={pendingAction === "skip"}
           onComplete={() => void runAction("complete", "تم إكمال المهمة.")}
           onReopen={() => void runAction("reopen", "تمت إعادة فتح المهمة.")}
-          onSkip={() => void runAction("skip", "تم تأجيل المهمة.")}
+          onSkip={() => void runAction("skip", "تم تخطّي المهمة.")}
           status={task.status}
         />
       </View>

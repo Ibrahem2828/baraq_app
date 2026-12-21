@@ -1,6 +1,11 @@
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
+import { useAuthStore } from "../../../store/authStore";
+import { archive } from "../local/storage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import dayjs from "dayjs";
 
 import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { formatApiDate } from "../../../utils/dates";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   StudyPlanCreateRequest,
@@ -74,6 +79,9 @@ export const studyPlansQueryKeys = {
   studyPlanTasks: (id: number) => ["studyPlanTasks", id] as const,
   studyTask: (id: number) => ["studyTask", id] as const,
   todayPlan: ["todayPlan"] as const,
+  // Prefix used to invalidate every day's entry; the query itself is keyed by
+  // the local date so a plan fetched yesterday is not shown as today's.
+  todayPlanFor: (date: string) => ["todayPlan", date] as const,
   weekPlan: (startDate?: string) => ["weekPlan", startDate] as const,
 };
 
@@ -93,6 +101,8 @@ export const useCreateStudyPlanMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<StudyPlanDetail, NormalizedApiError, StudyPlanCreateRequest>({
+    retry: false,
+    networkMode: "always",
     mutationFn: async (payload) => {
       try {
         return await createStudyPlanApi(payload);
@@ -108,23 +118,34 @@ export const useCreateStudyPlanMutation = () => {
   });
 };
 
-export const useStudyPlanDetailQuery = (id: number) =>
-  useQuery<StudyPlanDetail, NormalizedApiError>({
-    enabled: Number.isFinite(id) && id > 0,
-    queryKey: studyPlansQueryKeys.studyPlan(id),
+export const useStudyPlanDetailQuery = (id: number) => {
+  const owner = useAuthStore(s => s.isAuthenticated ? s.user?.id : undefined);
+  const session = getSessionGeneration();
+  return useQuery<StudyPlanDetail, NormalizedApiError>({
+    enabled: !!owner && Number.isFinite(id) && id > 0,
+    queryKey: [...studyPlansQueryKeys.studyPlan(id), owner, session],
     queryFn: async () => {
       try {
-        return await getStudyPlanDetailApi(id);
+        const plan = await getStudyPlanDetailApi(id);
+        if (session !== getSessionGeneration() || owner !== useAuthStore.getState().user?.id || plan.id !== id)
+          throw new Error("Plan context changed");
+        return plan;
       } catch (error) {
-        throw normalizeApiError(error);
+        const failure = normalizeApiError(error);
+        if (session === getSessionGeneration() && (failure.status === 403 || failure.status === 404))
+          void archive.remove("plan", id).catch(() => undefined);
+        throw failure;
       }
     },
   });
+};
 
 export const useUpdateStudyPlanMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<StudyPlanDetail, NormalizedApiError, UpdateStudyPlanVariables>({
+    retry: false,
+    networkMode: "always",
     mutationFn: async ({ id, payload }) => {
       try {
         return await updateStudyPlanApi(id, payload);
@@ -135,7 +156,7 @@ export const useUpdateStudyPlanMutation = () => {
     onSuccess: (plan, variables) => {
       queryClient.setQueryData(studyPlansQueryKeys.studyPlan(plan.id), plan);
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.studyPlansBase });
-      void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.studyPlan(variables.id) });
+      void archive.remove("plan", variables.id).catch(() => undefined);
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.todayPlan });
     },
   });
@@ -145,6 +166,8 @@ export const useDeleteStudyPlanMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<void, NormalizedApiError, number>({
+    retry: false,
+    networkMode: "always",
     mutationFn: async (id) => {
       try {
         await deleteStudyPlanApi(id);
@@ -153,6 +176,7 @@ export const useDeleteStudyPlanMutation = () => {
       }
     },
     onSuccess: (_, id) => {
+      void archive.remove("plan", id).catch(() => undefined);
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.studyPlansBase });
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.studyPlan(id) });
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.todayPlan });
@@ -175,7 +199,7 @@ export const useStudyPlanTasksQuery = (id: number, params?: StudyPlanTasksParams
 
 export const useTodayPlanQuery = () =>
   useQuery<TodayPlan, NormalizedApiError>({
-    queryKey: studyPlansQueryKeys.todayPlan,
+    queryKey: studyPlansQueryKeys.todayPlanFor(formatApiDate(dayjs())),
     queryFn: async () => {
       try {
         return await getTodayPlanApi();
@@ -214,6 +238,8 @@ export const useCompleteStudyTaskMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<StudyTaskStatusResponse, NormalizedApiError, TaskMutationVariables>({
+    retry: false,
+    networkMode: "always",
     mutationFn: async ({ taskId }) => {
       try {
         return await completeStudyTaskApi(taskId);
@@ -222,6 +248,7 @@ export const useCompleteStudyTaskMutation = () => {
       }
     },
     onSuccess: async (_, variables) => {
+      if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);
     },
   });
@@ -231,6 +258,8 @@ export const useSkipStudyTaskMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<StudyTaskStatusResponse, NormalizedApiError, TaskMutationVariables>({
+    retry: false,
+    networkMode: "always",
     mutationFn: async ({ taskId }) => {
       try {
         return await skipStudyTaskApi(taskId);
@@ -239,6 +268,7 @@ export const useSkipStudyTaskMutation = () => {
       }
     },
     onSuccess: async (_, variables) => {
+      if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);
     },
   });
@@ -248,6 +278,8 @@ export const useReopenStudyTaskMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<StudyTaskStatusResponse, NormalizedApiError, TaskMutationVariables>({
+    retry: false,
+    networkMode: "always",
     mutationFn: async ({ taskId }) => {
       try {
         return await reopenStudyTaskApi(taskId);
@@ -256,6 +288,7 @@ export const useReopenStudyTaskMutation = () => {
       }
     },
     onSuccess: async (_, variables) => {
+      if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);
     },
   });
@@ -265,6 +298,8 @@ export const useUpdateStudyTaskMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<StudyTask, NormalizedApiError, UpdateStudyTaskVariables>({
+    retry: false,
+    networkMode: "always",
     mutationFn: async ({ taskId, payload }) => {
       try {
         return await updateStudyTaskApi(taskId, payload);
@@ -273,6 +308,7 @@ export const useUpdateStudyTaskMutation = () => {
       }
     },
     onSuccess: async (_, variables) => {
+      if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);
     },
   });

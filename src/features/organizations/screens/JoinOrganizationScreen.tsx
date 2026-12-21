@@ -9,7 +9,7 @@ import { normalizeApiError } from "../../../services/api/errorNormalizer";
 import { spacing } from "../../../theme";
 import { confirmJoin, getMemberships, previewJoin, type JoinPreview } from "../api/organizationsApi";
 
-const statusLabel = (status: string): string => ({ pending: "بانتظار الموافقة", approved: "مقبول", rejected: "مرفوض", cancelled: "ملغي", active: "نشط" }[status] ?? status);
+const statusLabel = (status: string): string => ({ pending: "بانتظار الموافقة", approved: "مقبول", rejected: "مرفوض", cancelled: "ملغي", canceled: "ملغي", active: "نشط" }[status] ?? "حالة غير معروفة");
 
 export const JoinOrganizationScreen = () => {
   const [code, setCode] = useState("");

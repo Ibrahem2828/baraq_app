@@ -108,7 +108,13 @@ export const useStartQuizAttemptMutation = () => {
       }
     },
     onSuccess: (response, variables) => {
-      queryClient.setQueryData(quizzesQueryKeys.quizAttempt(response.attempt_id), response.quiz);
+      // `response.quiz` is the quiz snapshot, not an attempt detail. Seeding the
+      // attempt cache with it made the solve screen read `attempt.quiz.questions`
+      // from the wrong object and crash. Starting may also return an attempt that
+      // already holds saved answers, so the attempt is always fetched fresh.
+      void queryClient.invalidateQueries({
+        queryKey: quizzesQueryKeys.quizAttempt(response.attempt_id),
+      });
       void queryClient.invalidateQueries({ queryKey: quizzesQueryKeys.quiz(variables.quizId) });
       void queryClient.invalidateQueries({ queryKey: ["quizAttempts"] });
     },

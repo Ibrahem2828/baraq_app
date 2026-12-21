@@ -1,10 +1,8 @@
 import React, { PropsWithChildren } from "react";
 import { ScrollViewProps, StyleProp, View, ViewStyle } from "react-native";
 import type { AppScreenRefreshControl } from "../ui/AppScreen";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedScreen } from "../animated";
-import { CHARACTER_BOTTOM_BAR_HEIGHT, CharacterBottomBar } from "../characters/CharacterBottomBar";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { spacing } from "../../theme";
 import { AppScreen, AppText } from "../ui";
@@ -18,7 +16,6 @@ type AppShellProps = PropsWithChildren<{
   contentContainerStyle?: ScrollViewProps["contentContainerStyle"];
   style?: StyleProp<ViewStyle>;
   padding?: boolean;
-  showCharacterBar?: boolean;
   title?: string;
   subtitle?: string;
   showTopHeader?: boolean;
@@ -33,7 +30,6 @@ export const AppShell = ({
   padding = true,
   refreshControl,
   scroll = false,
-  showCharacterBar = true,
   showTopHeader = false,
   style,
   subtitle,
@@ -60,17 +56,10 @@ export const AppShell = ({
       }}
     >
       <AppScreen
+        // The shell animates its own content below; AppScreen must not add a second entrance.
+        animate={false}
         backgroundColor={resolvedBackground}
-        contentContainerStyle={[
-          showCharacterBar
-            ? {
-                paddingBottom: CHARACTER_BOTTOM_BAR_HEIGHT + spacing["3xl"],
-              }
-            : {
-                paddingBottom: spacing["2xl"],
-              },
-          contentContainerStyle,
-        ]}
+        contentContainerStyle={[{ paddingBottom: spacing["2xl"] }, contentContainerStyle]}
         padding={padding}
         refreshControl={refreshControl}
         scroll={scroll}
@@ -95,23 +84,6 @@ export const AppShell = ({
           {children}
         </AnimatedScreen>
       </AppScreen>
-
-      {showCharacterBar ? (
-        <SafeAreaView
-          edges={["bottom", "left", "right"]}
-          pointerEvents="box-none"
-          style={{
-            position: "absolute",
-            right: 0,
-            bottom: 0,
-            left: 0,
-            paddingHorizontal: spacing.lg,
-            paddingBottom: spacing.sm,
-          }}
-        >
-          <CharacterBottomBar />
-        </SafeAreaView>
-      ) : null}
     </View>
   );
 };

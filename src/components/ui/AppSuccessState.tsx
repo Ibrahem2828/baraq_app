@@ -2,6 +2,7 @@ import React from "react";
 import { Image, ImageSourcePropType, StyleProp, View, ViewStyle } from "react-native";
 
 import { FadeInView } from "../animated";
+import { getDirectionalRow } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { radius, spacing } from "../../theme";
 import { AppButton } from "./AppButton";
@@ -30,15 +31,60 @@ export const AppSuccessState = ({
   title,
 }: AppSuccessStateProps) => {
   const { colors } = useAppTheme();
-  const imageSize = compact ? 96 : 156;
+  if (compact) {
+    // A confirmation, not a page: a small mark and one or two lines, with the action under them.
+    return (
+      <AppCard padding={spacing.md} style={style} variant="elevated">
+        <View style={{ gap: spacing.sm }}>
+          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={{
+                width: 40,
+                height: 40,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: radius.full,
+                backgroundColor: colors.semantic.successLight,
+              }}
+            >
+              <AppText color="semantic.success" variant="h3" weight="bold">
+                +
+              </AppText>
+            </View>
+            <View style={{ flex: 1, gap: spacing.xs }}>
+              <AppText variant="body" weight="semiBold">
+                {title}
+              </AppText>
+              {description ? (
+                <AppText color="text.secondary" variant="bodySmall">
+                  {description}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
+          {action ? (
+            <AppButton
+              fullWidth
+              onPress={action.onPress}
+              size="sm"
+              title={action.label}
+              variant={action.variant ?? "primary"}
+            />
+          ) : null}
+        </View>
+      </AppCard>
+    );
+  }
 
   return (
-    <AppCard padding={compact ? spacing.lg : spacing.xl} style={style} variant="elevated">
+    <AppCard padding={spacing.xl} style={style} variant="elevated">
       <View
         style={{
           alignItems: "center",
           justifyContent: "center",
-          gap: compact ? spacing.md : spacing.lg,
+          gap: spacing.lg,
         }}
       >
         {imageSource ? (
@@ -47,16 +93,16 @@ export const AppSuccessState = ({
               resizeMode="contain"
               source={imageSource}
               style={{
-                width: imageSize,
-                height: imageSize,
+                width: 156,
+                height: 156,
               }}
             />
           </FadeInView>
         ) : (
           <View
             style={{
-              width: compact ? 56 : 68,
-              height: compact ? 56 : 68,
+              width: 68,
+              height: 68,
               alignItems: "center",
               justifyContent: "center",
               borderRadius: radius.full,
@@ -70,7 +116,7 @@ export const AppSuccessState = ({
         )}
 
         <View style={{ alignItems: "center", gap: spacing.xs }}>
-          <AppText align="center" variant={compact ? "body" : "title"} weight="semiBold">
+          <AppText align="center" variant="title" weight="semiBold">
             {title}
           </AppText>
           {description ? (
@@ -84,7 +130,7 @@ export const AppSuccessState = ({
           <AppButton
             fullWidth
             onPress={action.onPress}
-            size={compact ? "sm" : "md"}
+            size="md"
             title={action.label}
             variant={action.variant ?? "primary"}
           />

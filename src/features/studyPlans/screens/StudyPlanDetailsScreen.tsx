@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import { Planner } from "../local/Planner";
+import { SaveOffline } from "../local/OfflineShelf";
+import React, { useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
@@ -74,11 +76,15 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   const completeMutation = useCompleteStudyTaskMutation();
   const skipMutation = useSkipStudyTaskMutation();
   const reopenMutation = useReopenStudyTaskMutation();
+  const lock = useRef(false);
+  const [moving, setMoving] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const plan = planQuery.data;
 
   const runTaskAction = async (task: StudyTask, action: TaskActionType, successMessage: string) => {
+    if (lock.current || moving || deleteMutation.isPending) return;
+    lock.current = true;
     setPendingAction({ taskId: task.id, action });
     setFeedback(null);
 
@@ -100,16 +106,21 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           : "تعذر تحديث المهمة.";
       setFeedback({ type: "error", message });
     } finally {
+      lock.current = false;
       setPendingAction(null);
     }
   };
 
   const deletePlan = async () => {
+    if (moving || lock.current) return;
+    lock.current = true;
     try {
       await deleteMutation.mutateAsync(planId);
       navigation.navigate("StudyPlans");
     } catch {
       // Mutation error is rendered inline.
+    } finally {
+      lock.current = false;
     }
   };
 
@@ -132,7 +143,8 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
     );
   }
 
-  if (planQuery.isError || !plan) {
+  if (planQuery.isError || !plan || plan.id !== planId || !Array.isArray(plan.tasks)) {
+    // A stale or unconfirmed plan must never render another plan's tasks.
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
@@ -146,8 +158,9 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   }
 
   const completion = parsePercentage(plan.completion_percentage);
-  const difficulty = difficultyMeta[plan.difficulty_level];
-  const generation = generationMeta[plan.generation_type];
+  // A value the app does not know yet must not crash the screen.
+  const difficulty = difficultyMeta[plan.difficulty_level] ?? { label: plan.difficulty_level, tone: "neutral" as const };
+  const generation = generationMeta[plan.generation_type] ?? { label: plan.generation_type, tone: "neutral" as const };
   const isActionPending = (taskId: number, action: TaskActionType) =>
     pendingAction?.taskId === taskId && pendingAction?.action === action;
 
@@ -174,7 +187,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
             <AppIcon color="brand.primary" name="book-outline" size={18} />
             <AppText variant="title" weight="bold">
-              {plan.subject.name}
+              {plan.subject?.name ?? "بدون مادة"}
             </AppText>
           </View>
           <AppText color="text.secondary" variant="bodySmall">
@@ -231,6 +244,16 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
         ) : null}
 
         <View style={{ gap: spacing.md }}>
+          <Planner key={plan.id} plan={plan} blocked={moving || !!pendingAction || deleteMutation.isPending || planQuery.isFetching}
+            onBusy={value => {
+              if (value && lock.current) return false;
+              lock.current = value;
+              setMoving(value);
+              return true;
+            }} />
+          {!moving && !pendingAction && !deleteMutation.isPending && !planQuery.isFetching ?
+            <SaveOffline data={{ kind: "plan", id: plan.id, title: plan.title,
+              tasks: plan.tasks.map(t => ({ date: t.task_date, title: t.title, minutes: t.estimated_minutes, done: t.status === "completed" })) }} /> : null}
           <BaraqSectionHeader description={`${plan.tasks.length} مهمة`} showThread={false} title="مهام الخطة" />
           {plan.tasks.length === 0 ? (
             <AppEmptyState
@@ -250,7 +273,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
                         isSkipping={isActionPending(task.id, "skip")}
                         onComplete={() => void runTaskAction(task, "complete", "تم إكمال المهمة.")}
                         onReopen={() => void runTaskAction(task, "reopen", "تمت إعادة فتح المهمة.")}
-                        onSkip={() => void runTaskAction(task, "skip", "تم تأجيل المهمة.")}
+                        onSkip={() => void runTaskAction(task, "skip", "تم تخطّي المهمة.")}
                         status={task.status}
                       />
                     }
@@ -276,13 +299,6 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
 
         <View style={{ gap: spacing.md }}>
           <AppButton
-            disabled
-            fullWidth
-            leftIcon={<AppIcon color="text.disabled" name="create-outline" size={18} />}
-            title="تعديل الخطة سيضاف لاحقًا"
-            variant="secondary"
-          />
-          <AppButton
             fullWidth
             leftIcon={
               !deleteMutation.isPending ? (
@@ -290,6 +306,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
               ) : undefined
             }
             loading={deleteMutation.isPending}
+            disabled={moving || !!pendingAction}
             onPress={confirmDelete}
             title="حذف الخطة"
             variant="danger"

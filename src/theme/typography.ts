@@ -38,10 +38,9 @@ export const lineHeights = {
   "4xl": 52,
 } as const;
 
+// Arabic is a connected script: any non-zero tracking breaks letter joining. Every variant uses 0.
 export const letterSpacing = {
-  tight: -0.4,
   normal: 0,
-  wide: 0.3,
 } as const;
 
 type TextVariantConfig = {
@@ -60,7 +59,7 @@ export const textVariants = {
     fontSize: fontSizes["4xl"],
     fontWeight: fontWeights.bold,
     lineHeight: lineHeights["4xl"],
-    letterSpacing: letterSpacing.tight,
+    letterSpacing: letterSpacing.normal,
   },
   h1: {
     colorToken: "text.primary",
@@ -68,7 +67,7 @@ export const textVariants = {
     fontSize: fontSizes["3xl"],
     fontWeight: fontWeights.bold,
     lineHeight: lineHeights["3xl"],
-    letterSpacing: letterSpacing.tight,
+    letterSpacing: letterSpacing.normal,
   },
   h2: {
     colorToken: "text.primary",
@@ -76,7 +75,7 @@ export const textVariants = {
     fontSize: fontSizes["2xl"],
     fontWeight: fontWeights.bold,
     lineHeight: lineHeights["2xl"],
-    letterSpacing: letterSpacing.tight,
+    letterSpacing: letterSpacing.normal,
   },
   h3: {
     colorToken: "text.primary",
@@ -124,7 +123,7 @@ export const textVariants = {
     fontSize: fontSizes.xs,
     fontWeight: fontWeights.regular,
     lineHeight: lineHeights.xs,
-    letterSpacing: letterSpacing.wide,
+    letterSpacing: letterSpacing.normal,
   },
   button: {
     colorToken: "text.inverse",

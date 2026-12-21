@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Alert, Image, Linking, View } from "react-native";
+import React, { useRef, useState } from "react";
+import { Alert, Image, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
@@ -10,13 +10,15 @@ import {
   AppErrorState,
   AppIcon,
   AppLoading,
-  AppSuccessState,
   AppText,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
+import { plain, positive } from "../../conversation/content";
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { SourceFileMeta, SourceStatusBadge, SourceTypeBadge } from "../components";
 import {
   useDeleteStudentSourceMutation,
@@ -27,33 +29,37 @@ import {
 type Props = NativeStackScreenProps<AppStackParamList, "SourceDetails">;
 
 export const SourceDetailsScreen = ({ navigation, route }: Props) => {
-  const { sourceId } = route.params;
+  const sourceId = positive(route.params.sourceId);
+  const processing = useRef(false);
   const sourceQuery = useStudentSourceQuery(sourceId);
   const processMutation = useProcessStudentSourceMutation();
   const deleteMutation = useDeleteStudentSourceMutation();
   const [processMessage, setProcessMessage] = useState<string | null>(null);
 
   const source = sourceQuery.data;
-  const canProcess = source?.status === "uploaded" || source?.status === "failed";
-  const collectionId =
-    source?.collection_id ??
-    (typeof source?.collection === "string" || typeof source?.collection === "number"
-      ? source.collection
-      : undefined);
-
+  // Only a failed source can be reprocessed. Uploaded/processing files are polled by the query.
+  const canProcess = source?.status === "failed" && !processMessage;
+  const collectionId = positive(source?.collection_id ?? source?.collection);
   const processSource = async () => {
+    if (!sourceId || processing.current || !canProcess) return;
+    processing.current = true;
     setProcessMessage(null);
-
     try {
+      const generation = getSessionGeneration();
       const response = await processMutation.mutateAsync(sourceId);
-      setProcessMessage(response.message || "تم إرسال المصدر للمعالجة.");
-      await sourceQuery.refetch();
+      if (generation !== getSessionGeneration()) return;
+      if (positive(response?.source?.id) !== sourceId || response?.success === false) {
+        setProcessMessage("تعذّر تأكيد الطلب. حدّث حالة الملف.");
+      } else {
+        setProcessMessage("استلم الخادم الطلب. راجع حالة الملف أعلاه.");
+      }
     } catch {
-      // The normalized message is rendered from processMutation.error.
-    }
+      setProcessMessage(null);
+    } finally { processing.current = false; }
   };
 
   const confirmDelete = () => {
+    if (!sourceId) return;
     Alert.alert("هل تريد حذف هذا المصدر؟", "سيتم حذف المصدر من قائمتك.", [
       { text: "إلغاء", style: "cancel" },
       {
@@ -66,27 +72,13 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
               navigation.replace("CollectionDetails", { collectionId });
               return;
             }
-            navigation.replace("Sources");
+            navigateToTab(navigation, "Library");
           } catch {
             // The normalized message is rendered from deleteMutation.error.
           }
         },
       },
     ]);
-  };
-
-  const openFile = async () => {
-    if (!source?.file_url) {
-      Alert.alert("فتح الملف", "فتح الملف داخل التطبيق سيتوفر قريبًا.");
-      return;
-    }
-
-    const canOpen = await Linking.canOpenURL(source.file_url);
-    if (canOpen) {
-      await Linking.openURL(source.file_url);
-    } else {
-      Alert.alert("فتح الملف", "تعذر فتح رابط الملف على هذا الجهاز.");
-    }
   };
 
   if (sourceQuery.isLoading) {
@@ -97,13 +89,13 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
     );
   }
 
-  if (sourceQuery.isError || !source) {
+  if (sourceQuery.isError || !source || !sourceId || positive(source.id) !== sourceId) {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={sourceQuery.error?.message ?? "تعذر العثور على المصدر."}
+          description="تعذر العثور على المصدر."
           imageSource={assets.empty.apiError}
-          onAction={() => void sourceQuery.refetch()}
+          onAction={() => sourceId ? void sourceQuery.refetch() : navigation.goBack()}
           title="تعذر تحميل المصدر"
         />
       </AppShell>
@@ -115,14 +107,14 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
-            <Image resizeMode="contain" source={assets.characters.rasheed.advice} style={{ width: 84, height: 84 }} />
+            <Image resizeMode="contain" source={assets.characters.kholasa.reading} style={{ width: 84, height: 84 }} />
             <View style={{ flex: 1, gap: spacing.sm }}>
               <AppText variant="h2" weight="bold">
-                {source.title}
+                {plain(source.title, 255)}
               </AppText>
-              {source.description ? (
+              {plain(source.description, 1500) ? (
                 <AppText color="text.secondary" variant="body">
-                  {source.description}
+                  {plain(source.description, 1500)}
                 </AppText>
               ) : null}
               <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
@@ -135,14 +127,21 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
 
         <AppCard style={{ gap: spacing.md }} variant="default">
           <BaraqSectionHeader showThread={false} title="بيانات الملف" />
-          <SourceFileMeta source={source} />
-          {source.collection_name ? (
+          <SourceFileMeta source={{
+            original_filename: plain(source.original_filename, 255),
+            file_size: Number.isSafeInteger(source.file_size) ? source.file_size : undefined,
+            mime_type: plain(source.mime_type, 150),
+            extension: plain(source.extension, 20),
+            created_at: plain(source.created_at, 50),
+            subject_name: plain(source.subject_name, 255),
+          }} />
+          {plain(source.collection_name, 255) ? (
             <View style={{ gap: spacing.xs }}>
               <AppText variant="label" weight="medium">
                 المجلد
               </AppText>
               <AppText color="text.secondary" variant="bodySmall">
-                {source.collection_name}
+                {plain(source.collection_name, 255)}
               </AppText>
             </View>
           ) : null}
@@ -164,29 +163,32 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
           </AppCard>
         ) : null}
 
-        {source.extracted_text_preview ? (
+        {/* The extracted text preview is served by the authenticated API; generated/personal text is rendered as plain text only. */}
+        {plain(source.extracted_text_preview, 5000) ? (
           <AppCard style={{ gap: spacing.md }} variant="muted">
             <BaraqSectionHeader showThread={false} title="معاينة النص المستخرج" />
             <AppText color="text.secondary" variant="bodySmall">
-              {source.extracted_text_preview}
+              {plain(source.extracted_text_preview, 5000)}
             </AppText>
           </AppCard>
         ) : null}
 
+        {source.status === "uploaded" || source.status === "processing" ?
+          <AppText accessibilityLiveRegion="polite">الملف في انتظار المعالجة أو قيدها. يمكنك تحديث الحالة يدويًا.</AppText> : null}
         {source.processing_error ? (
-          <AppErrorState compact description={source.processing_error} title="رسالة المعالجة" />
+          <AppErrorState compact description="تعذّر استخراج المحتوى. تحقّق من نوع الملف وحالته." title="رسالة المعالجة" />
         ) : null}
 
         {processMessage ? (
-          <AppSuccessState compact description={processMessage} title="تمت معالجة الطلب" />
+          <AppText accessibilityLiveRegion="polite">{processMessage}</AppText>
         ) : null}
 
         {processMutation.isError ? (
-          <AppErrorState compact description={processMutation.error.message} title="تعذر معالجة المصدر" />
+          <AppErrorState compact description="حدّث الحالة قبل تكرار طلب المعالجة." title="تعذر معالجة المصدر" />
         ) : null}
 
         {deleteMutation.isError ? (
-          <AppErrorState compact description={deleteMutation.error.message} title="تعذر حذف المصدر" />
+          <AppErrorState compact description="حدّث المكتبة للتحقّق من حالة المصدر." title="تعذر حذف المصدر" />
         ) : null}
 
         <View style={{ gap: spacing.sm }}>
@@ -196,12 +198,13 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
               leftIcon={<AppIcon color="text.inverse" name="sync-outline" size={16} />}
               loading={processMutation.isPending}
               onPress={processSource}
-              title="معالجة المصدر"
+              title="إعادة محاولة معالجة المصدر"
             />
           ) : null}
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.primary" name="sparkles-outline" size={16} />}
+            disabled={source.status !== "ready"}
             onPress={() => navigation.navigate("SourceUse", { sourceId })}
             title="استخدام مع الشخصيات"
             variant="secondary"
@@ -209,8 +212,9 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="brand.primary" name="open-outline" size={16} />}
-            onPress={openFile}
-            title="فتح الملف"
+            loading={sourceQuery.isFetching}
+            onPress={() => { setProcessMessage(null); void sourceQuery.refetch(); }}
+            title="تحديث الحالة ومعاينة النص"
             variant="ghost"
           />
           <AppButton
@@ -219,7 +223,7 @@ export const SourceDetailsScreen = ({ navigation, route }: Props) => {
             onPress={() =>
               collectionId
                 ? navigation.navigate("CollectionDetails", { collectionId })
-                : navigation.navigate("Sources")
+                : navigateToTab(navigation, "Library")
             }
             title={collectionId ? "العودة إلى المجلد" : "العودة إلى مكتبتي"}
             variant="secondary"

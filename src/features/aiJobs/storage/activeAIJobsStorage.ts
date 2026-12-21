@@ -11,6 +11,13 @@ export type StoredActiveAIJob = {
   createdAt: string;
 };
 
+// Logout deletion must follow any already-started read/modify/write.
+let writes = Promise.resolve();
+function serialize(task: () => Promise<void>) {
+  const result = writes.then(task);
+  writes = result.catch(() => undefined);
+  return result;
+}
 const notify = () => listeners.forEach((listener) => listener());
 
 const decode = (raw: string | null): StoredActiveAIJob[] => {
@@ -33,7 +40,7 @@ const decode = (raw: string | null): StoredActiveAIJob[] => {
 export const getActiveAIJobs = async (): Promise<StoredActiveAIJob[]> =>
   decode(await SecureStore.getItemAsync(STORAGE_KEYS.activeAiJobs));
 
-export const trackActiveAIJob = async (job: StoredActiveAIJob): Promise<void> => {
+export const trackActiveAIJob = (job: StoredActiveAIJob): Promise<void> => serialize(async () => {
   const existing = await getActiveAIJobs();
   if (existing.some((item) => item.publicId === job.publicId && item.createdAt === job.createdAt)) return;
 
@@ -43,9 +50,9 @@ export const trackActiveAIJob = async (job: StoredActiveAIJob): Promise<void> =>
   );
   await SecureStore.setItemAsync(STORAGE_KEYS.activeAiJobs, JSON.stringify(next));
   notify();
-};
+});
 
-export const stopTrackingAIJob = async (publicId: string): Promise<void> => {
+export const stopTrackingAIJob = (publicId: string): Promise<void> => serialize(async () => {
   const existing = await getActiveAIJobs();
   const next = existing.filter((item) => item.publicId !== publicId);
   if (next.length === existing.length) return;
@@ -56,7 +63,7 @@ export const stopTrackingAIJob = async (publicId: string): Promise<void> => {
     await SecureStore.deleteItemAsync(STORAGE_KEYS.activeAiJobs);
   }
   notify();
-};
+});
 
 export const reconcileTrackedAIJob = async (job: {
   public_id: string;
@@ -70,10 +77,10 @@ export const reconcileTrackedAIJob = async (job: {
   await trackActiveAIJob({ publicId: job.public_id, createdAt: job.created_at });
 };
 
-export const clearActiveAIJobs = async (): Promise<void> => {
+export const clearActiveAIJobs = (): Promise<void> => serialize(async () => {
   await SecureStore.deleteItemAsync(STORAGE_KEYS.activeAiJobs);
   notify();
-};
+});
 
 export const subscribeToActiveAIJobs = (listener: () => void): (() => void) => {
   listeners.add(listener);

@@ -13,11 +13,12 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import { AuthStackParamList } from "../../../navigation/types";
 import { radius, spacing, withOpacity } from "../../../theme";
+import { authFeedback } from "../authFeedback";
 import { AuthFormShell } from "../components/AuthFormShell";
 import { useAuthKeyboardHeader } from "../components/useAuthKeyboardHeader";
 
 const loginSchema = z.object({
-  email: z.email("أدخل بريدًا إلكترونيًا صالحًا."),
+  email: z.string().trim().pipe(z.email("أدخل بريدًا إلكترونيًا صالحًا.")),
   password: z.string().min(1, "أدخل كلمة المرور."),
 });
 
@@ -49,14 +50,14 @@ export const LoginScreen = ({ navigation }: Props) => {
     submitting.current = true;
     setSubmitError(null);
     try {
-      await login(values);
+      await login({ ...values, email: values.email.trim() });
     } catch (error) {
       const normalized = normalizeApiError(error);
       if (normalized.backendCode === "email_not_verified") {
         navigation.navigate("VerifyEmail", { email: values.email.trim().toLowerCase() });
         return;
       }
-      setSubmitError(normalized.code === "UNAUTHORIZED" || normalized.code === "VALIDATION" ? "تحقّق من البريد الإلكتروني وكلمة المرور ثم حاول مجددًا." : normalized.message);
+      setSubmitError(normalized.code === "UNAUTHORIZED" || normalized.code === "VALIDATION" ? "تحقّق من البريد الإلكتروني وكلمة المرور ثم حاول مجددًا." : authFeedback(normalized, "تعذّر تسجيل الدخول. حاول مجددًا."));
     } finally {
       submitting.current = false;
     }
@@ -78,7 +79,7 @@ export const LoginScreen = ({ navigation }: Props) => {
             <AppText color="text.secondary" variant="bodySmall">
               ليس لديك حساب؟
             </AppText>
-            <Pressable accessibilityRole="button" hitSlop={10} onPress={() => navigation.navigate("Register")}>
+            <Pressable accessibilityRole="button" hitSlop={10} testID="open-register" disabled={isLoading} onPress={() => navigation.navigate("Register")}>
               <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
                 أنشئ حسابًا
               </AppText>
@@ -96,6 +97,8 @@ export const LoginScreen = ({ navigation }: Props) => {
               <AppTextInput
                 autoCapitalize="none"
                 autoComplete="email"
+                autoCorrect={false}
+                testID="login-email"
                 error={errors.email?.message}
                 keyboardType="email-address"
                 label="البريد الإلكتروني"
@@ -114,6 +117,9 @@ export const LoginScreen = ({ navigation }: Props) => {
             render={({ field: { onBlur, onChange, value } }) => (
               <AppPasswordInput
                 autoComplete="password"
+                testID="login-password"
+                returnKeyType="done"
+                onSubmitEditing={() => void onSubmit()}
                 error={errors.password?.message}
                 label="كلمة المرور"
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
@@ -125,7 +131,7 @@ export const LoginScreen = ({ navigation }: Props) => {
             )}
           />
 
-          <Pressable accessibilityRole="button" hitSlop={10} onPress={() => navigation.navigate("ForgotPassword")}>
+          <Pressable accessibilityRole="button" hitSlop={10} testID="open-recovery" disabled={isLoading} onPress={() => navigation.navigate("ForgotPassword")}>
             <AppText color="brand.primary" variant="label" weight="semiBold">
               نسيت كلمة المرور؟
             </AppText>
@@ -152,6 +158,7 @@ export const LoginScreen = ({ navigation }: Props) => {
           <AppButton
             fullWidth
             loading={isLoading}
+            testID="login-submit"
             onPress={onSubmit}
             title="تسجيل الدخول"
           />

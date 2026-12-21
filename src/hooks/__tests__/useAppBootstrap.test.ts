@@ -50,6 +50,7 @@ describe("useAppBootstrap", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetOnboardingSeen.mockResolvedValue(true);
+    mockSetOnboardingSeen.mockResolvedValue(undefined);
     useAuthStore.getState().clearAuth();
     useAppStore.setState({ hasCompletedSubjectsSelection: false });
   });
@@ -60,6 +61,19 @@ describe("useAppBootstrap", () => {
     const { result } = renderHook(() => useAppBootstrap());
 
     await waitFor(() => expect(result.current.status).toBe("unauthenticated"));
+  });
+
+  it("routes a missing profile to setup and keeps network failures retryable", async () => {
+    mockUseAuth.mockReturnValue(authState({ isAuthenticated: true }));
+    useAuthStore.getState().setSession({ accessToken: "a", refreshToken: "r", user });
+    mockGetStudentProfileApi.mockRejectedValueOnce({ code: "NETWORK", message: "private detail" })
+      .mockRejectedValueOnce({ code: "NOT_FOUND", message: "missing" });
+    const { result } = renderHook(() => useAppBootstrap());
+    await waitFor(() => expect(result.current.status).toBe("error"));
+    expect(result.current.error?.message).not.toContain("private detail");
+    act(() => result.current.retryBootstrap());
+    await waitFor(() => expect(result.current.status).toBe("needs_profile_setup"));
+    expect(mockGetUserSubjectsApi).not.toHaveBeenCalled();
   });
 
   it("routes to profile setup when the restored student has not completed it", async () => {

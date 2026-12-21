@@ -26,7 +26,9 @@ import { formatApiDate, formatDateRange } from "../../../utils/dates";
 import { formatMinutes } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useWeekPlanQuery } from "../api/studyPlansQueries";
+import { shift } from "../local/schedule";
 import type { StudyTaskStatus } from "../types";
+import { formatTaskCount } from "../utils/taskCount";
 
 type Props = NativeStackScreenProps<AppStackParamList, "WeekPlan">;
 
@@ -46,6 +48,26 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
     const baseDate = dayjs(startDate ?? formatApiDate(dayjs()));
     setStartDate(formatApiDate(baseDate.add(direction * 7, "day")));
   };
+
+  const weekNavigation = (
+    <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
+      <AppButton
+        leftIcon={<AppIcon color="text.primary" name="chevron-forward-outline" size={16} />}
+        onPress={() => shiftWeek(-1)}
+        size="sm"
+        title="الأسبوع السابق"
+        variant="secondary"
+      />
+      <AppButton onPress={() => setStartDate(undefined)} size="sm" title="الأسبوع الحالي" />
+      <AppButton
+        onPress={() => shiftWeek(1)}
+        rightIcon={<AppIcon color="text.primary" name="chevron-back-outline" size={16} />}
+        size="sm"
+        title="الأسبوع التالي"
+        variant="secondary"
+      />
+    </View>
+  );
 
   if (weekPlanQuery.isLoading) {
     return (
@@ -72,20 +94,34 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
 
   if (!weekPlan || weekPlan.days.length === 0) {
     return (
-      <AppShell backgroundColor="surface.background">
-        <AppEmptyState
-          actionLabel="إنشاء خطة"
-          description="لا توجد مهام أسبوعية متاحة في الفترة الحالية."
-          imageSource={assets.empty.weekPlan}
-          onAction={() => navigation.navigate("StudyPlanCreate")}
-          title="لا توجد خطة أسبوعية"
-        />
+      <AppShell backgroundColor="surface.background" scroll>
+        <View style={{ gap: spacing["2xl"] }}>
+          {weekNavigation}
+          <AppEmptyState
+            actionLabel="إنشاء خطة"
+            description="لا توجد مهام في هذا الأسبوع. يمكنك الانتقال إلى أسبوع آخر أو إنشاء خطة."
+            imageSource={assets.empty.weekPlan}
+            onAction={() => navigation.navigate("AITaskForm", { character: "khota" })}
+            title="لا توجد مهام هذا الأسبوع"
+          />
+        </View>
       </AppShell>
     );
   }
 
-  const totalWeekTasks = weekPlan.days.reduce((sum, day) => sum + day.summary.total_tasks, 0);
-  const completedWeekTasks = weekPlan.days.reduce((sum, day) => sum + day.summary.completed_tasks, 0);
+  // Always show all seven days of the week, including days with no scheduled tasks.
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = shift(weekPlan.start_date, i);
+    return (
+      weekPlan.days.find((day) => day.date === date) ?? {
+        date,
+        summary: { total_tasks: 0, completed_tasks: 0, pending_tasks: 0, total_estimated_minutes: 0 },
+        tasks: [],
+      }
+    );
+  });
+  const totalWeekTasks = days.reduce((sum, day) => sum + day.summary.total_tasks, 0);
+  const completedWeekTasks = days.reduce((sum, day) => sum + day.summary.completed_tasks, 0);
   const weekProgress = totalWeekTasks > 0 ? completedWeekTasks / totalWeekTasks : 0;
 
   return (
@@ -101,23 +137,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
           title="خطة الأسبوع"
         />
 
-        <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-          <AppButton
-            leftIcon={<AppIcon color="text.primary" name="chevron-forward-outline" size={16} />}
-            onPress={() => shiftWeek(-1)}
-            size="sm"
-            title="الأسبوع السابق"
-            variant="secondary"
-          />
-          <AppButton onPress={() => setStartDate(undefined)} size="sm" title="الأسبوع الحالي" />
-          <AppButton
-            onPress={() => shiftWeek(1)}
-            rightIcon={<AppIcon color="text.primary" name="chevron-back-outline" size={16} />}
-            size="sm"
-            title="الأسبوع التالي"
-            variant="secondary"
-          />
-        </View>
+        {weekNavigation}
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <BaraqSectionHeader showThread={false} title="ملخص الأسبوع" />
@@ -129,7 +149,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
         </AppCard>
 
         <View style={{ gap: spacing.md }}>
-          {weekPlan.days.map((day, index) => (
+          {days.map((day, index) => (
             <FadeInView delay={index * 60} key={day.date}>
               <AppCard style={{ gap: spacing.md }} variant="default">
                 <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
@@ -139,14 +159,14 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
                       {dayjs(day.date).format("dddd")}
                     </AppText>
                     <AppText color="text.secondary" variant="caption">
-                      {day.date}
+                      {dayjs(day.date).format("D MMMM")}
                     </AppText>
                   </View>
                 </View>
 
                 <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
                   <AppText color="text.secondary" variant="bodySmall">
-                    {day.summary.total_tasks} مهام
+                    {formatTaskCount(day.summary.total_tasks)}
                   </AppText>
                   <AppText color="text.secondary" variant="bodySmall">
                     {day.summary.completed_tasks} مكتملة
@@ -165,11 +185,11 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
                   </AppText>
                 ) : (
                   <View>
-                    {day.tasks.slice(0, 3).map((task) => (
+                    {day.tasks.map((task) => (
                       <AppListRow
-                        description={`${task.plan.subject.name} • ${formatMinutes(task.estimated_minutes)}`}
-                        icon={taskStatusIconMeta[task.status].icon}
-                        iconColor={taskStatusIconMeta[task.status].color}
+                        description={`${task.plan.subject?.name ?? "بدون مادة"} • ${formatMinutes(task.estimated_minutes)}`}
+                        icon={(taskStatusIconMeta[task.status] ?? taskStatusIconMeta.pending).icon}
+                        iconColor={(taskStatusIconMeta[task.status] ?? taskStatusIconMeta.pending).color}
                         key={task.id}
                         label={task.title}
                         onPress={() =>

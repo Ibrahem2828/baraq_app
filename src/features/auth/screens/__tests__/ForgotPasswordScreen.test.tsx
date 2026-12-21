@@ -40,7 +40,7 @@ it("clears an offline error when the user edits the address", async () => {
   const { getByLabelText, getByText, queryByText } = renderScreen();
   fireEvent.changeText(getByLabelText("البريد الإلكتروني"), "student@example.com");
   fireEvent.press(getByText("إرسال التعليمات"));
-  await waitFor(() => expect(getByText("تعذر الاتصال بالإنترنت.")).toBeTruthy());
+  await waitFor(() => expect(getByText("تعذّر الاتصال. تحقّق من الإنترنت ثم أعد المحاولة.")).toBeTruthy());
   fireEvent.changeText(getByLabelText("البريد الإلكتروني"), "other@example.com");
-  expect(queryByText("تعذر الاتصال بالإنترنت.")).toBeNull();
+  expect(queryByText("تعذّر الاتصال. تحقّق من الإنترنت ثم أعد المحاولة.")).toBeNull();
 });

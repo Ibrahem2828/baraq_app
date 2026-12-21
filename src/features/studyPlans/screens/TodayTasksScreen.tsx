@@ -1,13 +1,15 @@
-import React, { useState } from "react";
+import { shortTask } from "../local/schedule";
+import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
 import { FadeInView } from "../../../components/animated";
-import { AppEmptyState, AppErrorState, AppLoading, AppSuccessState } from "../../../components/ui";
+import { AppButton, AppText, AppEmptyState, AppErrorState, AppLoading, AppSuccessState } from "../../../components/ui";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
@@ -34,16 +36,20 @@ type FeedbackState = {
   message: string;
 } | null;
 
-export const TodayTasksScreen = ({ navigation }: Props) => {
+export const TodayTasksScreen = ({ navigation, route }: Props) => {
   const { colors } = useAppTheme();
   const todayPlanQuery = useTodayPlanQuery();
   const completeMutation = useCompleteStudyTaskMutation();
   const skipMutation = useSkipStudyTaskMutation();
   const reopenMutation = useReopenStudyTaskMutation();
+  const [quick, filter] = useState(route.params?.quick === true);
+  const lock = useRef(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
 
   const runAction = async (task: TodayTask, action: TaskActionType, statusLabel: string) => {
+    if (lock.current) return;
+    lock.current = true;
     setPendingAction({ taskId: task.id, action });
     setFeedback(null);
 
@@ -71,6 +77,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
         message,
       });
     } finally {
+      lock.current = false;
       setPendingAction(null);
     }
   };
@@ -112,6 +119,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
     );
   }
 
+  const visible = quick ? todayPlan.tasks.filter(shortTask) : todayPlan.tasks;
   const isActionPending = (taskId: number, action: TaskActionType) =>
     pendingAction?.taskId === taskId && pendingAction?.action === action;
 
@@ -128,6 +136,8 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
           title="مهام اليوم"
         />
 
+        <AppButton variant="secondary" title={quick ? "عرض كل المهام" : "لديّ ١٥ دقيقة"} onPress={() => filter(!quick)} />
+        {!visible.length ? <AppText>لا توجد مهام متبقية في حدود ١٥ دقيقة.</AppText> : null}
         <TodaySummaryCard summary={todayPlan.summary} />
 
         {feedback?.type === "success" ? (
@@ -135,7 +145,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
             compact
             action={{
               label: "العودة للرئيسية",
-              onPress: () => navigation.navigate("Home"),
+              onPress: () => navigateToTab(navigation, "Home"),
               variant: "secondary",
             }}
             description={feedback.message}
@@ -154,8 +164,8 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader description={`${todayPlan.tasks.length} مهمة`} showThread={false} title="قائمة المهام" />
-          {todayPlan.tasks.map((task, index) => (
+          <BaraqSectionHeader description={`${visible.length} مهمة`} showThread={false} title="قائمة المهام" />
+          {visible.map((task, index) => (
             <FadeInView delay={index * 60} key={task.id}>
               <StudyTaskListItem
                 actions={
@@ -165,7 +175,7 @@ export const TodayTasksScreen = ({ navigation }: Props) => {
                     isSkipping={isActionPending(task.id, "skip")}
                     onComplete={() => void runAction(task, "complete", "مكتملة")}
                     onReopen={() => void runAction(task, "reopen", "بانتظارك")}
-                    onSkip={() => void runAction(task, "skip", "مؤجلة")}
+                    onSkip={() => void runAction(task, "skip", "متخطّاة")}
                     status={task.status}
                   />
                 }

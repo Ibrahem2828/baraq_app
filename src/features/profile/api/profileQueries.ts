@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
 import type { User, UserUpdateRequest } from "../../auth/types";
 import type { EducationStage, StudentProfile, StudentProfileRequest } from "../types";
@@ -46,7 +47,8 @@ export const useSetupStudentProfileMutation = () => {
   const queryClient = useQueryClient();
   const setStudentProfile = useAuthStore((state) => state.setStudentProfile);
 
-  return useMutation<StudentProfile, NormalizedApiError, StudentProfileRequest>({
+  return useMutation<StudentProfile, NormalizedApiError, StudentProfileRequest, number>({
+    onMutate: () => getSessionGeneration(),
     mutationFn: async (payload) => {
       try {
         return await setupStudentProfileApi(payload);
@@ -54,7 +56,8 @@ export const useSetupStudentProfileMutation = () => {
         throw normalizeApiError(error);
       }
     },
-    onSuccess: (profile) => {
+    onSuccess: (profile, _payload, generation) => {
+      if (generation !== getSessionGeneration()) return;
       setStudentProfile(profile);
       queryClient.setQueryData(profileQueryKeys.studentProfile, profile);
       void queryClient.invalidateQueries({ queryKey: profileQueryKeys.studentProfile });

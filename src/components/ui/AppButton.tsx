@@ -11,7 +11,7 @@ import {
 import { PressableScale } from "../animated";
 import { getDirectionalRow } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
-import { radius, spacing } from "../../theme";
+import { mixColors, radius, spacing } from "../../theme";
 import { AppText } from "./AppText";
 
 type AppButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
@@ -98,7 +98,7 @@ export const AppButton = ({
       backgroundColor: colors.brand.red,
       borderColor: colors.brand.red,
       textColor: colors.text.inverse,
-      pressedBackgroundColor: "#A61F28",
+      pressedBackgroundColor: mixColors(colors.brand.red, "#000000", 0.18),
     },
   };
 
@@ -133,6 +133,7 @@ export const AppButton = ({
     >
       <View
         style={{
+          alignSelf: "stretch",
           flexDirection: getDirectionalRow(),
           alignItems: "center",
           justifyContent: "center",
@@ -142,7 +143,7 @@ export const AppButton = ({
         {loading ? <ActivityIndicator color={resolveColor(palette.textColor)} size="small" /> : leftIcon}
         <AppText
           color={disabled ? colors.text.disabled : palette.textColor}
-          style={textStyle}
+          style={[{ flexShrink: 1, textAlign: "center" }, textStyle]}
           variant="button"
           weight="semiBold"
         >

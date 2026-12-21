@@ -22,7 +22,8 @@ import { spacing } from "../../../theme";
 import { formatMinutes, formatPercentage } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizDetailQuery, useStartQuizAttemptMutation } from "../api/quizzesQueries";
-import type { DifficultyLevel, QuizType } from "../types";
+import { getQuizStartBlockedReason } from "../utils/quizStart";
+import type { DifficultyLevel, QuizStatus, QuizType } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "QuizDetails">;
 
@@ -33,6 +34,13 @@ const difficultyMeta: Record<
   easy: { label: "سهل", tone: "green" },
   medium: { label: "متوسط", tone: "gold" },
   hard: { label: "صعب", tone: "red" },
+};
+
+// The backend sends the status as an English word; the student reads Arabic.
+const quizStatusLabels: Record<QuizStatus, string> = {
+  draft: "مسودة",
+  published: "منشور",
+  archived: "مؤرشف",
 };
 
 const quizTypeMeta: Record<QuizType, { label: string; icon: AppIconName }> = {
@@ -81,6 +89,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
   }
 
   const quiz = quizQuery.data;
+  const startBlockedReason = getQuizStartBlockedReason(quiz);
   const difficulty = difficultyMeta[quiz.difficulty_level];
   const type = quizTypeMeta[quiz.quiz_type];
 
@@ -105,7 +114,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
               label={type.label}
               tone="blue"
             />
-            <AppBadge label={quiz.status} tone="neutral" />
+            <AppBadge label={quizStatusLabels[quiz.status] ?? quiz.status} tone="neutral" />
           </View>
 
           <View style={{ gap: spacing.xs }}>
@@ -162,7 +171,14 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
           </AppText>
         ) : null}
 
+        {startBlockedReason ? (
+          <AppText color="text.secondary" variant="bodySmall">
+            {startBlockedReason}
+          </AppText>
+        ) : null}
+
         <AppButton
+          disabled={startBlockedReason !== null}
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="play-outline" size={18} />}
           loading={startAttemptMutation.isPending}

@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, unwrapPage } from "../../../services/api/responseNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   CreateProjectRequest,
@@ -23,7 +23,7 @@ export const getProjectsApi = async (
 ): Promise<PaginatedResponse<Project>> => {
   const response = await apiClient.get<PaginatedResponse<Project>>(apiRoutes.projects.list, { params });
 
-  return unwrapEnvelope<PaginatedResponse<Project>>(response.data);
+  return unwrapPage<Project>(response.data);
 };
 
 export const createProjectApi = async (payload: CreateProjectRequest): Promise<Project> => {
@@ -70,5 +70,5 @@ export const getProjectActivityApi = async (
     apiRoutes.projects.activity(id),
   );
 
-  return unwrapEnvelope<PaginatedResponse<ProjectActivity> | ProjectActivity[]>(response.data);
+  return unwrapPage<ProjectActivity>(response.data);
 };

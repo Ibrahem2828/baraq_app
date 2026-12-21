@@ -9,12 +9,17 @@ import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
+import { useReviewSession } from "../../summaries/reviewSession";
+import { Conversation } from "../../conversation/Conversation";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Kholasa">;
 
 export const KholasaScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
+  const { saved } = useReviewSession();
+  const rescue = saved.filter(item => item.mark === "difficult");
+  const summaries = Array.from(new Set(rescue.map(item => item.summaryId)));
   const accentColor = colors.characters.kholasa;
 
   return (
@@ -29,19 +34,19 @@ export const KholasaScreen = ({ navigation }: Props) => {
           statusLabel="بحسب المصدر"
           title="لخّص مصدرًا من مكتبتك"
         />
+        <Conversation navigation={navigation} initial="kholasa" />
 
         <AppCard style={{ gap: spacing.md }} variant="muted">
-          <BaraqSectionHeader showThread={false} title="ابدأ من المكتبة" />
-          <AppText color="text.secondary" variant="bodySmall">
-            عند فتح مصدر أو مجموعة، يعرض التطبيق الشخصيات المتاحة والسبب إن لم تكن خدمة التلخيص متاحة.
-          </AppText>
-          <AppButton
-            fullWidth
-            leftIcon={<AppIcon color="text.primary" name="folder-open-outline" size={16} />}
-            onPress={() => navigation.navigate("Sources")}
-            title="اختيار مصدر"
-            variant="secondary"
-          />
+          <BaraqSectionHeader showThread={false} title="إنقاذ الامتحان" />
+          <AppText>البطاقات الصعبة في هذه الجلسة · {rescue.length}</AppText>
+          {summaries.map(summaryId => {
+            const entries = rescue.filter(item => item.summaryId === summaryId);
+            return <AppButton key={summaryId} variant="secondary"
+              title={`ملخّص ${summaryId} · ${entries.length} بطاقات`}
+              onPress={() => navigation.navigate("SummaryDetails", {
+                summaryId, jobId: entries.find(item => item.jobId)?.jobId, rescue: true,
+              })} />;
+          })}
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">

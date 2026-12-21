@@ -5,6 +5,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { HeaderActions } from "../components/layout/HeaderActions";
 import { AppIcon, type AppIconName } from "../components/ui/AppIcon";
+import { isCharacterAvailable } from "../config/featureFlags";
 import { useAppTheme } from "../hooks/useAppTheme";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import { QuizListScreen } from "../features/quizzes/screens/QuizListScreen";
@@ -47,7 +48,7 @@ const tabMeta: Record<
 > = {
   Home: { icon: "home-outline", iconActive: "home", title: "الرئيسية" },
   Plans: { icon: "checkmark-circle-outline", iconActive: "checkmark-circle", title: "خطتي" },
-  Quizzes: { icon: "help-circle-outline", iconActive: "help-circle", title: "فاحص" },
+  Quizzes: { icon: "help-circle-outline", iconActive: "help-circle", title: "اختباراتي" },
   Library: { icon: "library-outline", iconActive: "library", title: "مكتبتي" },
   Account: { icon: "person-circle-outline", iconActive: "person-circle", title: "حسابي" },
 };
@@ -58,6 +59,8 @@ export const MainTabNavigator = () => {
   return (
     <Tab.Navigator
       initialRouteName="Home"
+      // Android Back on any other tab goes to Home first; Back on Home leaves the app (MOB-P01-008).
+      backBehavior="initialRoute"
       screenOptions={({ route }) => {
         const meta = tabMeta[route.name];
 
@@ -84,7 +87,9 @@ export const MainTabNavigator = () => {
     >
       <Tab.Screen component={HomeTab} name="Home" options={{ title: tabMeta.Home.title }} />
       <Tab.Screen component={PlansTab} name="Plans" options={{ title: tabMeta.Plans.title }} />
-      <Tab.Screen component={QuizzesTab} name="Quizzes" options={{ title: tabMeta.Quizzes.title }} />
+      {isCharacterAvailable("fahes") ? (
+        <Tab.Screen component={QuizzesTab} name="Quizzes" options={{ title: tabMeta.Quizzes.title }} />
+      ) : null}
       <Tab.Screen component={LibraryTab} name="Library" options={{ title: tabMeta.Library.title }} />
       <Tab.Screen component={AccountTab} name="Account" options={{ title: tabMeta.Account.title }} />
     </Tab.Navigator>

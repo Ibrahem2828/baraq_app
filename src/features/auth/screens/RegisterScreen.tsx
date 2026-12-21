@@ -13,14 +13,15 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import { AuthStackParamList } from "../../../navigation/types";
 import { radius, spacing, withOpacity } from "../../../theme";
+import { asciiDigits, authFeedback, validPhone } from "../authFeedback";
 import { AuthFormShell } from "../components/AuthFormShell";
 import { useAuthKeyboardHeader } from "../components/useAuthKeyboardHeader";
 
 const registerSchema = z
   .object({
-    full_name: z.string().trim().min(2, "أدخل الاسم الكامل كما سيظهر في الحساب."),
-    email: z.email("أدخل بريدًا إلكترونيًا صالحًا."),
-    phone_number: z.string().trim().optional(),
+    full_name: z.string().trim().min(2, "أدخل الاسم الكامل كما سيظهر في الحساب.").max(255, "الاسم طويل جدًا."),
+    email: z.string().trim().pipe(z.email("أدخل بريدًا إلكترونيًا صالحًا.").max(254, "البريد الإلكتروني طويل جدًا.")),
+    phone_number: z.string().trim().optional().refine(validPhone, "تحقّق من رقم الهاتف أو اتركه فارغًا."),
     password: z.string().min(10, "يجب أن تتكون كلمة المرور من 10 أحرف على الأقل."),
     password_confirm: z.string().min(1, "أعد كتابة كلمة المرور."),
   })
@@ -64,14 +65,12 @@ export const RegisterScreen = ({ navigation }: Props) => {
       await register({
         ...values,
         email,
-        phone_number: values.phone_number?.trim() || undefined,
+        phone_number: asciiDigits(values.phone_number ?? "") || undefined,
       });
       navigation.replace("VerifyEmail", { email });
     } catch (error) {
       const normalized = normalizeApiError(error);
-      setSubmitError(normalized.code === "CONFLICT"
-        ? "يوجد حساب بهذه البيانات. سجّل الدخول أو استعد كلمة المرور."
-        : normalized.code === "VALIDATION" ? "تحقّق من بيانات الحساب ثم حاول مجددًا." : normalized.message);
+      setSubmitError(authFeedback(normalized, "تعذّر إنشاء الحساب. راجع البيانات أو جرّب استعادة كلمة المرور."));
     } finally {
       submitting.current = false;
     }
@@ -93,7 +92,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
             <AppText color="text.secondary" variant="bodySmall">
               لديك حساب بالفعل؟
             </AppText>
-            <Pressable accessibilityRole="button" hitSlop={10} onPress={() => navigation.navigate("Login")}>
+            <Pressable accessibilityRole="button" hitSlop={10} disabled={isLoading} onPress={() => navigation.navigate("Login")}>
               <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
                 تسجيل الدخول
               </AppText>
@@ -129,6 +128,8 @@ export const RegisterScreen = ({ navigation }: Props) => {
               <AppTextInput
                 autoCapitalize="none"
                 autoComplete="email"
+                autoCorrect={false}
+                testID="register-email"
                 error={errors.email?.message}
                 keyboardType="email-address"
                 label="البريد الإلكتروني"
@@ -183,6 +184,10 @@ export const RegisterScreen = ({ navigation }: Props) => {
             name="password_confirm"
             render={({ field: { onBlur, onChange, value } }) => (
               <AppPasswordInput
+                autoComplete="new-password"
+                testID="register-confirm"
+                returnKeyType="done"
+                onSubmitEditing={() => void onSubmit()}
                 error={errors.password_confirm?.message}
                 label="تأكيد كلمة المرور"
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
@@ -215,6 +220,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
           <AppButton
             fullWidth
             loading={isLoading}
+            testID="register-submit"
             onPress={onSubmit}
             title="إنشاء الحساب"
           />

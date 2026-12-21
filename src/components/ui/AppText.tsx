@@ -7,7 +7,6 @@ import {
   FontWeightKey,
   TextVariantName,
   fontFamilies,
-  fontWeights,
   textVariants,
 } from "../../theme";
 
@@ -36,7 +35,6 @@ export const AppText = ({
 }: AppTextProps) => {
   const { resolveColor } = useAppTheme();
   const variantStyle = textVariants[variant];
-  const resolvedWeight = weight ? fontWeights[weight] : variantStyle.fontWeight;
   const resolvedFamily = weight ? fontFamilyByWeight[weight] : variantStyle.fontFamily;
 
   return (
@@ -49,9 +47,14 @@ export const AppText = ({
           writingDirection: getWritingDirection(),
           fontSize: variantStyle.fontSize,
           lineHeight: variantStyle.lineHeight,
-          fontWeight: resolvedWeight,
+          // The weight is carried by the font family (one bundled file per weight); a numeric
+          // fontWeight on top of it makes Android synthesise bold or pick another face.
+          fontWeight: "normal",
           fontFamily: resolvedFamily,
-          letterSpacing: variantStyle.letterSpacing,
+          // Arabic is a joined script: on Android an explicit letterSpacing (even 0) makes React
+          // Native wrap the text in a spacing span, which can mis-measure it and clip the last
+          // word of a content-sized label. Only set it when a variant really needs spacing.
+          ...(variantStyle.letterSpacing ? { letterSpacing: variantStyle.letterSpacing } : null),
         },
         style,
       ]}

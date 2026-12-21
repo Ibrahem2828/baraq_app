@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, unwrapPage } from "../../../services/api/responseNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   AttemptStatus,
@@ -51,7 +51,7 @@ export const getQuizzesApi = async (
     params,
   });
 
-  return unwrapEnvelope<PaginatedResponse<QuizListItem>>(response.data);
+  return unwrapPage<QuizListItem>(response.data);
 };
 
 export const createQuizApi = async (payload: QuizCreateRequest): Promise<QuizDetail> => {
@@ -98,7 +98,7 @@ export const getQuizAttemptsApi = async (
     params,
   });
 
-  return unwrapEnvelope<PaginatedResponse<QuizAttempt>>(response.data);
+  return unwrapPage<QuizAttempt>(response.data);
 };
 
 export const getQuizAttemptDetailApi = async (id: number): Promise<QuizAttemptDetail> => {

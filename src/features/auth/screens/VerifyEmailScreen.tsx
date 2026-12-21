@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
-import React, { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { AppState, Pressable, View } from "react-native";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -15,6 +15,9 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import { radius, spacing, withOpacity } from "../../../theme";
 import { useResendEmailOTPMutation } from "../api/authQueries";
 import { AuthFormShell } from "../components/AuthFormShell";
+import { useAuthKeyboardHeader } from "../components/useAuthKeyboardHeader";
+import { authFeedback } from "../authFeedback";
+import { createCodeGate, normalizeEmailCode, retryDelay, secondsLeft, verificationFeedback } from "../emailCode";
 
 const verifySchema = z.object({
   code: z.string().regex(/^\d{6}$/, "أدخل رمز التحقق المكوّن من 6 أرقام."),
@@ -24,56 +27,79 @@ type VerifyFormValues = z.infer<typeof verifySchema>;
 type Props = NativeStackScreenProps<AuthStackParamList, "VerifyEmail">;
 
 export const VerifyEmailScreen = ({ navigation, route }: Props) => {
+  useAuthKeyboardHeader(navigation);
   const { colors } = useAppTheme();
-  const { error, isLoading, verifyEmail } = useAuth();
+  const { isLoading, verifyEmail } = useAuth();
+  const [runExclusive] = useState(createCodeGate);
   const resendMutation = useResendEmailOTPMutation();
+  const resendAt = useRef(Date.now() + 60000);
   const [cooldown, setCooldown] = useState(60);
+  const waiting = cooldown > 0;
+  const startWait = (seconds?: number) => {
+    const delay = retryDelay(seconds);
+    resendAt.current = Date.now() + delay * 1000;
+    setCooldown(delay);
+  };
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const email = route.params.email.trim().toLowerCase();
-  const visibleError = submitError ?? error?.message;
+  const busy = isLoading || resendMutation.isPending;
   const {
     control,
     handleSubmit,
+    resetField,
     formState: { errors },
   } = useForm<VerifyFormValues>({ defaultValues: { code: "" }, resolver: zodResolver(verifySchema) });
 
   useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setInterval(() => setCooldown((value) => Math.max(0, value - 1)), 1000);
-    return () => clearInterval(timer);
-  }, [cooldown]);
+    if (!waiting) return;
+    const update = () => setCooldown(secondsLeft(resendAt.current, Date.now()));
+    const timer = setInterval(update, 1000);
+    const subscription = AppState.addEventListener("change", state => {
+      if (state === "active") update();
+    });
+    return () => {
+      clearInterval(timer);
+      subscription.remove();
+    };
+  }, [waiting]);
 
-  const onSubmit = handleSubmit(async ({ code }) => {
+  const onSubmit = handleSubmit(({ code }) => runExclusive(async () => {
+    if (busy) return;
+    setNotice(null);
     setSubmitError(null);
     try {
       await verifyEmail({ email, code });
     } catch (unknownError) {
-      setSubmitError(normalizeApiError(unknownError).message);
+      setSubmitError(verificationFeedback(normalizeApiError(unknownError)));
     }
-  });
+  }));
 
-  const onResend = async () => {
+  const onResend = () => runExclusive(async () => {
+    if (busy || waiting || Date.now() < resendAt.current) return;
     setSubmitError(null);
     setNotice(null);
     try {
       await resendMutation.mutateAsync({ email });
-      setNotice("تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.");
-      setCooldown(60);
+      resetField("code");
+      startWait();
+      setNotice("تم قبول طلب إعادة الإرسال. تحقّق من بريدك الإلكتروني.");
     } catch (unknownError) {
       const normalized = normalizeApiError(unknownError);
-      setSubmitError(normalized.message);
-      if (normalized.retryAfterSeconds) setCooldown(normalized.retryAfterSeconds);
+      if (normalized.code === "RATE_LIMIT" || normalized.retryAfterSeconds) {
+        startWait(normalized.retryAfterSeconds);
+      }
+      setSubmitError(authFeedback(normalized, "تعذّر طلب رمز جديد. حاول لاحقًا."));
     }
-  };
+  });
 
   return (
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
         badgeLabel="تأكيد الحساب"
-        description={`أدخل رمز التحقق المكوّن من 6 أرقام الذي أرسلناه إلى ${email}.`}
+        description={`أدخل رمز التحقق المكوّن من 6 أرقام لبريدك \u2066${email}\u2069.`}
         footer={
-          <Pressable onPress={() => navigation.navigate("Login")}>
+          <Pressable accessibilityRole="button" hitSlop={10} disabled={busy} onPress={() => navigation.reset({ index: 0, routes: [{ name: "Login" }] })}>
             <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
               العودة إلى تسجيل الدخول
             </AppText>
@@ -89,30 +115,42 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
             render={({ field: { onBlur, onChange, value } }) => (
               <AppTextInput
                 error={errors.code?.message}
+                autoComplete="one-time-code"
+                autoCorrect={false}
+                returnKeyType="done"
+                onSubmitEditing={() => void onSubmit()}
+                testID="verify-code"
+                inputDirection="ltr"
+                disabled={busy}
                 keyboardType="number-pad"
                 label="رمز التحقق"
                 leftElement={<AppIcon color="text.secondary" name="keypad-outline" size={18} />}
                 maxLength={6}
                 onBlur={onBlur}
-                onChangeText={(text) => onChange(text.replace(/\D/g, ""))}
+                onChangeText={(text) => {
+                  setSubmitError(null);
+                  setNotice(null);
+                  onChange(normalizeEmailCode(text));
+                }}
                 placeholder="000000"
                 value={value}
               />
             )}
           />
 
-          {visibleError ? (
+          {submitError ? (
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm, borderRadius: radius.lg, padding: spacing.md, backgroundColor: withOpacity(colors.semantic.error, 10) }}>
               <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
-              <AppText color="semantic.error" style={{ flex: 1 }} variant="bodySmall">{visibleError}</AppText>
+              <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">{submitError}</AppText>
             </View>
           ) : null}
 
-          {notice ? <AppText color="semantic.success" variant="bodySmall">{notice}</AppText> : null}
+          {notice ? <AppText accessibilityLiveRegion="polite" color="semantic.success" variant="bodySmall">{notice}</AppText> : null}
 
-          <AppButton fullWidth loading={isLoading} onPress={onSubmit} title="تأكيد البريد الإلكتروني" />
+          <AppButton testID="verify-submit" disabled={busy} fullWidth loading={isLoading} onPress={onSubmit} title="تأكيد البريد الإلكتروني" />
           <AppButton
-            disabled={cooldown > 0 || resendMutation.isPending}
+            testID="verify-resend"
+            disabled={waiting || busy}
             fullWidth
             loading={resendMutation.isPending}
             onPress={onResend}

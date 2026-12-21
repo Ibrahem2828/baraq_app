@@ -19,6 +19,7 @@ import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
 import { useSupportTicketsQuery } from "../api/supportQueries";
+import { formatMessageCount, supportCategoryLabel } from "../utils/supportLabels";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SupportTickets">;
 
@@ -118,7 +119,7 @@ export const SupportTicketsScreen = ({ navigation }: Props) => {
                 <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
                   <AppIcon color="text.muted" name="chatbubbles-outline" size={14} />
                   <AppText color="text.secondary" variant="bodySmall">
-                    {item.category} · {item.message_count} رسائل
+                    {supportCategoryLabel(item.category)} · {formatMessageCount(item.message_count)}
                   </AppText>
                 </View>
                 <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>

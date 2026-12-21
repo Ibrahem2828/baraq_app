@@ -42,7 +42,7 @@ export const AccountDeletionScreen = ({ navigation }: Props) => {
   };
 
   return (
-    <AppShell backgroundColor="surface.background" scroll showCharacterBar={false}>
+    <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing.xl }}>
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <AppIcon color="semantic.error" name="warning-outline" size={32} />

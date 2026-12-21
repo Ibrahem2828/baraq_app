@@ -48,6 +48,9 @@ const sections: Section[] = [
   },
 ];
 
+// The owner supplies the publication date with the final legal text; until then no date line is shown.
+const LEGAL_LAST_UPDATED: string | null = null;
+
 export const PrivacyPolicyScreen = () => (
   <AppScreen backgroundColor="surface.background" scroll>
     <View style={{ gap: spacing["2xl"] }}>
@@ -55,9 +58,11 @@ export const PrivacyPolicyScreen = () => (
         <AppText variant="h2" weight="bold">
           سياسة الخصوصية
         </AppText>
-        <AppText color="text.secondary" variant="body">
-          آخر تحديث: [أدخل التاريخ هنا قبل النشر]
-        </AppText>
+        {LEGAL_LAST_UPDATED ? (
+          <AppText color="text.secondary" variant="body">
+            آخر تحديث: {LEGAL_LAST_UPDATED}
+          </AppText>
+        ) : null}
       </View>
 
       {sections.map((section) => (

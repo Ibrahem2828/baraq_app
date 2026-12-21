@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, unwrapPage } from "../../../services/api/responseNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   CollectionUseResponse,
@@ -14,12 +14,13 @@ import type {
   UseWithCharacterRequest,
 } from "../types";
 
-export const getSourceCollections = async (): Promise<PaginatedResponse<StudentSourceCollection>> => {
+export const getSourceCollections = async (params?: { search?: string; page?: number }): Promise<PaginatedResponse<StudentSourceCollection>> => {
   const response = await apiClient.get<PaginatedResponse<StudentSourceCollection>>(
     apiRoutes.studentSourceCollections.list,
+    { params },
   );
 
-  return unwrapEnvelope<PaginatedResponse<StudentSourceCollection>>(response.data);
+  return unwrapPage<StudentSourceCollection>(response.data);
 };
 
 export const createSourceCollection = async (
@@ -64,7 +65,7 @@ export const getSourceCollectionSources = async (
     apiRoutes.studentSourceCollections.sources(id),
   );
 
-  return unwrapEnvelope<PaginatedResponse<StudentSource> | StudentSource[]>(response.data);
+  return unwrapPage<StudentSource>(response.data);
 };
 
 export const getSourceCollectionCapabilities = async (
@@ -89,42 +90,24 @@ export const requestCollectionWithCharacter = async (
   return unwrapEnvelope<CollectionUseResponse>(response.data);
 };
 
-export const requestCollectionWithKhota = async (id: SourceId): Promise<CollectionUseResponse> => {
-  const response = await apiClient.post<CollectionUseResponse>(
-    apiRoutes.studentSourceCollections.useWithKhota(id),
-  );
+// One request shape for every dedicated "use with <character>" endpoint; only the route differs.
+const postCollectionUse = async (route: string): Promise<CollectionUseResponse> => {
+  const response = await apiClient.post<CollectionUseResponse>(route);
 
   return unwrapEnvelope<CollectionUseResponse>(response.data);
 };
 
-export const requestCollectionWithFahes = async (id: SourceId): Promise<CollectionUseResponse> => {
-  const response = await apiClient.post<CollectionUseResponse>(
-    apiRoutes.studentSourceCollections.useWithFahes(id),
-  );
+export const requestCollectionWithKhota = (id: SourceId): Promise<CollectionUseResponse> =>
+  postCollectionUse(apiRoutes.studentSourceCollections.useWithKhota(id));
 
-  return unwrapEnvelope<CollectionUseResponse>(response.data);
-};
+export const requestCollectionWithFahes = (id: SourceId): Promise<CollectionUseResponse> =>
+  postCollectionUse(apiRoutes.studentSourceCollections.useWithFahes(id));
 
-export const requestCollectionWithRasheed = async (id: SourceId): Promise<CollectionUseResponse> => {
-  const response = await apiClient.post<CollectionUseResponse>(
-    apiRoutes.studentSourceCollections.useWithRasheed(id),
-  );
+export const requestCollectionWithRasheed = (id: SourceId): Promise<CollectionUseResponse> =>
+  postCollectionUse(apiRoutes.studentSourceCollections.useWithRasheed(id));
 
-  return unwrapEnvelope<CollectionUseResponse>(response.data);
-};
+export const requestCollectionWithKholasa = (id: SourceId): Promise<CollectionUseResponse> =>
+  postCollectionUse(apiRoutes.studentSourceCollections.useWithKholasa(id));
 
-export const requestCollectionWithKholasa = async (id: SourceId): Promise<CollectionUseResponse> => {
-  const response = await apiClient.post<CollectionUseResponse>(
-    apiRoutes.studentSourceCollections.useWithKholasa(id),
-  );
-
-  return unwrapEnvelope<CollectionUseResponse>(response.data);
-};
-
-export const requestCollectionWithSada = async (id: SourceId): Promise<CollectionUseResponse> => {
-  const response = await apiClient.post<CollectionUseResponse>(
-    apiRoutes.studentSourceCollections.useWithSada(id),
-  );
-
-  return unwrapEnvelope<CollectionUseResponse>(response.data);
-};
+export const requestCollectionWithSada = (id: SourceId): Promise<CollectionUseResponse> =>
+  postCollectionUse(apiRoutes.studentSourceCollections.useWithSada(id));

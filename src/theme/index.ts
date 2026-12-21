@@ -1,3 +1,4 @@
+import { controls } from "./controls";
 import { colors } from "./colors";
 import { motionDurations, motionEasing, motionPresets } from "./motion";
 import { radius } from "./radius";
@@ -7,6 +8,8 @@ import { appThemes } from "./themes";
 import { typography } from "./typography";
 
 export * from "./colors";
+export * from "./contrast";
+export { controls, progressFraction, readableInk } from "./controls";
 export * from "./motion";
 export * from "./radius";
 export * from "./shadows";
@@ -16,6 +19,7 @@ export * from "./typography";
 
 export const theme = {
   appThemes,
+  controls,
   colors,
   motion: {
     durations: motionDurations,

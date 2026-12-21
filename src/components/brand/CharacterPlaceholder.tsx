@@ -3,7 +3,8 @@ import { Image, ImageSourcePropType, StyleProp, View, ViewStyle } from "react-na
 
 import { assets } from "../../assets/assets";
 import { CHARACTERS, CharacterKey } from "../../config/constants";
-import { colors, radius, spacing } from "../../theme";
+import { useAppTheme } from "../../hooks/useAppTheme";
+import { radius, spacing, withOpacity } from "../../theme";
 import { AppBadge, AppCard, AppText } from "../ui";
 
 type CharacterPlaceholderProps = {
@@ -16,14 +17,6 @@ type CharacterPlaceholderProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const softToneMap: Record<CharacterKey, string> = {
-  khota: "#FFF0F1",
-  fahes: "#EAF4FF",
-  kholasa: "#FFF0F7",
-  rasheed: "#EDF9F1",
-  sada: "#F3EEFF",
-};
-
 export const CharacterPlaceholder = ({
   accentColor,
   characterKey = "khota",
@@ -33,6 +26,7 @@ export const CharacterPlaceholder = ({
   subtitle,
   title,
 }: CharacterPlaceholderProps) => {
+  const { colors } = useAppTheme();
   const characterMeta = CHARACTERS[characterKey];
   const resolvedAccent =
     accentColor ??
@@ -48,7 +42,7 @@ export const CharacterPlaceholder = ({
         {
           gap: spacing.lg,
           borderColor: resolvedAccent,
-          backgroundColor: softToneMap[characterKey],
+          backgroundColor: withOpacity(resolvedAccent, 10),
         },
         style,
       ]}

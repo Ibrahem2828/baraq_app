@@ -94,10 +94,7 @@ export const SupportTicketCreateScreen = ({ navigation }: Props) => {
             title="إرسال التذكرة"
           />
 
-          {localError ? <AppErrorState compact description={localError} title="تحقق من التذكرة" /> : null}
-          {createTicket.isError ? (
-            <AppErrorState compact description={createTicket.error.message} title="تعذر إرسال التذكرة" />
-          ) : null}
+          {localError ? <AppErrorState compact description={localError} title="تعذر إرسال التذكرة" /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </AppShell>

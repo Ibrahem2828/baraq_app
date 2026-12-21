@@ -28,7 +28,7 @@ type StudyPlanStatusBadgeProps = {
 };
 
 export const StudyPlanStatusBadge = ({ status }: StudyPlanStatusBadgeProps) => {
-  const meta = statusMeta[status];
+  const meta = statusMeta[status] ?? { label: status, tone: "neutral" as const, icon: "ellipse-outline" as const, iconColor: "text.secondary" };
 
   return (
     <AppBadge

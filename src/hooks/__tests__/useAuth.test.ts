@@ -42,10 +42,12 @@ jest.mock("../../services/api/apiClient", () => ({
   getPendingRefreshRotation: () => null,
 }));
 
+let mockGeneration = 0;
 const mockClearLocalSession = jest.fn();
 jest.mock("../../services/auth/sessionCleanup", () => ({
   clearLocalSession: (...args: unknown[]) => mockClearLocalSession(...args),
-  bumpSessionGeneration: jest.fn(),
+  bumpSessionGeneration: () => ++mockGeneration,
+  getSessionGeneration: () => mockGeneration,
 }));
 
 import { useAuth } from "../useAuth";
@@ -124,6 +126,47 @@ describe("useAuth", () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     await waitFor(() => expect(result.current.error).not.toBeNull());
     expect(result.current.error?.code).toBe("UNAUTHORIZED");
+  });
+
+  it("still clears local state if the refresh token cannot be read", async () => {
+    mockGetRefreshToken.mockRejectedValueOnce(new Error("storage unavailable"));
+    useAppStore.setState({ hasCompletedSubjectsSelection: true });
+    const { result } = renderHook(() => useAuth());
+    await act(async () => { await result.current.logout(); });
+    expect(mockClearLocalSession).toHaveBeenCalledTimes(1);
+    expect(mockLogoutApi).not.toHaveBeenCalled();
+    expect(useAppStore.getState().hasCompletedSubjectsSelection).toBe(false);
+  });
+
+  it("resets academic flags even when local deletion rejects", async () => {
+    mockGetRefreshToken.mockResolvedValueOnce(null);
+    mockClearLocalSession.mockRejectedValueOnce(new Error("storage unavailable"));
+    useAppStore.setState({ hasCompletedSubjectsSelection: true, hasBypassedProfileSetupPlaceholder: true });
+    const { result } = renderHook(() => useAuth());
+    await act(async () => { await expect(result.current.logout()).rejects.toThrow("storage unavailable"); });
+    expect(useAppStore.getState().hasCompletedSubjectsSelection).toBe(false);
+    expect(useAppStore.getState().hasBypassedProfileSetupPlaceholder).toBe(false);
+  });
+
+  it("ignores a late restore after session invalidation", async () => {
+    mockGetTokens.mockResolvedValueOnce({ accessToken: "a", refreshToken: "r" });
+    mockGetCurrentUserApi.mockImplementationOnce(async () => { mockGeneration += 1; return user; });
+    const { result } = renderHook(() => useAuth());
+    await act(async () => { expect(await result.current.restoreSession()).toBe(false); });
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(mockGetStudentProfileApi).not.toHaveBeenCalled();
+  });
+
+  it.each(["incorrect", "expired", "offline"])("never stores tokens after %s OTP rejection", async reason => {
+    mockVerifyEmailMutateAsync.mockRejectedValueOnce({
+      code: reason === "offline" ? "NETWORK" : "VALIDATION", message: reason,
+    });
+    const { result } = renderHook(() => useAuth());
+    await act(async () => {
+      await expect(result.current.verifyEmail({ email: "student@example.invalid", code: "012345" })).rejects.toBeTruthy();
+    });
+    expect(mockSaveTokens).not.toHaveBeenCalled();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
   });
 
   it("clears the local session even when the server logout call fails", async () => {

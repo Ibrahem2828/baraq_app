@@ -18,7 +18,7 @@ const statusMap: Record<TaskStatus, { label: string; tone: React.ComponentProps<
   pending: { label: "قيد الانتظار", tone: "warning" },
   in_progress: { label: "قيد التنفيذ", tone: "info" },
   completed: { label: "مكتملة", tone: "success" },
-  skipped: { label: "مؤجلة", tone: "neutral" },
+  skipped: { label: "متخطاة", tone: "neutral" },
 };
 
 export const TaskMiniCard = ({

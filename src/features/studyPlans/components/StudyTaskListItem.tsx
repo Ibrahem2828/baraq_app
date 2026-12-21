@@ -20,7 +20,7 @@ const statusMeta: Record<
   pending: { label: "بانتظارك", tone: "warning" },
   in_progress: { label: "قيد التنفيذ", tone: "info" },
   completed: { label: "مكتملة", tone: "success" },
-  skipped: { label: "مؤجلة", tone: "neutral" },
+  skipped: { label: "متخطاة", tone: "neutral" },
 };
 
 const priorityMeta: Record<

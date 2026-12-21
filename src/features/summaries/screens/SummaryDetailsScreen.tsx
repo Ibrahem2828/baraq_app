@@ -1,12 +1,12 @@
+import { SaveOffline, useRemoveDeniedCopy } from "../../studyPlans/local/OfflineShelf";
 import React, { useState } from "react";
-import { ScrollView, Share, View } from "react-native";
+import { Alert, ScrollView, Share, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
 import {
-  AppBadge,
   AppButton,
   AppCard,
   AppErrorState,
@@ -18,12 +18,43 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
+import { useQuery } from "@tanstack/react-query";
+import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
+import { useAuthStore } from "../../../store/authStore";
+import { getAIJob, listAIJobs } from "../../aiJobs/api/aiJobsApi";
+import { linkedResult, positive, studyContent, uuid } from "../../conversation/content";
+import { useSourceCollectionSourcesQuery } from "../../sources/api/sourceCollectionsQueries";
+import { getCollectionSources } from "../../sources/utils/sourceFormatters";
+import { StudyDeck } from "../StudyDeck";
 import { useSummaryQuery } from "../api/summariesQueries";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SummaryDetails">;
 
 export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
-  const query = useSummaryQuery(route.params.summaryId);
+  const { summaryId, jobId, rescue } = route.params;
+  const query = useSummaryQuery(summaryId);
+  useRemoveDeniedCopy(summaryId, query.error?.status);
+  const user = useAuthStore(state => state.isAuthenticated ? state.user?.id : undefined);
+  const generation = getSessionGeneration();
+  const valid = !!user && !!positive(summaryId) && query.isSuccess && positive(query.data?.id) === summaryId;
+  const members = useSourceCollectionSourcesQuery(valid ? positive(query.data?.collection) : undefined);
+  // The Summary resource can omit flashcards. Read a verified completed job, never create one.
+  const result = useQuery({
+    queryKey: ["summaries", "cards", user, generation, summaryId, jobId],
+    enabled: valid,
+    retry: false,
+    queryFn: async () => {
+      let id = jobId;
+      if (!id) {
+        const rows = await listAIJobs({ page: "1", page_size: "20", ordering: "-created_at" });
+        id = Array.isArray(rows) ? rows.find(job => linkedResult(job, summaryId))?.public_id : undefined;
+      }
+      if (!uuid(id) || generation !== getSessionGeneration()) return null;
+      const job = await getAIJob(id);
+      if (generation !== getSessionGeneration() || !linkedResult(job, summaryId) || job.public_id !== id) return null;
+      return { id, payload: job.result_payload };
+    },
+  });
   const [notice, setNotice] = useState<string | null>(null);
 
   if (query.isLoading) {
@@ -46,136 +77,96 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
     );
   }
 
-  if (query.isError || !query.data) {
+  if (!valid || !query.data) {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={query.error?.message ?? "تعذر تحميل الملخص."}
+          description="تعذّر التحقق من هذا الملخّص."
           imageSource={assets.empty.apiError}
-          onAction={() => void query.refetch()}
+          onAction={() => user && positive(summaryId) ? void query.refetch() : navigation.goBack()}
           title="تعذر تحميل الملخص"
         />
       </AppShell>
     );
   }
 
-  const summary = query.data;
-  const text = summary.detailed_summary || summary.short_summary;
-  const isReady = summary.quality_score !== null;
-  const sourceId = summary.source;
-
+  const content = studyContent(query.data, result.isSuccess ? result.data?.payload : undefined,
+    members.isSuccess ? getCollectionSources(members.data) : []);
+  const { title, source, collection, score, body, points, terms, references, cards, questions } = content;
+  const current = () => generation === getSessionGeneration() && user === useAuthStore.getState().user?.id && navigation.isFocused();
   const copy = async () => {
-    await Clipboard.setStringAsync(text);
-    setNotice("تم نسخ النص.");
+    if (!current() || !body) return;
+    try {
+      const done = await Clipboard.setStringAsync(body);
+      setNotice(done ? "تم نسخ النص." : "تعذّر النسخ.");
+    } catch { setNotice("تعذّر النسخ."); }
   };
-
-  const share = async () => {
-    await Share.share({ title: summary.title, message: text });
+  const share = () => Alert.alert("مشاركة الملخّص", "ستشارك عنوان الملخّص ونصه خارج برّاق. تأكّد من خلوهما من معلومات خاصة.", [
+    { text: "إلغاء", style: "cancel" },
+    { text: "متابعة", onPress: () => {
+      if (current() && body) void Share.share({ title, message: ["برّاق · خلاصة", title, body].join("\n\n") })
+        .catch(() => setNotice("تعذّرت المشاركة."));
+    } },
+  ]);
+  const plan = () => {
+    if (source) navigation.navigate("SourceUse", { sourceId: source, assistant: "khota", summaryId });
+    else if (collection) navigation.navigate("CollectionUse", { collectionId: collection, assistant: "khota", summaryId });
+    else navigation.navigate("Khota");
   };
-
+  const link = (id: number, page?: number) => <AppButton variant="ghost" size="sm"
+    title={page ? "عرض المصدر · ص " + page : "عرض المصدر"}
+    onPress={() => navigation.navigate("SourceDetails", { sourceId: id })} />;
   return (
     <AppShell backgroundColor="surface.background">
       <ScrollView contentContainerStyle={{ gap: spacing.lg }}>
-        <View style={{ gap: spacing.sm }}>
-          <View
-            style={{
-              alignItems: "center",
-              flexDirection: getDirectionalRow(),
-              gap: spacing.sm,
-              justifyContent: "space-between",
-            }}
-          >
-            <AppText style={{ flex: 1 }} variant="h2" weight="bold">
-              {summary.title}
-            </AppText>
-            <AppBadge
-              icon={
-                <AppIcon
-                  color={isReady ? "semantic.success" : "brand.gold"}
-                  name={isReady ? "checkmark-circle" : "time-outline"}
-                  size={12}
-                />
-              }
-              label={isReady ? "جاهز" : "قيد المعالجة"}
-              tone={isReady ? "green" : "gold"}
-            />
-          </View>
-
-          {sourceId ? (
-            <AppButton
-              leftIcon={<AppIcon color="brand.primary" name="document-attach-outline" size={16} />}
-              onPress={() => navigation.navigate("SourceDetails", { sourceId })}
-              size="sm"
-              style={{ alignSelf: "flex-start" }}
-              title="عرض المصدر"
-              variant="ghost"
-            />
-          ) : null}
-
-          {isReady ? (
-            <AppProgressBar
-              label={`جودة الملخص · ${summary.quality_score}%`}
-              progress={(summary.quality_score ?? 0) / 100}
-              tone="blue"
-            />
-          ) : null}
-        </View>
-
-        <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm }}>
-          <AppButton
-            leftIcon={<AppIcon color="text.secondary" name="copy-outline" size={16} />}
-            onPress={() => void copy()}
-            title="نسخ"
-            variant="secondary"
-          />
-          <AppButton
-            leftIcon={<AppIcon color="text.secondary" name="share-social-outline" size={16} />}
-            onPress={() => void share()}
-            title="مشاركة"
-            variant="ghost"
-          />
-        </View>
-        {notice ? <AppText color="brand.primary" variant="caption">{notice}</AppText> : null}
-
+        <AppText variant="h2" weight="bold">{title}</AppText>
+        {source ? link(source) : null}
+        {collection ? <AppButton title="عرض المجلد" variant="ghost"
+          onPress={() => navigation.navigate("CollectionDetails", { collectionId: collection })} /> : null}
+        {score !== null ? <AppProgressBar label={"جودة الملخّص · " + score + "%"} progress={score / 100} tone="blue" /> : null}
         <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
-            <AppIcon color="brand.blue" name="document-text-outline" size={16} />
-            <AppText variant="title" weight="bold">
-              النص
-            </AppText>
-          </View>
-          <AppText selectable variant="body">
-            {text}
-          </AppText>
+          <BaraqSectionHeader showThread={false} title="الملخّص الدراسي" />
+          <AppText selectable>{body || "لا يوجد نص ملخّص محفوظ."}</AppText>
+          {body ? <>
+            <AppButton title="نسخ" variant="secondary" onPress={() => void copy()} />
+            <AppButton title="مشاركة" variant="ghost" onPress={share} />
+          </> : null}
+          {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
         </AppCard>
-
-        {summary.key_points.length ? (
-          <AppCard style={{ gap: spacing.sm }} variant="default">
-            <BaraqSectionHeader showThread={false} title="النقاط الأساسية" />
-            {summary.key_points.map((point, index) => (
-              <View
-                key={`${index}-${point}`}
-                style={{ alignItems: "flex-start", flexDirection: getDirectionalRow(), gap: spacing.xs }}
-              >
-                <AppIcon color="brand.gold" name="sparkles-outline" size={14} style={{ marginTop: 2 }} />
-                <AppText color="text.secondary" style={{ flex: 1 }} variant="bodySmall">
-                  {point}
-                </AppText>
-              </View>
-            ))}
-          </AppCard>
-        ) : null}
-
-        {summary.important_terms.length ? (
-          <AppCard style={{ gap: spacing.sm }} variant="default">
-            <BaraqSectionHeader showThread={false} title="المصطلحات المهمة" />
-            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.xs }}>
-              {summary.important_terms.map((term, index) => (
-                <AppBadge key={`${index}-${term}`} label={term} tone="purple" />
-              ))}
-            </View>
-          </AppCard>
-        ) : null}
+        {points.length ? <AppCard style={{ gap: spacing.md }}>
+          <BaraqSectionHeader showThread={false} title="النقاط الأساسية" />
+          {points.map((point, i) => <View key={i} style={{ gap: spacing.xs }}>
+            <AppText selectable>{point.text}</AppText>
+            {point.linked ? link(point.linked, point.page) : null}
+          </View>)}
+        </AppCard> : null}
+        {references.length ? <AppCard style={{ gap: spacing.md }}>
+          <BaraqSectionHeader showThread={false} title="مراجع الملخّص" />
+          {references.map((ref, i) => <View key={i}>
+            <AppText>{ref.label}{ref.page ? " · ص " + ref.page : ""}</AppText>
+            {ref.linked ? link(ref.linked) : null}
+          </View>)}
+        </AppCard> : null}
+        {terms.length ? <AppCard style={{ gap: spacing.md }}>
+          <BaraqSectionHeader showThread={false} title="المصطلحات المهمة" />
+          {terms.map((term, i) => <View key={i}>
+            <AppText weight="bold" selectable>{term.label}</AppText>
+            {term.detail ? <AppText selectable>{term.detail}</AppText> : null}
+          </View>)}
+        </AppCard> : null}
+        {result.isLoading ? <AppText>جارٍ جلب البطاقات المحفوظة…</AppText> :
+          <StudyDeck key={[user, generation, summaryId, rescue].join("/")} summaryId={summaryId}
+            cards={cards} jobId={result.data?.id} rescue={rescue} />}
+        {cards.length ? <SaveOffline data={{ kind: "cards", id: summaryId, title,
+          cards: cards.map(({ front, back }) => ({ front, back })) }} /> : null}
+        {result.isError ? <AppButton title="إعادة تحميل البطاقات" onPress={() => void result.refetch()} /> : null}
+        {!jobId && result.isSuccess && !result.data ? <AppText>للبطاقات الأقدم، افتح النتيجة من سجلّ خلاصة.</AppText> : null}
+        {questions.length ? <AppCard style={{ gap: spacing.sm }}>
+          <BaraqSectionHeader showThread={false} title="أسئلة للمراجعة الذاتية" />
+          {questions.map((question, i) => <AppText key={i} selectable>{question}</AppText>)}
+        </AppCard> : null}
+        <AppButton leftIcon={<AppIcon name="calendar-outline" size={18} color="text.inverse" />}
+          title="متابعة الدراسة مع خُطى" onPress={plan} />
       </ScrollView>
     </AppShell>
   );

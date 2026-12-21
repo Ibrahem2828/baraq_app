@@ -1,0 +1,80 @@
+# Disposable offline QA emulator only, with a signed-out clean install and no autofill.
+appId: ${QA_APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      text: "تخطي|مرحبًا بعودتك|تسجيل الدخول"
+    timeout: 30000
+- runFlow:
+    when:
+      visible:
+        id: "welcome-skip"
+    commands:
+      - tapOn:
+          id: "welcome-skip"
+- scrollUntilVisible:
+    element:
+      id: "login-submit"
+    direction: DOWN
+- tapOn:
+    id: "login-submit"
+- scrollUntilVisible:
+    element:
+      text: "أدخل بريدًا إلكترونيًا صالحًا."
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: "open-register"
+    direction: DOWN
+- tapOn:
+    id: "open-register"
+- scrollUntilVisible:
+    element:
+      id: "register-confirm"
+    direction: DOWN
+- tapOn:
+    id: "register-confirm"
+- assertVisible:
+    id: "register-confirm"
+- scrollUntilVisible:
+    element:
+      id: "register-submit"
+    direction: DOWN
+- tapOn:
+    id: "register-submit"
+- assertVisible:
+    text: "أعد كتابة كلمة المرور."
+- hideKeyboard
+- back
+- scrollUntilVisible:
+    element:
+      id: "open-recovery"
+    direction: UP
+- tapOn:
+    id: "open-recovery"
+- scrollUntilVisible:
+    element:
+      id: "recovery-email"
+    direction: DOWN
+- tapOn:
+    id: "recovery-email"
+- inputText: "invalid"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "recovery-submit"
+    direction: DOWN
+- tapOn:
+    id: "recovery-submit"
+- scrollUntilVisible:
+    element:
+      text: "أدخل بريدًا إلكترونيًا صالحًا."
+    direction: UP
+- back
+- scrollUntilVisible:
+    element:
+      id: "login-email"
+    direction: UP
+- assertVisible:
+    id: "login-email"

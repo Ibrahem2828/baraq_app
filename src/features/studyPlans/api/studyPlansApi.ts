@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, unwrapPage } from "../../../services/api/responseNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   DifficultyLevel,
@@ -41,7 +41,7 @@ export const getStudyPlansApi = async (
     { params },
   );
 
-  return unwrapEnvelope<PaginatedResponse<StudyPlanListItem>>(response.data);
+  return unwrapPage<StudyPlanListItem>(response.data);
 };
 
 export const createStudyPlanApi = async (
@@ -80,7 +80,7 @@ export const getStudyPlanTasksApi = async (
     { params },
   );
 
-  return unwrapEnvelope<PaginatedResponse<StudyTask>>(response.data);
+  return unwrapPage<StudyTask>(response.data);
 };
 
 export const getTodayPlanApi = async (): Promise<TodayPlan> => {

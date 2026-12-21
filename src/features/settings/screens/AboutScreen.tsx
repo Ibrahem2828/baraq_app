@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 
 import { AppCard, AppScreen, AppText } from "../../../components/ui";
+import { appBuildNumber, appVersion, formatAppVersion } from "../../../config/appInfo";
 import { spacing } from "../../../theme";
 
 export const AboutScreen = () => (
@@ -17,8 +18,9 @@ export const AboutScreen = () => (
       </View>
 
       <AppCard style={{ gap: spacing.sm }} variant="elevated">
+        <AppText variant="title" weight="bold">{formatAppVersion(appVersion, appBuildNumber)}</AppText>
         <AppText color="text.secondary" variant="bodySmall">
-          هذه نسخة MVP Beta داخلية. سيتم توسيع المحتوى القانوني والتعريفي لاحقًا.
+          للدعم أو للإبلاغ عن مشكلة، استخدم «الدعم الفني» من صفحة حسابي.
         </AppText>
       </AppCard>
     </View>

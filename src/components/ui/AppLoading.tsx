@@ -1,6 +1,7 @@
 import React from "react";
 import { ActivityIndicator, ActivityIndicatorProps, StyleProp, View, ViewStyle } from "react-native";
 
+import { BaraqAnimatedPresence } from "../../design/motion";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { spacing } from "../../theme";
 import { AppText } from "./AppText";
@@ -19,7 +20,12 @@ export const AppLoading = ({
   const { colors } = useAppTheme();
 
   return (
+    // Short delay: loads that finish in a blink never flash a spinner.
+    <BaraqAnimatedPresence delay={120}>
     <View
+      accessibilityLabel={label || "جارٍ التحميل"}
+      accessibilityRole="progressbar"
+      accessibilityState={{ busy: true }}
       style={[
         {
           alignItems: "center",
@@ -32,5 +38,6 @@ export const AppLoading = ({
       <ActivityIndicator color={colors.brand.primary} size={size} />
       {label ? <AppText color="text.secondary" variant="bodySmall">{label}</AppText> : null}
     </View>
+    </BaraqAnimatedPresence>
   );
 };

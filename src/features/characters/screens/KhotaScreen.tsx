@@ -1,3 +1,4 @@
+import { OfflineShelf } from "../../studyPlans/local/OfflineShelf";
 import React from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -18,6 +19,7 @@ import { spacing } from "../../../theme";
 import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/studyPlansQueries";
 import { StudyPlanCard, TodaySummaryCard } from "../../studyPlans/components";
 import { CharacterActionCard } from "../components/CharacterActionCard";
+import { Conversation } from "../../conversation/Conversation";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Khota">;
@@ -43,6 +45,8 @@ export const KhotaScreen = ({ navigation }: Props) => {
           statusLabel="متاح"
           title="ابدأ من يومك الدراسي"
         />
+        <OfflineShelf />
+        <Conversation navigation={navigation} initial="khota" />
 
         <View style={{ gap: spacing.md }}>
           <FadeInView delay={0}>

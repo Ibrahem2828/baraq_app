@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { RefreshControl, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
@@ -8,22 +8,23 @@ import { AppShell } from "../../../components/layout";
 import { FadeInView } from "../../../components/animated";
 import {
   AppButton,
+  AppCard,
   AppChip,
   AppEmptyState,
   AppErrorState,
   AppIcon,
+  AppListRow,
   AppLoading,
-  AppText,
+  AppProgressBar,
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
-import { useStudyPlansQuery } from "../api/studyPlansQueries";
+import { useStudyPlansQuery, useTodayPlanQuery } from "../api/studyPlansQueries";
 import { StudyPlanCard } from "../components";
 import type { StudyPlanStatus } from "../types";
+import { describeToday } from "../utils/todaySummary";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
@@ -38,7 +39,6 @@ const statusFilters: { label: string; value: StatusFilter }[] = [
 ];
 
 export const StudyPlansScreen = ({ navigation }: Props) => {
-  const { colors } = useAppTheme();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
 
@@ -53,6 +53,8 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
   );
 
   const studyPlansQuery = useStudyPlansQuery(filters);
+  const todayQuery = useTodayPlanQuery();
+  const today = todayQuery.data?.summary;
   const plans = studyPlansQuery.data?.results ?? [];
   const hasFilters = Boolean(search.trim()) || status !== "all";
 
@@ -65,56 +67,55 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
       scroll
     >
       <View style={{ gap: spacing["2xl"] }}>
-        <CharacterHeroCard
-          accentColor={colors.characters.khota}
-          description="تابع خططك الحالية وأنشئ خطة جديدة بحسب موادك المختارة."
-          imageSource={assets.characters.khota.full}
-          name="خُطى"
-          role="تنظيم اليوم والخطط"
-          statusLabel="متاح"
-          title="خططك الدراسية"
-        />
+        {/* Today comes first: it is what the student acts on; the list is below. */}
+        <AppCard style={{ gap: spacing.sm }} variant="elevated">
+          <AppListRow
+            description={describeToday(today)}
+            icon="today-outline"
+            iconColor="brand.primary"
+            label="اليوم"
+            onPress={() => navigation.navigate("TodayTasks")}
+          />
+          {today && today.total_tasks > 0 ? (
+            <AppProgressBar progress={today.completed_tasks / today.total_tasks} tone="green" />
+          ) : null}
+        </AppCard>
 
-        <AppButton
-          fullWidth
-          leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
-          onPress={() => navigation.navigate("StudyPlanCreate")}
-          title="إنشاء خطة جديدة"
-        />
+        <View style={{ flexDirection: getDirectionalRow(), gap: spacing.md }}>
+          <AppButton
+            leftIcon={<AppIcon color="text.primary" name="calendar-outline" size={18} />}
+            onPress={() => navigation.navigate("WeekPlan")}
+            style={{ flex: 1 }}
+            title="الأسبوع"
+            variant="secondary"
+          />
+          <AppButton
+            leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
+            onPress={() => navigation.navigate("AITaskForm", { character: "khota" })}
+            style={{ flex: 1 }}
+            title="خطة جديدة"
+          />
+        </View>
 
         <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader showThread={false} title="تصفية الخطط" />
           <AppTextInput
-            label="بحث"
             leftElement={<AppIcon color="text.muted" name="search-outline" size={18} />}
             onChangeText={setSearch}
             placeholder="ابحث بعنوان الخطة أو المادة"
             value={search}
           />
-          <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-            {statusFilters.map((filter) => (
-              <AppChip
-                key={filter.value}
-                label={filter.label}
-                onPress={() => setStatus(filter.value)}
-                selected={status === filter.value}
-              />
-            ))}
-          </View>
-        </View>
-
-        <View style={{ gap: spacing.sm }}>
-          <AppText color="text.secondary" variant="bodySmall">
-            البحث الحالي: {search.trim() || "بدون بحث"}
-          </AppText>
-          <AppButton
-            fullWidth
-            leftIcon={<AppIcon color="brand.primary" name="close-circle-outline" size={16} />}
-            onPress={() => setSearch("")}
-            size="sm"
-            title="مسح البحث"
-            variant="ghost"
-          />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm }}>
+              {statusFilters.map((filter) => (
+                <AppChip
+                  key={filter.value}
+                  label={filter.label}
+                  onPress={() => setStatus(filter.value)}
+                  selected={status === filter.value}
+                />
+              ))}
+            </View>
+          </ScrollView>
         </View>
 
         {studyPlansQuery.isLoading ? (
@@ -135,14 +136,14 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
                 : "ابدأ بخطة خفيفة لمادة واحدة، ثم وسّعها لاحقًا."
             }
             imageSource={hasFilters ? assets.empty.noResults : assets.empty.studyPlans}
-            onAction={hasFilters ? undefined : () => navigation.navigate("StudyPlanCreate")}
+            onAction={hasFilters ? undefined : () => navigation.navigate("AITaskForm", { character: "khota" })}
             secondaryActionLabel={hasFilters ? "مسح البحث" : undefined}
             onSecondaryAction={hasFilters ? () => setSearch("") : undefined}
             title={hasFilters ? "لا توجد نتائج مطابقة" : "لا توجد خطط دراسية بعد"}
           />
         ) : (
           <View style={{ gap: spacing.md }}>
-            <BaraqSectionHeader description={`${plans.length} خطة`} showThread={false} title="خططي الدراسية" />
+            <BaraqSectionHeader description={`${plans.length} خطة`} showThread={false} title="خططي" />
             {plans.map((plan, index) => (
               <FadeInView delay={index * 60} key={plan.id}>
                 <StudyPlanCard

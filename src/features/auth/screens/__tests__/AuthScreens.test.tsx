@@ -21,10 +21,10 @@ it("prevents duplicate sign-in requests and keeps the entered values on failure"
   fireEvent.press(screen.getByRole("button", { name: "تسجيل الدخول" }));
   await waitFor(() => expect(mockLogin).toHaveBeenCalledTimes(1));
   await act(async () => fail({ code: "NETWORK", message: "تحقّق من الشبكة ثم أعد المحاولة." }));
-  await waitFor(() => expect(screen.getByText("تحقّق من الشبكة ثم أعد المحاولة.")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("تعذّر الاتصال. تحقّق من الإنترنت ثم أعد المحاولة.")).toBeTruthy());
   expect(screen.getByLabelText("البريد الإلكتروني").props.value).toBe("qa@example.test");
   fireEvent.changeText(screen.getByLabelText("البريد الإلكتروني"), "new@example.test");
-  expect(screen.queryByText("تحقّق من الشبكة ثم أعد المحاولة.")).toBeNull();
+  expect(screen.queryByText("تعذّر الاتصال. تحقّق من الإنترنت ثم أعد المحاولة.")).toBeNull();
 });
 
 it("explains an existing account and permits another registration attempt", async () => {
@@ -35,7 +35,7 @@ it("explains an existing account and permits another registration attempt", asyn
   fireEvent.changeText(screen.getByLabelText("كلمة المرور"), "LocalTest123");
   fireEvent.changeText(screen.getByLabelText("تأكيد كلمة المرور"), "LocalTest123");
   fireEvent.press(screen.getByRole("button", { name: "إنشاء الحساب" }));
-  await waitFor(() => expect(screen.getByText("يوجد حساب بهذه البيانات. سجّل الدخول أو استعد كلمة المرور.")).toBeTruthy());
+  await waitFor(() => expect(screen.getByText("تعذّر إنشاء الحساب. راجع البيانات أو جرّب استعادة كلمة المرور.")).toBeTruthy());
   fireEvent.press(screen.getByRole("button", { name: "إنشاء الحساب" }));
   await waitFor(() => expect(mockRegister).toHaveBeenCalledTimes(2));
 });

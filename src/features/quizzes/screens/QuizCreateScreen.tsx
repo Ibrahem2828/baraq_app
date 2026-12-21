@@ -2,129 +2,47 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, View } from "react-native";
-import { z } from "zod";
+import { View } from "react-native";
 
 import { assets } from "../../../assets/assets";
-import { AppSelectField, AppTextInput } from "../../../components/forms";
+import { AppSelectField, ChipChoiceField, ControlledTextInput } from "../../../components/forms";
 import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppCard,
-  AppChip,
   AppEmptyState,
   AppErrorState,
   AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
-import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
-import { radius, spacing } from "../../../theme";
+import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
+import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
-import type { UserSubject } from "../../subjects/types";
+import { SubjectPickerList } from "../../subjects/components/SubjectPickerList";
 import { useCreateQuizMutation } from "../api/quizzesQueries";
-import type {
-  DifficultyLevel,
-  GenerationType,
-  QuestionType,
-  QuizCreateRequest,
-  QuizType,
-} from "../types";
+import {
+  buildPayload,
+  difficultyOptions,
+  getSubjectLabel,
+  questionTypeOptions,
+  quizCreateSchema,
+  quizTypeOptions,
+  type QuizCreateFormValues,
+} from "../forms/quizCreateForm";
+import type { QuestionType } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "QuizCreate">;
-
-const quizCreateSchema = z.object({
-  subject: z.number({ error: "اختر المادة." }).min(1, "اختر المادة."),
-  title: z.string().trim().min(2, "أدخل عنوان الاختبار."),
-  description: z.string().trim().optional(),
-  topic: z.string().trim().optional(),
-  difficulty_level: z.enum(["easy", "medium", "hard"], {
-    error: "اختر مستوى الصعوبة.",
-  }),
-  quiz_type: z.enum(["practice", "exam", "quick"], {
-    error: "اختر نوع الاختبار.",
-  }),
-  generation_type: z.enum(["manual", "ai"], {
-    error: "اختر نوع الإنشاء.",
-  }),
-  questions_count: z
-    .string()
-    .trim()
-    .refine((value) => {
-      const count = Number(value);
-      return Number.isInteger(count) && count >= 1 && count <= 50;
-    }, "عدد الأسئلة يجب أن يكون بين 1 و50."),
-  time_limit_minutes: z
-    .string()
-    .trim()
-    .optional()
-    .refine((value) => {
-      if (!value) {
-        return true;
-      }
-
-      const minutes = Number(value);
-      return Number.isInteger(minutes) && minutes > 0;
-    }, "أدخل وقتًا صحيحًا أكبر من صفر أو اتركه فارغًا."),
-  question_types: z.array(z.enum(["mcq", "true_false", "short_answer"])).optional(),
-});
-
-type QuizCreateFormValues = z.infer<typeof quizCreateSchema>;
-
-const difficultyOptions: { label: string; value: DifficultyLevel }[] = [
-  { label: "سهل", value: "easy" },
-  { label: "متوسط", value: "medium" },
-  { label: "صعب", value: "hard" },
-];
-
-const quizTypeOptions: { label: string; value: QuizType }[] = [
-  { label: "تدريب", value: "practice" },
-  { label: "اختبار", value: "exam" },
-  { label: "سريع", value: "quick" },
-];
-
-const generationOptions: { label: string; value: GenerationType }[] = [
-  { label: "يدوي", value: "manual" },
-  { label: "ذكاء اصطناعي", value: "ai" },
-];
-
-const questionTypeOptions: { label: string; value: QuestionType }[] = [
-  { label: "اختيارات", value: "mcq" },
-  { label: "صح / خطأ", value: "true_false" },
-  { label: "إجابة قصيرة", value: "short_answer" },
-];
-
-const toOptionalString = (value?: string) => {
-  const normalized = value?.trim();
-  return normalized ? normalized : undefined;
-};
-
-const buildPayload = (values: QuizCreateFormValues): QuizCreateRequest => ({
-  subject: values.subject,
-  title: values.title.trim(),
-  description: toOptionalString(values.description),
-  topic: toOptionalString(values.topic),
-  difficulty_level: values.difficulty_level,
-  quiz_type: values.quiz_type,
-  generation_type: values.generation_type,
-  questions_count: Number(values.questions_count),
-  time_limit_minutes: values.time_limit_minutes ? Number(values.time_limit_minutes) : undefined,
-  question_types: values.question_types?.length ? values.question_types : undefined,
-});
-
-const getSubjectLabel = (userSubject?: UserSubject) =>
-  userSubject
-    ? `${userSubject.subject.name}${userSubject.subject.grade_level ? ` - ${userSubject.subject.grade_level}` : ""}`
-    : undefined;
 
 export const QuizCreateScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const createQuizMutation = useCreateQuizMutation();
+  const ensureProject = useEnsureProjectMutation();
   const [isSubjectPickerOpen, setIsSubjectPickerOpen] = useState(false);
 
   const userSubjects = useMemo(() => userSubjectsQuery.data?.results ?? [], [userSubjectsQuery.data]);
@@ -154,7 +72,6 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
   const selectedSubjectId = watch("subject");
   const selectedDifficulty = watch("difficulty_level");
   const selectedQuizType = watch("quiz_type");
-  const selectedGenerationType = watch("generation_type");
   const selectedQuestionTypes = watch("question_types") ?? [];
 
   const selectedUserSubject = useMemo(
@@ -175,7 +92,10 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      const quiz = await createQuizMutation.mutateAsync(buildPayload(values));
+      // The backend refuses a quiz outside a project; the student never has to pick one.
+      const subjectName = userSubjects.find((item) => item.subject.id === values.subject)?.subject.name;
+      const { project } = await ensureProject.mutateAsync({ id: values.subject, name: subjectName });
+      const quiz = await createQuizMutation.mutateAsync(buildPayload(values, project.public_id));
       navigation.replace("QuizDetails", { quizId: quiz.id });
     } catch {
       // Mutation error is rendered below.
@@ -252,225 +172,89 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
           />
 
           {isSubjectPickerOpen ? (
-            <View style={{ gap: spacing.sm }}>
-              {userSubjects.map((userSubject) => {
-                const isSelected = userSubject.subject.id === selectedSubjectId;
-
-                return (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={userSubject.id}
-                    onPress={() => {
-                      setValue("subject", userSubject.subject.id, {
-                        shouldDirty: true,
-                        shouldValidate: true,
-                      });
-                      setIsSubjectPickerOpen(false);
-                    }}
-                    style={({ pressed }) => [
-                      {
-                        flexDirection: getDirectionalRow(),
-                        alignItems: "center",
-                        gap: spacing.sm,
-                        borderRadius: radius.lg,
-                        borderWidth: 1,
-                        borderColor: isSelected ? colors.brand.primary : colors.surface.border,
-                        backgroundColor: colors.surface.card,
-                        padding: spacing.lg,
-                        opacity: pressed ? 0.9 : 1,
-                      },
-                    ]}
-                  >
-                    <View style={{ flex: 1, gap: spacing.xs }}>
-                      <AppText variant="title" weight="semiBold">
-                        {userSubject.subject.name}
-                      </AppText>
-                      <AppText color="text.secondary" variant="caption">
-                        {userSubject.subject.education_stage_name}
-                        {userSubject.subject.grade_level ? ` - ${userSubject.subject.grade_level}` : ""}
-                      </AppText>
-                    </View>
-                    {isSelected ? (
-                      <AppIcon color="brand.primary" name="checkmark-circle" size={20} />
-                    ) : null}
-                  </Pressable>
-                );
-              })}
-            </View>
+            <SubjectPickerList
+              onSelect={(userSubject) => {
+                setValue("subject", userSubject.subject.id, { shouldDirty: true, shouldValidate: true });
+                setIsSubjectPickerOpen(false);
+              }}
+              selectedId={selectedSubjectId}
+              subjects={userSubjects}
+            />
           ) : null}
 
-          <Controller
+          <ControlledTextInput
             control={control}
+            errors={errors}
+            label="عنوان الاختبار"
             name="title"
-            render={({ field: { onBlur, onChange, value } }) => (
-              <AppTextInput
-                error={errors.title?.message}
-                label="عنوان الاختبار"
-                onBlur={onBlur}
-                onChangeText={onChange}
-                placeholder="مثال: مراجعة قوانين نيوتن"
-                required
-                value={value}
-              />
-            )}
+            placeholder="مثال: مراجعة قوانين نيوتن"
+            required
           />
-
-          <Controller
+          <ControlledTextInput control={control} errors={errors} label="الوصف" multiline name="description" placeholder="اختياري" />
+          <ControlledTextInput control={control} errors={errors} label="الموضوع" name="topic" placeholder="اختياري" />
+          <ControlledTextInput
             control={control}
-            name="description"
-            render={({ field: { onBlur, onChange, value } }) => (
-              <AppTextInput
-                error={errors.description?.message}
-                label="الوصف"
-                multiline
-                onBlur={onBlur}
-                onChangeText={onChange}
-                placeholder="اختياري"
-                value={value ?? ""}
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="topic"
-            render={({ field: { onBlur, onChange, value } }) => (
-              <AppTextInput
-                error={errors.topic?.message}
-                label="الموضوع"
-                onBlur={onBlur}
-                onChangeText={onChange}
-                placeholder="اختياري"
-                value={value ?? ""}
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
+            errors={errors}
+            keyboardType="number-pad"
+            label="عدد الأسئلة"
             name="questions_count"
-            render={({ field: { onBlur, onChange, value } }) => (
-              <AppTextInput
-                error={errors.questions_count?.message}
-                keyboardType="number-pad"
-                label="عدد الأسئلة"
-                onBlur={onBlur}
-                onChangeText={onChange}
-                placeholder="5"
-                required
-                value={value}
-              />
-            )}
+            placeholder="5"
+            required
           />
-
-          <Controller
+          <ControlledTextInput
             control={control}
+            errors={errors}
+            keyboardType="number-pad"
+            label="الوقت بالدقائق"
             name="time_limit_minutes"
-            render={({ field: { onBlur, onChange, value } }) => (
-              <AppTextInput
-                error={errors.time_limit_minutes?.message}
-                keyboardType="number-pad"
-                label="الوقت بالدقائق"
-                onBlur={onBlur}
-                onChangeText={onChange}
-                placeholder="اختياري"
-                value={value ?? ""}
-              />
-            )}
+            placeholder="اختياري"
+          />
+
+          <ChipChoiceField
+            isSelected={(value) => selectedDifficulty === value}
+            label="مستوى الصعوبة"
+            onPress={(value) =>
+              setValue("difficulty_level", value, { shouldDirty: true, shouldValidate: true })
+            }
+            options={difficultyOptions}
+          />
+
+          <ChipChoiceField
+            isSelected={(value) => selectedQuizType === value}
+            label="نوع الاختبار"
+            onPress={(value) => setValue("quiz_type", value, { shouldDirty: true, shouldValidate: true })}
+            options={quizTypeOptions}
           />
 
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              مستوى الصعوبة
+            <AppText color="text.secondary" variant="bodySmall">
+              هذا النموذج للإنشاء اليدوي. لإنشاء اختبار تلقائيًا من ملفاتك استخدم الذكاء الاصطناعي.
             </AppText>
-            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-              {difficultyOptions.map((option) => (
-                <AppChip
-                  key={option.value}
-                  label={option.label}
-                  onPress={() =>
-                    setValue("difficulty_level", option.value, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                  selected={selectedDifficulty === option.value}
-                />
-              ))}
-            </View>
+            <AppButton
+              fullWidth
+              onPress={() => navigation.replace("AITaskForm", { character: "fahes" })}
+              title="إنشاء اختبار من ملفاتك"
+              variant="secondary"
+            />
           </View>
 
-          <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              نوع الاختبار
-            </AppText>
-            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-              {quizTypeOptions.map((option) => (
-                <AppChip
-                  key={option.value}
-                  label={option.label}
-                  onPress={() =>
-                    setValue("quiz_type", option.value, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                  selected={selectedQuizType === option.value}
-                />
-              ))}
-            </View>
-          </View>
+          <ChipChoiceField
+            isSelected={(value) => selectedQuestionTypes.includes(value)}
+            label="أنواع الأسئلة"
+            onPress={toggleQuestionType}
+            options={questionTypeOptions}
+          />
 
-          <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              نوع الإنشاء
-            </AppText>
-            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-              {generationOptions.map((option) => (
-                <AppChip
-                  key={option.value}
-                  label={option.label}
-                  onPress={() =>
-                    setValue("generation_type", option.value, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                  selected={selectedGenerationType === option.value}
-                />
-              ))}
-            </View>
-            <AppText color="text.muted" variant="caption">
-              نوع الإنشاء يعتمد فقط على ما يتيحه الباك الحالي لهذا الحساب.
-            </AppText>
-          </View>
-
-          <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              أنواع الأسئلة
-            </AppText>
-            <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-              {questionTypeOptions.map((option) => (
-                <AppChip
-                  key={option.value}
-                  label={option.label}
-                  onPress={() => toggleQuestionType(option.value)}
-                  selected={selectedQuestionTypes.includes(option.value)}
-                />
-              ))}
-            </View>
-          </View>
-
-          {createQuizMutation.error ? (
+          {ensureProject.error || createQuizMutation.error ? (
             <AppText color="semantic.error" variant="bodySmall">
-              {createQuizMutation.error.message || "فشل إنشاء الاختبار"}
+              {(ensureProject.error ?? createQuizMutation.error)?.message || "فشل إنشاء الاختبار"}
             </AppText>
           ) : null}
 
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="sparkles-outline" size={18} />}
-            loading={createQuizMutation.isPending}
+            loading={ensureProject.isPending || createQuizMutation.isPending}
             onPress={onSubmit}
             title="إنشاء الاختبار"
           />

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { FlatList, NativeScrollEvent, NativeSyntheticEvent, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 import { BaraqLogoMark } from "../../../components/brand";
 import { AppButton, AppCard, AppChip, AppScreen } from "../../../components/ui";
@@ -14,25 +14,36 @@ type OnboardingScreenProps = {
 
 export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
   const { width } = useWindowDimensions();
-  const listRef = useRef<FlatList<(typeof onboardingSlides)[number]>>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const { transitionId, trigger } = useBaraqLightTransition();
-  const isLastSlide = currentIndex === onboardingSlides.length - 1;
+  const lastIndex = onboardingSlides.length - 1;
+  const safeIndex = Math.min(Math.max(currentIndex, 0), lastIndex);
+  const isLastSlide = safeIndex === lastIndex;
+  const slide = onboardingSlides[safeIndex];
 
-  const handleMomentumEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const nextIndex = Math.round(event.nativeEvent.contentOffset.x / width);
-    setCurrentIndex(nextIndex);
+  const completed = useRef(false);
+  const finish = () => {
+    if (completed.current) return;
+    completed.current = true;
+    onComplete();
   };
 
+  // Render the active slide directly instead of a paged horizontal FlatList: in RTL the
+  // viewability indices and scroll offsets are reversed, which desynchronised the step chips and
+  // the primary button from the visible slide. Step chips and the primary button are the navigation.
   const handleNext = () => {
     if (isLastSlide) {
-      onComplete();
+      finish();
       return;
     }
     trigger();
-    const nextIndex = currentIndex + 1;
-    listRef.current?.scrollToIndex({ index: nextIndex, animated: true });
-    setCurrentIndex(nextIndex);
+    setCurrentIndex(safeIndex + 1);
+  };
+
+  const goTo = (index: number) => {
+    if (index === safeIndex) return;
+    trigger();
+    setCurrentIndex(index);
   };
 
   return (
@@ -44,39 +55,31 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
           </View>
 
           <View style={{ flex: 1, gap: spacing.xl }}>
-            <FlatList
-              bounces={false}
-              data={onboardingSlides}
-              getItemLayout={(_, index) => ({ index, length: width, offset: width * index })}
-              horizontal
-              initialNumToRender={3}
-              keyExtractor={(item) => item.id}
-              onMomentumScrollEnd={handleMomentumEnd}
-              pagingEnabled
-              ref={listRef}
-              renderItem={({ item }) => <OnboardingSlide slide={item} width={width} />}
-              showsHorizontalScrollIndicator={false}
-            />
+            <OnboardingSlide key={slide.id} slide={slide} width={width} />
 
             <AppCard style={{ gap: spacing.lg, marginHorizontal: spacing.xl }} variant="elevated">
               <View style={{ alignItems: "center", flexDirection: "row", gap: spacing.sm, justifyContent: "center" }}>
-                {onboardingSlides.map((slide, index) => (
+                {onboardingSlides.map((item, index) => (
                   <AppChip
-                    key={slide.id}
+                    key={item.id}
                     label={String(index + 1)}
-                    onPress={() => {
-                      trigger();
-                      listRef.current?.scrollToIndex({ index, animated: true });
-                      setCurrentIndex(index);
-                    }}
-                    selected={index === currentIndex}
+                    onPress={() => goTo(index)}
+                    selected={index === safeIndex}
                   />
                 ))}
               </View>
 
               <View style={{ gap: spacing.md }}>
-                <AppButton fullWidth onPress={handleNext} title={isLastSlide ? "ابدأ الآن" : "التالي"} />
-                {!isLastSlide ? <AppButton fullWidth onPress={onComplete} title="تخطي" variant="ghost" /> : null}
+                <AppButton
+                  testID="welcome-next"
+                  accessibilityHint={`الخطوة ${safeIndex + 1} من ${onboardingSlides.length}`}
+                  fullWidth
+                  onPress={handleNext}
+                  title={isLastSlide ? "ابدأ الآن" : "التالي"}
+                />
+                {!isLastSlide ? (
+                  <AppButton testID="welcome-skip" fullWidth onPress={finish} title="تخطي" variant="ghost" />
+                ) : null}
               </View>
             </AppCard>
           </View>

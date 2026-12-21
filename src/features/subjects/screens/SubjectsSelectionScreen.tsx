@@ -19,6 +19,7 @@ import {
   useSubjectsQuery,
   useUserSubjectsQuery,
 } from "../api/subjectsQueries";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SubjectsSelection">;
 
@@ -165,7 +166,7 @@ export const SubjectsSelectionScreen = ({ navigation }: Props) => {
           }
           onPress={() => {
             setCompleted(true);
-            navigation.navigate("Home");
+            navigateToTab(navigation, "Home");
           }}
           title="بدء الاستخدام"
         />

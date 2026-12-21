@@ -3,7 +3,7 @@ import { StyleProp, View, ViewStyle } from "react-native";
 
 import { getDirectionalRow } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
-import { radius, spacing } from "../../theme";
+import { ensureContrast, radius, readableTextOn, spacing } from "../../theme";
 import { AppText } from "./AppText";
 
 type BadgeTone =
@@ -89,6 +89,12 @@ export const AppBadge = ({
   } as const;
 
   const palette = toneMap[tone][variant];
+  // Tone colours are brand accents; on a tinted chip they can fall below 4.5:1 (gold, pink, green,
+  // blue in the light theme). Keep the hue but darken/lighten the label until it is readable.
+  const labelColor =
+    variant === "soft"
+      ? ensureContrast(palette.textColor, palette.backgroundColor)
+      : readableTextOn(palette.backgroundColor);
 
   return (
     <View
@@ -107,7 +113,7 @@ export const AppBadge = ({
       ]}
     >
       {icon}
-      <AppText color={palette.textColor} variant="caption" weight="semiBold">
+      <AppText color={labelColor} variant="caption" weight="semiBold">
         {label}
       </AppText>
     </View>

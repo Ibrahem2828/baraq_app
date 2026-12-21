@@ -1,5 +1,6 @@
 import React from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { WalletCard } from "./WalletCard";
+import { RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { AppShell } from "../../../components/layout";
@@ -17,7 +18,9 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { isCharacterAvailable } from "../../../config/featureFlags";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
+import { formatDisplayDate } from "../../../utils/dates";
 import { useMySubscriptionQuery } from "../api/subscriptionsQueries";
+import { bytesToMegabytes, formatLimit, formatMegabytes, formatUsage } from "../utils/usageFormat";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Subscription">;
 
@@ -26,8 +29,8 @@ type DisplayValue = number | string | null | undefined;
 const limitLabels: Record<string, string> = {
   max_collections: "المجلدات",
   max_sources: "المصادر",
-  max_file_size_mb: "أقصى حجم للملف (MB)",
-  max_storage_mb: "مساحة التخزين (MB)",
+  max_file_size_mb: "أقصى حجم للملف",
+  max_storage_mb: "مساحة التخزين",
   max_ai_requests_per_month: "طلبات الذكاء الاصطناعي الشهرية",
   max_khota_requests_per_month: "طلبات خُطى الشهرية",
   max_fahes_requests_per_month: "طلبات فاحص الشهرية",
@@ -46,8 +49,6 @@ const statusLabels: Record<string, string> = {
 const displayValue = (value: DisplayValue) =>
   value === null || value === undefined ? "غير محدد" : String(value);
 
-const bytesToMegabytes = (value: number) => `${(value / (1024 * 1024)).toFixed(1)} MB`;
-
 export const SubscriptionScreen = (_: Props) => {
   const subscriptionQuery = useMySubscriptionQuery();
   const subscription = subscriptionQuery.data;
@@ -62,7 +63,8 @@ export const SubscriptionScreen = (_: Props) => {
 
   if (subscriptionQuery.isError || !subscription) {
     return (
-      <AppShell backgroundColor="surface.background">
+      <AppShell backgroundColor="surface.background" scroll>
+        <WalletCard />
         <AppErrorState
           description={subscriptionQuery.error?.message ?? "تعذر تحميل بيانات الاشتراك."}
           onAction={() => void subscriptionQuery.refetch()}
@@ -78,7 +80,7 @@ export const SubscriptionScreen = (_: Props) => {
       ? "expired"
       : subscription.subscription.status;
 
-  const storageUsedMb = subscription.usage.storage_used_bytes / (1024 * 1024);
+  const storageUsedMb = bytesToMegabytes(subscription.usage.storage_used_bytes);
   const limitOf = (key: string) => {
     const value = subscription.limits[key];
     return typeof value === "number" ? value : null;
@@ -103,10 +105,10 @@ export const SubscriptionScreen = (_: Props) => {
     },
     {
       label: "المساحة المستخدمة",
-      used: bytesToMegabytes(subscription.usage.storage_used_bytes),
-      remaining: subscription.remaining.max_storage_mb === null || subscription.remaining.max_storage_mb === undefined
-        ? "غير محدد"
-        : `${displayValue(subscription.remaining.max_storage_mb)} MB`,
+      used: formatMegabytes(storageUsedMb),
+      remaining: typeof subscription.remaining.max_storage_mb === "number"
+        ? formatMegabytes(subscription.remaining.max_storage_mb)
+        : "غير محدد",
       usedValue: storageUsedMb,
       limitValue: limitOf("max_storage_mb"),
       tone: "gold" as const,
@@ -120,19 +122,21 @@ export const SubscriptionScreen = (_: Props) => {
       if (key.includes("sada")) return isCharacterAvailable("sada");
       return true;
     })
-    .map(([key, value]) => ({ label: limitLabels[key], value }));
+    .map(([key, value]) => ({ label: limitLabels[key], value: formatLimit(key, value) }));
 
   return (
-    <AppShell backgroundColor="surface.background" scroll>
-      <ScrollView
-        contentContainerStyle={{ gap: spacing.lg }}
-        refreshControl={
-          <RefreshControl
-            onRefresh={() => void subscriptionQuery.refetch()}
-            refreshing={subscriptionQuery.isRefetching}
-          />
-        }
-      >
+    <AppShell
+      backgroundColor="surface.background"
+      refreshControl={
+        <RefreshControl
+          onRefresh={() => void subscriptionQuery.refetch()}
+          refreshing={subscriptionQuery.isRefetching}
+        />
+      }
+      scroll
+    >
+      <View style={{ gap: spacing.lg }}>
+        <WalletCard />
         <AppCard style={{ gap: spacing.sm }} variant="elevated">
           <View
             style={{
@@ -167,7 +171,7 @@ export const SubscriptionScreen = (_: Props) => {
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
               <AppIcon color="text.muted" name="calendar-outline" size={14} />
               <AppText color="text.muted" variant="caption">
-                تنتهي الفترة الحالية: {new Date(subscription.subscription.current_period_end).toLocaleDateString("ar")}
+                تنتهي الفترة الحالية: {formatDisplayDate(subscription.subscription.current_period_end)}
               </AppText>
             </View>
           ) : null}
@@ -179,7 +183,10 @@ export const SubscriptionScreen = (_: Props) => {
             row.limitValue !== null ? (
               <AppProgressBar
                 key={row.label}
-                label={`${row.label} · ${displayValue(row.used)} / ${row.limitValue}`}
+                label={`${row.label} · ${formatUsage(
+                  displayValue(row.used),
+                  row.label === "المساحة المستخدمة" ? formatMegabytes(row.limitValue) : row.limitValue,
+                )}`}
                 progress={row.limitValue > 0 ? row.usedValue / row.limitValue : 0}
                 tone={row.tone}
               />
@@ -207,11 +214,11 @@ export const SubscriptionScreen = (_: Props) => {
               }}
             >
               <AppText variant="bodySmall">{row.label}</AppText>
-              <AppText color="text.secondary" variant="caption">{displayValue(row.value)}</AppText>
+              <AppText color="text.secondary" variant="caption">{row.value}</AppText>
             </View>
           ))}
         </AppCard>
-      </ScrollView>
+      </View>
     </AppShell>
   );
 };

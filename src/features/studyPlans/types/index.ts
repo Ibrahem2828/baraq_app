@@ -71,6 +71,8 @@ export type StudyPlanDetail = StudyPlanListItem & {
 };
 
 export type StudyPlanCreateRequest = {
+  /** Public id of the student's project; the backend refuses a plan without one. */
+  project: string;
   title: string;
   description?: string;
   subject: number;
