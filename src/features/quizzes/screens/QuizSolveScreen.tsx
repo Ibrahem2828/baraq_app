@@ -3,20 +3,15 @@ import { Alert, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
-import { AppTextInput } from "../../../components/forms";
 import { AppShell } from "../../../components/layout";
 import {
   AppButton,
   AppCard,
   AppErrorState,
-  AppIcon,
   AppLoading,
-  AppProgressBar,
   AppText,
 } from "../../../components/ui";
-import { getDirectionalRow } from "../../../config/rtl";
 import { AppStackParamList } from "../../../navigation/types";
-import { BaraqSelectableCard } from "../../../design";
 import { spacing } from "../../../theme";
 import {
   useAbandonQuizAttemptMutation,
@@ -24,7 +19,9 @@ import {
   useSubmitQuizAnswerMutation,
   useSubmitQuizMutation,
 } from "../api/quizzesQueries";
-import type { QuizQuestion, QuestionType } from "../types";
+import type { QuizQuestion } from "../types";
+import { useAttemptCountdown } from "../hooks/useAttemptCountdown";
+import { QuestionCard, QuizSolveActions, QuizSolveHeader } from "../components/solve";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import {
   AnswerState,
@@ -45,9 +42,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
   const abandonAttemptMutation = useAbandonQuizAttemptMutation();
   const [answersByQuestion, setAnswersByQuestion] = useState<Record<number, AnswerState>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-  const autoSubmittedRef = useRef(false);
   // One submit at a time: a double tap or the timer racing a tap must not send twice.
   const submittingRef = useRef(false);
   const submitQuizRef = useRef<(isAutoSubmit?: boolean) => Promise<void>>(async () => undefined);
@@ -55,6 +50,9 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
   const attempt = attemptQuery.data;
   const questions = attempt?.quiz.questions ?? [];
   const currentQuestion = questions[currentIndex];
+  const { rearm, remainingSeconds } = useAttemptCountdown(attempt, () => {
+    void submitQuizRef.current(true);
+  });
 
   useEffect(() => {
     if (!attempt || Object.keys(answersByQuestion).length > 0) {
@@ -75,29 +73,6 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
     setAnswersByQuestion(nextAnswers);
   }, [answersByQuestion, attempt]);
-
-  useEffect(() => {
-    if (!attempt?.quiz.time_limit_minutes || autoSubmittedRef.current) {
-      return;
-    }
-
-    const endAt = new Date(attempt.started_at).getTime() + attempt.quiz.time_limit_minutes * 60_000;
-
-    const tick = () => {
-      const seconds = Math.max(0, Math.floor((endAt - Date.now()) / 1000));
-      setRemainingSeconds(seconds);
-
-      if (seconds === 0 && !autoSubmittedRef.current) {
-        autoSubmittedRef.current = true;
-        void submitQuizRef.current(true);
-      }
-    };
-
-    tick();
-    const timer = setInterval(tick, 1000);
-
-    return () => clearInterval(timer);
-  }, [attempt]);
 
   const updateAnswerState = (questionId: number, partial: Partial<AnswerState>) => {
     setAnswersByQuestion((current) => ({
@@ -221,7 +196,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           : "تعذر تسليم الاختبار.";
       setFeedbackMessage(message);
       if (isAutoSubmit) {
-        autoSubmittedRef.current = false;
+        rearm();
       }
     } finally {
       submittingRef.current = false;
@@ -324,94 +299,24 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
 
   const currentAnswer = answersByQuestion[currentQuestion.id] ?? emptyAnswerState(currentQuestion.id);
 
-  const renderChoiceQuestion = (questionType: QuestionType) => (
-    <View style={{ gap: spacing.md }}>
-      {currentQuestion.choices.map((choice) => {
-        const isSelected = currentAnswer.selected_choice === choice.id;
-
-        return (
-          <BaraqSelectableCard
-            accessibilityLabel={`الخيار: ${choice.text}`}
-            key={choice.id}
-            onPress={() => void handleChoiceSelect(choice.id)}
-            selected={isSelected}
-          >
-            <AppText
-              color={isSelected ? "brand.primary" : "text.primary"}
-              variant="body"
-              weight={isSelected ? "semiBold" : "regular"}
-            >
-              {choice.text}
-            </AppText>
-          </BaraqSelectableCard>
-        );
-      })}
-      {questionType === "true_false" && currentQuestion.choices.length === 0 ? (
-        <AppText color="text.muted" variant="caption">
-          لا توجد خيارات جاهزة لهذا السؤال.
-        </AppText>
-      ) : null}
-    </View>
-  );
-
-  const progress = questions.length > 0 ? (currentIndex + 1) / questions.length : 0;
-
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <View style={{ gap: spacing.sm }}>
-          <AppText variant="h2" weight="bold">
-            {attempt.quiz.title}
-          </AppText>
-          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-            <AppIcon color="text.secondary" name="list-outline" size={14} />
-            <AppText color="text.secondary" variant="body">
-              السؤال {currentIndex + 1} من {questions.length}
-            </AppText>
-          </View>
-          <AppProgressBar progress={progress} tone="blue" />
-          {remainingSeconds !== null ? (
-            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-              <AppIcon color="brand.red" name="time-outline" size={14} />
-              <AppText color="brand.red" variant="bodySmall" weight="semiBold">
-                الوقت المتبقي: {Math.floor(remainingSeconds / 60)}:
-                {String(remainingSeconds % 60).padStart(2, "0")}
-              </AppText>
-            </View>
-          ) : null}
-        </View>
+        <QuizSolveHeader
+          index={currentIndex}
+          remainingSeconds={remainingSeconds}
+          title={attempt.quiz.title}
+          total={questions.length}
+        />
 
-        <AppCard style={{ gap: spacing.lg }} variant="elevated">
-          <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
-            <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-              <AppIcon color="brand.blue" name="help-circle-outline" size={16} />
-              <AppText color="brand.blue" variant="label" weight="bold">
-                فاحص
-              </AppText>
-            </View>
-            <View style={{ flex: 1 }}>
-              <AppText variant="title" weight="bold">
-                {currentQuestion.text}
-              </AppText>
-            </View>
-          </View>
-
-          {currentQuestion.question_type === "short_answer" ? (
-            <AppTextInput
-              multiline
-              onChangeText={(value) =>
-                updateAnswerState(currentQuestion.id, {
-                  text_answer: value,
-                  dirty: true,
-                })
-              }
-              placeholder="اكتب إجابتك هنا"
-              value={currentAnswer.text_answer}
-            />
-          ) : (
-            renderChoiceQuestion(currentQuestion.question_type)
-          )}
-        </AppCard>
+        <QuestionCard
+          answer={currentAnswer}
+          onChoice={(choiceId) => void handleChoiceSelect(choiceId)}
+          onText={(value) =>
+            updateAnswerState(currentQuestion.id, { text_answer: value, dirty: true })
+          }
+          question={currentQuestion}
+        />
 
         {/* Height is reserved so the "saved" line does not push the buttons down. */}
         <View style={{ minHeight: 24 }}>
@@ -422,40 +327,17 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           ) : null}
         </View>
 
-        <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-          <AppButton
-            disabled={currentIndex === 0}
-            leftIcon={<AppIcon color="text.secondary" name="chevron-forward" size={16} />}
-            onPress={() => void moveToQuestion(currentIndex - 1)}
-            size="sm"
-            title="السابق"
-            variant="secondary"
-          />
-          {currentIndex < questions.length - 1 ? (
-            <AppButton
-              loading={saveAnswerMutation.isPending}
-              onPress={() => void moveToQuestion(currentIndex + 1)}
-              rightIcon={<AppIcon color="text.inverse" name="chevron-back" size={16} />}
-              size="sm"
-              title="التالي"
-            />
-          ) : (
-            <AppButton
-              loading={submitQuizMutation.isPending}
-              onPress={handleSubmitQuiz}
-              rightIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={16} />}
-              size="sm"
-              title="تسليم"
-            />
-          )}
-          <AppButton
-            loading={abandonAttemptMutation.isPending}
-            onPress={confirmAbandon}
-            size="sm"
-            title="ترك المحاولة"
-            variant="ghost"
-          />
-        </View>
+        <QuizSolveActions
+          abandoning={abandonAttemptMutation.isPending}
+          index={currentIndex}
+          onAbandon={confirmAbandon}
+          onNext={() => void moveToQuestion(currentIndex + 1)}
+          onPrevious={() => void moveToQuestion(currentIndex - 1)}
+          onSubmit={handleSubmitQuiz}
+          saving={saveAnswerMutation.isPending}
+          submitting={submitQuizMutation.isPending}
+          total={questions.length}
+        />
       </View>
     </AppShell>
   );
