@@ -7,6 +7,7 @@ import {
   ViewStyle,
 } from "react-native";
 
+import { BaraqAnimatedPresence } from "../../design/motion";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { radius, spacing } from "../../theme";
 import { AppButton } from "./AppButton";
@@ -42,6 +43,7 @@ export const AppEmptyState = ({
   const imageSize = compact ? 96 : 156;
 
   return (
+    <BaraqAnimatedPresence fromScale={0.985} fromY={10}>
     <AppCard padding={compact ? spacing.lg : spacing.xl} style={style} variant="muted">
       <View
         style={{
@@ -113,5 +115,6 @@ export const AppEmptyState = ({
         ) : null}
       </View>
     </AppCard>
+    </BaraqAnimatedPresence>
   );
 };
