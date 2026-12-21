@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
@@ -8,16 +8,12 @@ import { AppTextInput } from "../../../components/forms";
 import {
   AppButton,
   AppCard,
-  AppChip,
   AppEmptyState,
   AppErrorState,
-  AppIcon,
   AppLoading,
   AppText,
 } from "../../../components/ui";
 import { isCharacterAvailable } from "../../../config/featureFlags";
-import { getDirectionalRow } from "../../../config/rtl";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
@@ -32,85 +28,23 @@ import {
   hasScope,
   TASK_LIMITS,
   validateTask,
-  type AITaskCharacter,
-  type DifficultyChoice,
   type QuestionTypeChoice,
   type SourceId,
   type TaskFormValues,
 } from "../utils/taskPayload";
+import {
+  FahesFields,
+  KhotaFields,
+  SourcePicker,
+  SubjectPicker,
+  taskCopy,
+} from "../components/task";
 
 type Props = NativeStackScreenProps<AppStackParamList, "AITaskForm">;
 
-const copy: Record<AITaskCharacter, { title: string; intro: string; output: string; action: string }> = {
-  fahes: {
-    title: "اختبار من ملفاتك",
-    intro: "فاحص يبني أسئلة من الملفات التي تختارها فقط.",
-    output: "ستجد الاختبار في «اختباراتي» عند اكتماله.",
-    action: "أنشئ الاختبار",
-  },
-  khota: {
-    title: "خطة دراسية",
-    intro: "خُطى يوزّع مهامك على الأيام حسب وقتك المتاح.",
-    output: "ستجد الخطة في «خطّتي» عند اكتمالها.",
-    action: "أنشئ الخطة",
-  },
-  rasheed: {
-    title: "نصائح رشيد",
-    intro: "رشيد يبني نصائحه من نتائج اختباراتك السابقة.",
-    output: "ستجد النصائح في الرئيسية وفي «نصائح رشيد» عند اكتمالها.",
-    action: "اطلب النصائح",
-  },
-};
-
-const questionTypeLabels: { value: QuestionTypeChoice; label: string }[] = [
-  { value: "mcq", label: "اختيار من متعدد" },
-  { value: "true_false", label: "صح أو خطأ" },
-];
-const difficultyChoices: { value: DifficultyChoice; label: string }[] = [
-  { value: "", label: "أي مستوى" },
-  { value: "easy", label: "سهل" },
-  { value: "medium", label: "متوسط" },
-  { value: "hard", label: "صعب" },
-];
-const planLengths = [
-  { days: 7, label: "أسبوع" },
-  { days: 14, label: "أسبوعان" },
-  { days: 30, label: "شهر" },
-];
-const dailyChoices = ["30", "45", "60", "90", "120"];
-const sessionChoices = ["25", "45", "60"];
-
-const Section = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
-  <View style={{ gap: spacing.sm }}>
-    <AppText variant="title" weight="semiBold">
-      {title}
-    </AppText>
-    {hint ? (
-      <AppText color="text.secondary" variant="bodySmall">
-        {hint}
-      </AppText>
-    ) : null}
-    {children}
-  </View>
-);
-
-const Chips = ({ children }: { children: React.ReactNode }) => (
-  <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>{children}</View>
-);
-
-const FieldError = ({ message }: { message?: string }) =>
-  message ? (
-    <AppText accessibilityRole="alert" color="semantic.error" variant="caption">
-      {message}
-    </AppText>
-  ) : null;
-
-const chipSize = { minHeight: 48, justifyContent: "center" } as const;
-
 export const AITaskFormScreen = ({ navigation, route }: Props) => {
   const { character, sourceId, collectionId } = route.params;
-  const { colors } = useAppTheme();
-  const text = copy[character];
+  const text = taskCopy[character];
   const subjectsQuery = useUserSubjectsQuery({ page_size: 100 });
   const sourcesQuery = useStudentSourcesQuery({ page_size: 100, ordering: "-created_at" });
   const folderQuery = useSourceCollectionQuery(collectionId);
@@ -263,7 +197,8 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         </AppCard>
 
         {character !== "rasheed" ? (
-          <Section
+          <SourcePicker
+            error={shownErrors.scope}
             hint={
               lockedFolder
                 ? "سنستخدم كل ملفات هذا المجلد."
@@ -271,197 +206,35 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
                   ? "اختر ملفًا أو أكثر. الأسئلة تُبنى منها فقط."
                   : "اختياري. بدون ملفات نبني الخطة على مادتك فقط."
             }
-            title="الملفات"
-          >
-            {lockedFolder ? (
-              <AppCard variant="muted">
-                <AppText weight="semiBold">{folderQuery.data?.name ?? "المجلد المختار"}</AppText>
-              </AppCard>
-            ) : (
-              <View style={{ gap: spacing.sm }}>
-                {sources.length === 0 ? (
-                  <AppText color="text.secondary" variant="bodySmall">
-                    لا توجد ملفات جاهزة بعد.
-                  </AppText>
-                ) : null}
-                {sources.map((item) => {
-                  const checked = selected.some((id) => String(id) === String(item.id));
-                  return (
-                    <Pressable
-                      key={String(item.id)}
-                      accessibilityLabel={item.title}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked }}
-                      onPress={() => toggleSource(item.id)}
-                      style={{
-                        minHeight: 48,
-                        flexDirection: getDirectionalRow(),
-                        alignItems: "center",
-                        gap: spacing.md,
-                        paddingVertical: spacing.sm,
-                        paddingHorizontal: spacing.md,
-                        borderRadius: 12,
-                        borderWidth: 1,
-                        borderColor: checked ? colors.brand.primary : colors.surface.border,
-                        backgroundColor: checked ? colors.surface.muted : colors.surface.card,
-                      }}
-                    >
-                      <AppIcon
-                        color={checked ? "brand.primary" : "text.secondary"}
-                        name={checked ? "checkbox" : "square-outline"}
-                        size={22}
-                      />
-                      <View style={{ flex: 1 }}>
-                        <AppText weight="medium">{item.title}</AppText>
-                        {item.subject_name ? (
-                          <AppText color="text.secondary" variant="caption">
-                            {item.subject_name}
-                          </AppText>
-                        ) : null}
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
-            <FieldError message={shownErrors.scope} />
-          </Section>
+            locked={lockedFolder}
+            lockedFolderName={folderQuery.data?.name}
+            onToggle={toggleSource}
+            selected={selected}
+            sources={sources}
+          />
         ) : null}
 
         {needsSubject ? (
-          <Section title="المادة">
-            {userSubjects.length === 0 ? (
-              <AppButton
-                onPress={() => navigation.navigate("SubjectsSelection")}
-                title="اختر موادك أولًا"
-                variant="secondary"
-              />
-            ) : (
-              <Chips>
-                {userSubjects.map((item) => (
-                  <AppChip
-                    key={item.subject.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: subjectId === item.subject.id }}
-                    label={item.subject.name}
-                    onPress={() => setSubjectId(item.subject.id)}
-                    selected={subjectId === item.subject.id}
-                    style={chipSize}
-                  />
-                ))}
-              </Chips>
-            )}
-            <FieldError message={shownErrors.subject} />
-          </Section>
+          <SubjectPicker
+            error={shownErrors.subject}
+            onChange={setSubjectId}
+            onPickSubjects={() => navigation.navigate("SubjectsSelection")}
+            subjects={userSubjects}
+            value={subjectId}
+          />
         ) : null}
 
         {character === "fahes" ? (
-          <>
-            <Section title="عدد الأسئلة">
-              <AppTextInput
-                error={shownErrors.questionCount}
-                helperText={`بين ${TASK_LIMITS.questionCount.min} و${TASK_LIMITS.questionCount.max}`}
-                keyboardType="number-pad"
-                maxLength={2}
-                onChangeText={(next) => patch({ questionCount: next })}
-                value={values.questionCount}
-              />
-            </Section>
-            <Section title="نوع الأسئلة">
-              <Chips>
-                {questionTypeLabels.map((item) => {
-                  const on = values.questionTypes.includes(item.value);
-                  return (
-                    <AppChip
-                      key={item.value}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: on }}
-                      label={item.label}
-                      onPress={() => toggleQuestionType(item.value)}
-                      selected={on}
-                      style={chipSize}
-                    />
-                  );
-                })}
-              </Chips>
-              <FieldError message={shownErrors.questionTypes} />
-            </Section>
-            <Section title="مستوى الصعوبة">
-              <Chips>
-                {difficultyChoices.map((item) => (
-                  <AppChip
-                    key={item.value || "any"}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: values.difficulty === item.value }}
-                    label={item.label}
-                    onPress={() => patch({ difficulty: item.value })}
-                    selected={values.difficulty === item.value}
-                    style={chipSize}
-                  />
-                ))}
-              </Chips>
-            </Section>
-            <AppTextInput
-              error={shownErrors.topic}
-              helperText="اختياري. مثال: الفصل الثالث فقط"
-              label="موضوع محدد"
-              maxLength={TASK_LIMITS.topic}
-              onChangeText={(next) => patch({ topic: next })}
-              value={values.topic}
-            />
-          </>
+          <FahesFields
+            errors={shownErrors}
+            onPatch={patch}
+            onToggleQuestionType={toggleQuestionType}
+            values={values}
+          />
         ) : null}
 
         {character === "khota" ? (
-          <>
-            <Section title="مدة الخطة">
-              <Chips>
-                {planLengths.map((item) => (
-                  <AppChip
-                    key={item.days}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: values.planDays === item.days }}
-                    label={item.label}
-                    onPress={() => patch({ planDays: item.days })}
-                    selected={values.planDays === item.days}
-                    style={chipSize}
-                  />
-                ))}
-              </Chips>
-            </Section>
-            <Section title="وقتك اليومي (دقيقة)">
-              <Chips>
-                {dailyChoices.map((minutes) => (
-                  <AppChip
-                    key={minutes}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: values.dailyMinutes === minutes }}
-                    label={minutes}
-                    onPress={() => patch({ dailyMinutes: minutes })}
-                    selected={values.dailyMinutes === minutes}
-                    style={chipSize}
-                  />
-                ))}
-              </Chips>
-              <FieldError message={shownErrors.dailyMinutes} />
-            </Section>
-            <Section title="مدة الجلسة الواحدة (دقيقة)">
-              <Chips>
-                {sessionChoices.map((minutes) => (
-                  <AppChip
-                    key={minutes}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: values.sessionMinutes === minutes }}
-                    label={minutes}
-                    onPress={() => patch({ sessionMinutes: minutes })}
-                    selected={values.sessionMinutes === minutes}
-                    style={chipSize}
-                  />
-                ))}
-              </Chips>
-              <FieldError message={shownErrors.sessionMinutes} />
-            </Section>
-          </>
+          <KhotaFields errors={shownErrors} onPatch={patch} values={values} />
         ) : null}
 
         {character === "rasheed" ? (
