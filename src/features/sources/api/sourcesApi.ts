@@ -135,32 +135,24 @@ export const requestSourceWithCharacter = async (
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);
 };
 
-export const requestSourceWithKhota = async (id: SourceId): Promise<UseWithCharacterResponse> => {
-  const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithKhota(id));
+// One request shape for every dedicated "use with <character>" endpoint; only the route differs.
+const postUseWithCharacter = async (route: string): Promise<UseWithCharacterResponse> => {
+  const response = await apiClient.post<UseWithCharacterResponse>(route);
 
   return unwrapEnvelope<UseWithCharacterResponse>(response.data);
 };
 
-export const requestSourceWithFahes = async (id: SourceId): Promise<UseWithCharacterResponse> => {
-  const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithFahes(id));
+export const requestSourceWithKhota = (id: SourceId): Promise<UseWithCharacterResponse> =>
+  postUseWithCharacter(apiRoutes.studentSources.useWithKhota(id));
 
-  return unwrapEnvelope<UseWithCharacterResponse>(response.data);
-};
+export const requestSourceWithFahes = (id: SourceId): Promise<UseWithCharacterResponse> =>
+  postUseWithCharacter(apiRoutes.studentSources.useWithFahes(id));
 
-export const requestSourceWithRasheed = async (id: SourceId): Promise<UseWithCharacterResponse> => {
-  const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithRasheed(id));
+export const requestSourceWithRasheed = (id: SourceId): Promise<UseWithCharacterResponse> =>
+  postUseWithCharacter(apiRoutes.studentSources.useWithRasheed(id));
 
-  return unwrapEnvelope<UseWithCharacterResponse>(response.data);
-};
+export const requestSourceWithKholasa = (id: SourceId): Promise<UseWithCharacterResponse> =>
+  postUseWithCharacter(apiRoutes.studentSources.useWithKholasa(id));
 
-export const requestSourceWithKholasa = async (id: SourceId): Promise<UseWithCharacterResponse> => {
-  const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithKholasa(id));
-
-  return unwrapEnvelope<UseWithCharacterResponse>(response.data);
-};
-
-export const requestSourceWithSada = async (id: SourceId): Promise<UseWithCharacterResponse> => {
-  const response = await apiClient.post<UseWithCharacterResponse>(apiRoutes.studentSources.useWithSada(id));
-
-  return unwrapEnvelope<UseWithCharacterResponse>(response.data);
-};
+export const requestSourceWithSada = (id: SourceId): Promise<UseWithCharacterResponse> =>
+  postUseWithCharacter(apiRoutes.studentSources.useWithSada(id));
