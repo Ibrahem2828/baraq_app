@@ -442,3 +442,59 @@ Two things follow, neither of them about this commit:
   `Updates.reloadAsync()` reloads the JS bundle without restarting the process,
   so `I18nManager.isRTL` is still false when the new bundle evaluates.
 
+### Run 17 — the onboarding fix verified on device, 22 Dec 2026
+
+Commit `6eaf189`, release build, clean install on a **wiped** emulator (the
+device was factory-reset first, so nothing carried over from earlier runs).
+
+| Check | Result |
+|---|---|
+| Cold start, fresh install | reaches the login screen — evidence below |
+| Sign-in (owner, production account) | lands on Home |
+| اختيار المواد with the account's grade still `اول` | **all 8 subjects listed** — evidence 78, 79 |
+
+That last row is the proof. The account's grade is unchanged from Run 15b, and
+under the old code that exact grade returned **one** subject. It now returns the
+whole catalogue: التاريخ، الجغرافيا، الرياضيات - الجبر، الرياضيات - الهندسة،
+الفيزياء، الكيمياء، اللغة العربية، علم أحياء.
+
+### Root cause of the cold-start hang — a build recipe fault, not the product
+
+Run 16 reported the hang as unexplained. It is now explained, and the earlier
+worry that it might strand real students is **withdrawn**.
+
+From the device log:
+
+```
+Error: EXPO_PUBLIC_API_BASE_URL is not configured.
+  at normalizeApiBaseUrl
+```
+
+`EXPO_PUBLIC_API_BASE_URL` is defined only in `eas.json` build profiles. A local
+`gradlew assembleRelease` does not read `eas.json`, so Metro inlines an empty
+value and `src/config/env.ts:14` throws while the module is still loading. No
+screen has rendered yet.
+
+What turns a one-line fault into an endless splash is expo-updates: it catches
+the startup exception, tries to "recover" by fetching a new update, fails, tears
+the React instance down, and retries — forever. Nothing is shown to the user.
+
+**Controlled comparison, same wiped device, minutes apart:**
+
+| Build | ReactInstance teardowns | Outcome |
+|---|---|---|
+| published 1.1.1 (EAS) | **0** | starts, shows onboarding |
+| local `qa-release-x86_64.apk` (21 Dec) | **16** | endless splash |
+| this build, rebuilt with the variable set | 0 | starts, shows login |
+
+Two things to carry forward:
+
+- **Build recipe:** any local Gradle build of this app needs
+  `EXPO_PUBLIC_API_BASE_URL` set in the environment. Without it the APK looks
+  fine, installs fine, and never starts.
+- **Product resilience (worth its own ticket):** any JS startup throw becomes a
+  silent infinite splash, because the recovery loop neither gives up nor tells
+  the user. This time the cause was a bad build, but the next cause would hide
+  the same way. A bounded retry and an explicit error screen would make it
+  visible.
+
