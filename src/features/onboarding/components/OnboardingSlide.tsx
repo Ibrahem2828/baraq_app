@@ -3,6 +3,7 @@ import { ImageBackground, type ImageSourcePropType, ScrollView, View } from "rea
 
 import { CharacterPlaceholder } from "../../../components/brand";
 import { AppBadge, AppText } from "../../../components/ui";
+import { CHARACTERS } from "../../../config/constants";
 import { BaraqGoldThread, BaraqLiveIcon } from "../../../design/motion";
 import { radius, spacing } from "../../../theme";
 import { OnboardingSlideData } from "../data/onboardingSlides";
@@ -12,12 +13,10 @@ type OnboardingSlideProps = {
   width: number;
 };
 
-const toneMap: Record<OnboardingSlideData["tone"], React.ComponentProps<typeof AppBadge>["tone"]> = {
-  red: "red",
-  blue: "blue",
-  purple: "purple",
-  gold: "gold",
-};
+// Each character owns one colour, declared once in CHARACTERS: khota is red,
+// fahes blue, kholasa pink, rasheed green, sada purple. Reading it from there
+// means a slide cannot drift from its character -- this badge used to carry a
+// hand-written tone, and the kholasa slide had ended up wearing sada's purple.
 
 const renderHero = (slide: OnboardingSlideData) => {
   const content = (
@@ -52,7 +51,7 @@ export const OnboardingSlide = ({ slide, width }: OnboardingSlideProps) => (
     testID="onboarding-slide-content"
   >
     <View style={{ gap: spacing.md }}>
-      <AppBadge label={slide.badgeLabel} tone={toneMap[slide.tone]} />
+      <AppBadge label={slide.badgeLabel} tone={CHARACTERS[slide.characterKey].colorKey} />
       {renderHero(slide)}
     </View>
     <View style={{ gap: spacing.md }}>

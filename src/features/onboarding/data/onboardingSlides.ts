@@ -11,7 +11,6 @@ export type OnboardingSlideData = {
   badgeLabel: string;
   imageSource?: ImageSourcePropType | null;
   backgroundSource?: ImageSourcePropType | null;
-  tone: "red" | "blue" | "purple" | "gold";
 };
 
 export const onboardingSlides: OnboardingSlideData[] = [
@@ -23,7 +22,6 @@ export const onboardingSlides: OnboardingSlideData[] = [
     badgeLabel: "خُطى | رفيق التخطيط",
     imageSource: assets.images.onboarding.smartPlanKhota,
     backgroundSource: assets.images.backgrounds.onboardingGradient,
-    tone: "red",
   },
   {
     id: "source-learning",
@@ -33,6 +31,5 @@ export const onboardingSlides: OnboardingSlideData[] = [
     badgeLabel: "خلاصة | رفيق التلخيص والمراجعة",
     imageSource: assets.images.onboarding.learningCompanions,
     backgroundSource: assets.images.backgrounds.onboardingGradient,
-    tone: "purple",
   },
 ];
