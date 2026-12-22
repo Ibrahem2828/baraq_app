@@ -353,3 +353,54 @@ Two notes for whoever runs this next:
   with `LLVM ERROR: out of memory`. Stop the emulator first, build with `--max-workers=2`, then
   start it.
 
+### Run 15b — signed in, 22 Dec 2026
+
+The owner signed in on a windowed emulator; everything below was then driven
+through the UI against production (`https://api.baraqapp.com`), read-only apart
+from the account's own study profile, which the owner authorised.
+
+| Check | Result |
+|---|---|
+| Tab bar | five tabs: الرئيسية، خطتي، **خُلاصتي**، مكتبتي، حسابي — evidence 76 |
+| P1-04 خُلاصتي tab | opens, lists a real summary with its status — evidence 77 |
+| P1-06 balance counter | **absent**, as designed: the wallet is closed server-side, and a "0" would read as "you are out of credit" |
+| P1-07 قريباً strip | فاحص، رشيد، صدى, muted, not pressable — evidence 76 |
+| Quick start | ملخّص جديد، خطة جديدة، رفع ملف، مكتبتي — no quiz entry |
+| Header menu | التعلم (مهام اليوم، خطة الأسبوع، رفع مصدر) and الحساب — no quizzes, recommendations or organisations |
+| Deep links | `RootNavigator` maps only `reset-password`, so no gated screen is addressable by link |
+
+Two scope leaks the device run caught, both fixed in `66ee48b`:
+
+- **Settings still offered الانضمام لجهة تعليمية.** The route is unregistered in
+  the V1 build, so the row was a button that did nothing. Tapped on device to
+  confirm: the screen did not change. The row now sits behind the same flag as
+  the route.
+- **The profile setup screen was branded with Rasheed**, labelled متاح جزئيًا,
+  advertising a character this build hides — and its copy promised quizzes. It
+  now carries a plain header where Rasheed is disabled.
+
+This is the general lesson of the run: gating a route is half the job. The
+entry points that navigate to it have to go behind the same flag, or the
+student meets a dead control.
+
+### Blocker found: no new student can finish onboarding on production
+
+Not caused by this branch. The chain, each link verified:
+
+1. The grade field is mandatory — saving it empty is refused with أدخل الصف الدراسي.
+2. `SubjectsSelectionScreen.tsx:38` passes the student's free-text grade into the
+   subjects query.
+3. `apps/subjects/views.py:60` filters `grade_level__iexact=grade_level`.
+4. Of the eight active subjects in production, **seven have an empty
+   `grade_level`** and the eighth is `'اول'`.
+
+So any grade a student types — including the app's own placeholder example,
+الصف الثاني عشر — matches nothing, the subject list is empty, and بدء الاستخدام
+cannot proceed because it requires one subject. The account is stranded in
+onboarding. Typing `اول` was the only way through, and it surfaced exactly one
+subject, which is the proof.
+
+Cheapest fix: stop sending `grade_level` as a filter (the stage alone is enough).
+Alternatives: make the filter tolerant of blank values, or fill the grade on the
+subject records.
+
