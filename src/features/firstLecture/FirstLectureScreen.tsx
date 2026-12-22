@@ -5,6 +5,10 @@ import {
 } from "react-native";
 
 import { appThemes } from "../../theme/themes";
+import {
+  MAX_SOURCE_FILE_SIZE_BYTES,
+  supportedSourceExtensions,
+} from "../sources/utils/sourceFormatters";
 
 export type LectureSource =
   | { kind: "file"; name: string; uri?: string; mimeType?: string; size?: number }
@@ -29,6 +33,16 @@ export type FirstLectureServices = {
     summary: LectureSummary, days: number, dailyMinutes: number,
   ) => Promise<readonly PlanTask[]>;
   openSource?: (source: LectureSource, page: number) => void;
+  /**
+   * Production hand-off. When given, the journey stops after the student has
+   * chosen a source and a level of detail, and this starts the real kholasa
+   * job and sends them into the app's own progress screen. Waiting, cancelling,
+   * credit settlement, resuming after the app is backgrounded and routing to
+   * the finished summary already live there; a second copy of that lifecycle
+   * inside this screen would drift from it. `summarize` and `createPlan` then
+   * go unused, and serve the offline preview.
+   */
+  handOff?: (source: LectureSource, detail: Detail) => Promise<void>;
 };
 
 type Props = {
@@ -47,8 +61,12 @@ const pink = appThemes.light.colors.characters.kholasa;
 const red = appThemes.light.colors.characters.khota;
 const number = (value: number) => new Intl.NumberFormat("ar-SY-u-nu-arab").format(value);
 const example: LectureSource = { kind: "example", name: "مقدمة في علم الخلية" };
-const supportedFile = /\.(pdf|docx|pptx|txt)$/i;
-const maxFileBytes = 50 * 1024 * 1024;
+// The handoff allowed 50 MB; the server takes 25 (MAX_SOURCE_FILE_SIZE_BYTES).
+// A student who picked a 40 MB lecture would have passed this check and then
+// been refused at upload, so both limits are read from the app's own source
+// rules rather than restated here.
+const supportedFile = new RegExp("\\.(" + supportedSourceExtensions.join("|") + ")$", "i");
+const maxFileBytes = MAX_SOURCE_FILE_SIZE_BYTES;
 const detailOptions: readonly Detail[] = ["قصير", "متوسط", "مفصّل"];
 
 function Label({ style, ...props }: TextProps) {
@@ -143,7 +161,7 @@ export function FirstLectureScreen({ services, demo = false }: Props) {
       const file = await services.pickFile();
       if (!file) return;
       if (!supportedFile.test(file.name) || file.size === 0 || (file.size ?? 0) > maxFileBytes) {
-        setError("اختر ملف PDF أو Word أو PowerPoint أو نصاً بحجم لا يتجاوز ٥٠ م.ب.");
+        setError("اختر ملف PDF أو Word أو PowerPoint أو صورة أو صوتاً أو نصاً، بحجم لا يتجاوز ٢٥ م.ب.");
         return;
       }
       setSource(file);
@@ -159,6 +177,11 @@ export function FirstLectureScreen({ services, demo = false }: Props) {
       return;
     }
     void run("خُلاصة ترتّب الأفكار…", "تعذّر إعداد الملخص. حاول مجدداً.", async () => {
+      if (services.handOff) {
+        setSource(input);
+        await services.handOff(input, detail);
+        return;
+      }
       setSummary(await services.summarize(input, detail));
       setSource(input);
       setCardsOpen(false);
