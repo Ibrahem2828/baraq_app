@@ -3,7 +3,7 @@
                  "name":  "Baraq",
                  "slug":  "baraq-app",
                  "description":  "Baraq | برّاق",
-                 "version":  "1.1.1",
+                 "version":  "1.2.0",
                  "orientation":  "portrait",
                  "userInterfaceStyle":  "automatic",
                  "scheme":  "baraq",
@@ -35,7 +35,7 @@
                                                       "foregroundImage":  "./src/assets/icons/app_icon_adaptive_foreground.png",
                                                       "backgroundColor":  "#F8FAFF"
                                                   },
-                                 "versionCode":  10101,
+                                 "versionCode":  10200,
                                  "intentFilters":  [
                                                        {
                                                            "action":  "VIEW",
