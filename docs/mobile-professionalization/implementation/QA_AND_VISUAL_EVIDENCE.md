@@ -498,3 +498,72 @@ Two things to carry forward:
   the same way. A bounded retry and an explicit error screen would make it
   visible.
 
+### Run 18 — P1-08 size work, 23 Dec 2026
+
+Commit `7b02ad4`, signed release builds, clean build directory, verified on a
+wiped emulator.
+
+| Artifact | Size | Target 40-45 MB |
+|---|---|---|
+| published 1.1.1, three ABIs | 114.0 MB | - |
+| 1.2.0 arm64-v8a, artwork as shipped | 86.3 MB | not met |
+| **1.2.0 arm64-v8a, artwork resized** | **58.1 MB** | **not met (49% off 1.1.1)** |
+
+Signing certificate `3fc35383...ea72`, identical to the published release, so
+the artifact updates an installed 1.1.1 in place.
+
+#### WebP was tried and reverted
+
+Converting the artwork to WebP reached 39.6 MB, inside the target, and the
+APK contained all 60 files. **Nothing rendered.** expo-updates lists every
+embedded asset with its type in `assets/app.manifest` and resolves it as
+`android_res/drawable/<name>.<type>`; the manifest still said `png` after a
+clean build, so every lookup missed. Side by side on the same emulator:
+published 1.1.1 drew the logo, the character and the background; the WebP
+build drew none of them (evidence 82).
+
+A build can pass, sign correctly and hit its size target while being
+completely broken. Only looking at the screen caught it.
+
+#### What was done instead
+
+The format stays PNG, so asset resolution is untouched, and the pixel count
+comes down. Characters and empty states were stored at 1254x1254 and slide
+artwork at 941x1672, while a 1080-wide phone draws them at roughly 400-500 px.
+Capping the long side at 760 (1080 for full-bleed backgrounds) took the assets
+from 94.9 MB to 31.2 MB with no colour loss, indistinguishable at the size a
+phone actually draws. A 256-colour palette was measured too (92% off) and
+rejected: visible dithering on the characters' smooth surfaces.
+
+#### Why the target is still missed
+
+With the artwork at 28.6 MB, the remaining weight is no longer art:
+
+| Part | MB |
+|---|---|
+| res (art) | 28.6 |
+| dex (code) | 25.2 |
+| lib (native) | 16.1 |
+
+Reaching 40-45 MB now needs either lossy images, the route that just broke
+rendering, or R8 code shrinking, which is not enabled. R8 removes what it
+believes is unused, and React Native reaches for classes reflectively that the
+analysis cannot see, so it can break one screen without failing the build --
+the same silent failure mode that cost three build cycles here. It deserves
+its own pass with every route checked on a device, not a change made just
+before a release.
+
+#### Character colours, verified on device
+
+| Character | Colour | Badge on device |
+|---|---|---|
+| خُطى | red `#C92A35` | red (evidence 80) |
+| خلاصة | pink `#D6417F` | pink (evidence 81) |
+
+The kholasa slide had been wearing sada's purple, and addressed her in the
+masculine. Both came from the slide restating by hand what `CHARACTERS`
+already declares; the badge now reads the character's own colour, and tests
+hold the five characters to the colours they are known by.
+
+Checks: `tsc` clean, `eslint` clean, **95 suites / 373 tests pass**.
+
