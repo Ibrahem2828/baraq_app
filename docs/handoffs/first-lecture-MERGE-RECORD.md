@@ -75,3 +75,40 @@ Still to do before it can be turned on:
 Typecheck, lint, `release:validate` for production, and the full suite:
 99 suites, 382 tests, all passing — including the package's own three journey
 tests, unchanged.
+
+## Device run — 2026-12-23
+
+Build: `1.2.0-preview`, x86_64, from the merged branch, `EXPO_PUBLIC_APP_ENV=staging`
+against `https://api.baraqapp.com`, `EXPO_PUBLIC_FEATURE_FIRST_LECTURE=true`.
+Emulator `baraq_test`, Android 16. Owner signed in with their own account.
+
+Verified:
+
+- The journey renders: kholasa's pink throughout, RTL, the character artwork
+  and the bundled Arabic font all correct.
+- Settings → **رحلة أول محاضرة** reaches it; the row is absent without the flag.
+- **ارفع محاضرة** opens the real Android document picker.
+- Dismissing the picker returns the journey to its welcome stage, not a stuck
+  spinner.
+- Choosing a real `.txt` advances to the source stage with the file's name and
+  the detail levels.
+- **ابدأ التلخيص** reaches the production API and the server answered.
+
+The run stopped at the server, not in the app: the account's balance is **٠
+توكن**, and the job was refused with `Insufficient available tokens.` So the
+path through picker → project → upload → job creation is exercised, and
+everything after job creation — progress, summary, plan — is still unverified.
+
+Two findings from the run:
+
+1. The screen's catch-all hid the reason, and a release build has no console,
+   so the first failure said only "تعذّر إعداد الملخص". Fixed: the server's
+   message now reaches the student (commit `a4a7fd9`).
+2. **The server's message is English.** An Arabic-first student is shown
+   `Insufficient available tokens.` This is a backend string, not a mobile one,
+   and it will appear anywhere the app surfaces a credit refusal.
+
+Not established: whether the source was uploaded before the job was refused.
+The library screen lists folders, and the account has none, so an uploaded
+source would not show there. If it was, a refused job leaves the student a file
+they did not choose to keep — worth checking before the flag is turned on.
