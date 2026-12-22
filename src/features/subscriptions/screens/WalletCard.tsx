@@ -1,4 +1,6 @@
 import React, { useRef, useState } from "react";
+import { Linking } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { useQuery } from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
 import { AppButton, AppCard, AppText } from "../../../components/ui";
@@ -9,11 +11,23 @@ import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
 import { spacing } from "../../../theme";
-import { checkedWallet, validRef, type Wallet } from "../wallet";
+import { checkedWallet, currencyLabel, validRef, type Offer, type Wallet } from "../wallet";
 
 const url = apiRoute("subscriptions/wallet/");
 const kinds = { welcome: "ترحيب", cash: "شحن شام كاش", usage: "استهلاك" };
 const states = { pending: "قيد المراجعة", rejected: "مرفوض", credited: "تمت الموافقة وإضافة الرصيد" };
+function PricingOption({ o, chosen, busy, onChoose }: { o: Offer; chosen: boolean; busy: boolean; onChoose: () => void }) {
+  return <AppCard style={{ gap: spacing.md }} variant={chosen ? "elevated" : undefined}>
+    {o.featured ? <AppText variant="caption" weight="bold">الأكثر اختيارًا</AppText> : null}
+    <AppText variant="title" weight="bold">{o.name_ar}</AppText>
+    <AppText variant="h2" weight="bold">{Number(o.amount).toLocaleString("ar")} {currencyLabel(o.currency)}</AppText>
+    <AppText weight="bold">{o.tokens.toLocaleString("ar")} توكن</AppText>
+    {o.features_ar.map(f => <AppText key={f}>✓ {f}</AppText>)}
+    <AppButton disabled={busy} variant={chosen ? "primary" : "secondary"}
+      title={chosen ? "تم اختيار الباقة" : "اختيار الباقة"} onPress={onChoose} />
+  </AppCard>;
+}
+
 export function WalletCard() {
   const id = useAuthStore(s => s.isAuthenticated ? s.user?.id : undefined);
   const session = getSessionGeneration();
@@ -28,6 +42,7 @@ function Panel({ owner, session }: { owner: number; session: number }) {
   const [file, attach] = useState<DocumentPicker.DocumentPickerAsset>();
   const [notice, show] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const lock = useRef(false);
   const current = () => getSessionGeneration() === session && useAuthStore.getState().user?.id === owner
     && useAuthStore.getState().isAuthenticated;
@@ -41,6 +56,12 @@ function Panel({ owner, session }: { owner: number; session: number }) {
   });
   const w = query.isSuccess ? query.data : undefined;
   const offer = w?.packages.find(o => o.quote === quote);
+  const link = w?.payment?.link ?? "";
+  const words = (w?.payment?.instructions ?? w?.instructions ?? "").trim();
+  const copyLink = async () => {
+    try { await Clipboard.setStringAsync(link); setCopied(true); setTimeout(() => setCopied(false), 2000); }
+    catch { setCopied(false); }
+  };
   const choose = async () => {
     if (lock.current) return;
     lock.current = true;
@@ -102,14 +123,19 @@ function Panel({ owner, session }: { owner: number; session: number }) {
         <AppText>الرصيد {w.balance} · المحجوز {w.reserved}</AppText>
         {page === 1 && !w.claimed ? <AppButton disabled={busy || query.isFetching}
           title={"استلام رصيد الترحيب · " + w.welcome} onPress={() => void submit(true)} /> : null}
-        {page === 1 && w.packages.length === 3 ? <>
+        {page === 1 && w.packages.length > 0 ? <>
           <AppText variant="title" weight="bold">شحن عبر شام كاش</AppText>
-          <AppText selectable>{w.instructions}</AppText>
-          {w.packages.map(o => <AppButton key={o.quote} disabled={busy}
-            title={o.tokens + " توكن · " + o.amount + " " + o.currency}
-            variant={o.quote === quote ? "primary" : "secondary"}
-            onPress={() => { select(o.quote); attach(undefined); enter(""); show(""); }} />)}
+          <AppText>اختر الباقة، ادفع عبر شام كاش، ثم أرفق صورة الإيصال.</AppText>
+          {w.packages.map(o => <PricingOption key={o.quote} o={o} busy={busy} chosen={o.quote === quote}
+            onChoose={() => { select(o.quote); attach(undefined); enter(""); show(""); setCopied(false); }} />)}
           {offer ? <>
+            <AppText weight="bold">المبلغ المطلوب: {Number(offer.amount).toLocaleString("ar")} {currencyLabel(offer.currency)}</AppText>
+            {link ? <>
+              <AppButton disabled={busy} title="افتح شام كاش للدفع" onPress={() => void Linking.openURL(link)} />
+              <AppButton disabled={busy} variant="secondary" title={copied ? "تم النسخ" : "نسخ الرابط"}
+                onPress={() => void copyLink()} />
+            </> : null}
+            {words ? <AppText selectable>{words}</AppText> : null}
             <AppTextInput label="مرجع التحويل" inputDirection="ltr" autoCapitalize="characters"
               maxLength={90} disabled={busy} value={reference} onChangeText={enter} />
             {reference && !validRef(reference) ? <AppText>أدخل ٤ إلى ٦٤ حرفًا إنجليزيًا أو رقمًا.</AppText> : null}

@@ -14,6 +14,7 @@ jest.mock("../../../store/authStore", () => ({
   useAuthStore: Object.assign(() => 3, {getState: () => ({user:{id:3}, isAuthenticated:true})}),
 }));
 jest.mock("expo-document-picker", () => ({ getDocumentAsync: jest.fn() }));
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 jest.mock("../../../components/ui", () => {
   const rn = jest.requireActual("react-native");
   return { AppButton: rn.Button, AppCard: rn.View, AppText: rn.Text };
