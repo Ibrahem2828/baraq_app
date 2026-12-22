@@ -567,3 +567,40 @@ hold the five characters to the colours they are known by.
 
 Checks: `tsc` clean, `eslint` clean, **95 suites / 373 tests pass**.
 
+### Run 19 — 1.2.0 published, 23 Dec 2026
+
+Built from `6de7b71` with all three ABIs, signed with the release key, and
+published to the self-hosted download page.
+
+| | Value |
+|---|---|
+| versionName / versionCode | 1.2.0 / 10200 |
+| ABIs | arm64-v8a, armeabi-v7a, x86_64 |
+| Size | 86.0 MB (published 1.1.1: 114.0 MB, 25% smaller) |
+| Signing cert | `3fc35383...ea72`, same as 1.1.1 |
+| SHA-256 | `69eb39f81792444047b6db829ea07493f29c9ee8e8a33564307ce0cf22ffb1f8` |
+
+Verified before publishing: installed published 1.1.1 on a wiped emulator,
+then updated in place to 1.2.0 (versionName went 1.1.1 -> 1.2.0 without an
+uninstall), launched it, and confirmed the artwork renders and khota's badge
+is red (evidence 83). Verified after publishing: downloaded the APK over the
+public URL and recomputed its SHA-256, which matched.
+
+#### Two defects the pre-publish check caught
+
+The android directory used for these builds is copied from the December QA
+worktree, and it does not read app.json. Two things that live in app.json had
+therefore never reached any APK built this way:
+
+- **Version.** `app/build.gradle` hardcodes the version, and it still said
+  versionCode 2 / 1.0.1. Published 1.1.1 is versionCode 10101, so Android
+  would have refused the install as a downgrade: the update would have failed
+  for every student, with no useful message. Set to 10200 / 1.2.0.
+- **Blocked permissions.** app.json blocks SYSTEM_ALERT_WINDOW and the two
+  legacy storage permissions, but the native manifest still declared all
+  three, so the hardening commit had never affected a shipped artifact. Added
+  `tools:node="remove"` for each; `aapt2 dump permissions` now reports none.
+
+Any future build from this directory needs both checked. `aapt2 dump badging`
+takes a second and is the only thing that catches the version one.
+
