@@ -319,3 +319,37 @@ Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes 
 - **Before:** login label "كلمة" instead of "كلمة المرور" (`70`). **Only `letterSpacing` change:** still clipped (`71`). **Label and button layout change:** "كلمة المرور" whole on login (`72`); every label whole on registration including "تأكيد كلمة المرور" and "رقم الهاتف" (`73`).
 - Jest 70 suites / 289 tests, typecheck and lint clean. The new AppText tests check that letterSpacing is not set and that the weight lives in the font family; they do not check the on-device layout.
 - **Not re-checked on the device:** the quiz "ابدأ الاختبار" button, the Fahes form button, the header menu rows, badges, tab labels. F-55 stays open for content-sized text outside labels and buttons.
+
+## Run 15 — V1 scope gating (phase 1), 22 Dec 2026
+
+Build: commit `4429c67` on `feat/v1-phase1-20261222`, release variant, `x86_64` only,
+debug-signed (emulator check, not a distributable artifact). Emulator `baraq_test`,
+Android 15, 1080x2400, headless. API origin `https://api.baraqapp.com`.
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | clean |
+| `eslint . --max-warnings=0` | clean |
+| Jest | 368 tests, 93 suites, all pass |
+| New: `src/navigation/__tests__/v1Scope.test.ts` | asserts every out-of-scope flag is off |
+| Gradle release build | BUILD SUCCESSFUL, 86 MB (x86_64 only, unminified debug-signed) |
+| Install and launch | installed, `MainActivity` resumed, no FATAL or ReactNativeJS error in logcat |
+| Login screen | renders correctly: Arabic RTL, no clipped labels — evidence 74 |
+
+**Verified at runtime:** the build produced from the phase-1 commit installs, starts and
+renders without error.
+
+**NOT verified at runtime, and why:** the tab bar, the قريباً strip, the balance counter and
+the absence of the gated routes all sit behind authentication. Checking them needs a student
+session, and this project does not create accounts on production to serve a test. They remain
+covered by the unit test above and by static review only.
+
+Two notes for whoever runs this next:
+
+- The shared `node_modules` is a junction, so `expo/AppEntry`'s relative `../../App` resolves
+  outside the project and Metro fails. The build worktree carries a local `index.js` entry
+  (uncommitted) to keep resolution inside it.
+- The native build and a running emulator together exhaust memory on this machine: clang dies
+  with `LLVM ERROR: out of memory`. Stop the emulator first, build with `--max-workers=2`, then
+  start it.
+
