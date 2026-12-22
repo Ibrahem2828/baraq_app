@@ -3,6 +3,7 @@ export * from "./ContinueSection";
 export * from "./HomeHeader";
 export * from "./HomeSkeleton";
 export * from "./NewUserStart";
+export * from "./ComingSoon";
 export * from "./QuickStart";
 export * from "./SectionCard";
 export * from "./SetupPrompt";

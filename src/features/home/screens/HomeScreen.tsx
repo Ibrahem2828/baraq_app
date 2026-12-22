@@ -16,6 +16,7 @@ import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/stud
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import {
   AdviceSection,
+  ComingSoon,
   ContinueSection,
   HomeHeader,
   HomeSkeleton,
@@ -180,6 +181,7 @@ export const HomeScreen = ({ navigation }: Props) => {
               onSummary={() => navigation.navigate("Kholasa")}
               onUpload={() => navigation.navigate("SourceUpload")}
             />
+            <ComingSoon />
           </>
         ) : null}
       </View>

@@ -14,6 +14,7 @@ import { NotificationsScreen } from "../features/notifications/screens/Notificat
 import { OnboardingPreviewScreen } from "../features/onboarding/screens/OnboardingPreviewScreen";
 import { RecommendationDetailsScreen } from "../features/recommendations/screens/RecommendationDetailsScreen";
 import { RecommendationsScreen } from "../features/recommendations/screens/RecommendationsScreen";
+import { RasheedScreen } from "../features/characters/screens/RasheedScreen";
 import { SubscriptionScreen } from "../features/subscriptions/screens/SubscriptionScreen";
 import { SummaryDetailsScreen } from "../features/summaries/screens/SummaryDetailsScreen";
 import { SummariesScreen } from "../features/summaries/screens/SummariesScreen";
@@ -99,12 +100,34 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
     >
       <Stack.Screen component={MainTabNavigator} name="MainTabs" options={{ headerShown: false }} />
       <Stack.Screen component={OnboardingPreviewScreen} name="OnboardingPreview" options={{ headerShown: false }} />
-      <Stack.Screen component={UnavailableAssistant} name="Rasheed" options={{ title: "غير متاح" }} />
-      <Stack.Screen component={UnavailableAssistant} name="Fahes" options={{ title: "غير متاح" }} />
+      {featureFlags.rasheed ? (
+        <>
+          <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "fade_from_bottom" }} />
+          <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "توصيات", animation: "slide_from_right" }} />
+          <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "تفاصيل التوصية", animation: "slide_from_right" }} />
+        </>
+      ) : (
+        <Stack.Screen component={UnavailableAssistant} name="Rasheed" options={{ title: "غير متاح" }} />
+      )}
+      {featureFlags.fahes ? (
+        <>
+          <Stack.Screen component={QuizListScreen} name="Fahes" options={{ title: "فاحص", animation: "fade_from_bottom" }} />
+          <Stack.Screen component={QuizListScreen} name="QuizList" options={{ title: "الاختبارات", animation: "slide_from_right" }} />
+          <Stack.Screen component={QuizCreateScreen} name="QuizCreate" options={{ title: "إنشاء اختبار", animation: "slide_from_right" }} />
+          <Stack.Screen
+            component={QuizDetailsScreen}
+            name="QuizDetails"
+            options={{ title: "تفاصيل الاختبار", animation: "slide_from_right" }}
+          />
+          <Stack.Screen component={QuizSolveScreen} name="QuizSolve" options={{ title: "حل الاختبار", animation: "fade" }} />
+          <Stack.Screen component={QuizResultScreen} name="QuizResult" options={{ title: "النتيجة", animation: "fade_from_bottom" }} />
+        </>
+      ) : (
+        <Stack.Screen component={UnavailableAssistant} name="Fahes" options={{ title: "غير متاح" }} />
+      )}
       <Stack.Screen component={KhotaScreen} name="Khota" options={{ title: "خُطى", animation: "slide_from_right" }} />
       <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مكتبتي", animation: "slide_from_right" }} />
       <Stack.Screen component={StudyPlansScreen} name="StudyPlans" options={{ title: "خططي الدراسية", animation: "slide_from_right" }} />
-      <Stack.Screen component={QuizListScreen} name="QuizList" options={{ title: "الاختبارات", animation: "slide_from_right" }} />
       {featureFlags.kholasa ? (
         <>
           <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
@@ -124,8 +147,6 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={AITaskFormScreen} name="AITaskForm" options={{ title: "طلب جديد", animation: "slide_from_right" }} />
       <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "حالة المهمة", animation: "slide_from_right" }} />
-      <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "توصيات", animation: "slide_from_right" }} />
-      <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "تفاصيل التوصية", animation: "slide_from_right" }} />
       <Stack.Screen component={SubscriptionScreen} name="Subscription" options={{ title: "الخطة والاستخدام", animation: "slide_from_right" }} />
       <Stack.Screen component={NotificationsScreen} name="Notifications" options={{ title: "الإشعارات", animation: "slide_from_right" }} />
       <Stack.Screen component={SupportTicketsScreen} name="SupportTickets" options={{ title: "تذاكر الدعم", animation: "slide_from_right" }} />
@@ -163,21 +184,15 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
         name="StudyTaskDetails"
         options={{ title: "تفاصيل المهمة", animation: "slide_from_right" }}
       />
-      <Stack.Screen component={QuizCreateScreen} name="QuizCreate" options={{ title: "إنشاء اختبار", animation: "slide_from_right" }} />
-      <Stack.Screen
-        component={QuizDetailsScreen}
-        name="QuizDetails"
-        options={{ title: "تفاصيل الاختبار", animation: "slide_from_right" }}
-      />
-      <Stack.Screen component={QuizSolveScreen} name="QuizSolve" options={{ title: "حل الاختبار", animation: "fade" }} />
-      <Stack.Screen component={QuizResultScreen} name="QuizResult" options={{ title: "النتيجة", animation: "fade_from_bottom" }} />
       <Stack.Screen component={ProfileScreen} name="Profile" options={{ title: "الملف الشخصي", animation: "slide_from_right" }} />
       <Stack.Screen
         component={EditProfileScreen}
         name="EditProfile"
         options={{ title: "تعديل الملف الشخصي", animation: "slide_from_right" }}
       />
-      <Stack.Screen component={JoinOrganizationScreen} name="JoinOrganization" options={{ title: "الانضمام لجهة تعليمية" }} />
+      {featureFlags.organizations ? (
+        <Stack.Screen component={JoinOrganizationScreen} name="JoinOrganization" options={{ title: "الانضمام لجهة تعليمية" }} />
+      ) : null}
       <Stack.Screen component={AboutScreen} name="About" options={{ title: "حول برّاق", animation: "slide_from_right" }} />
       <Stack.Screen
         component={PrivacyPolicyScreen}

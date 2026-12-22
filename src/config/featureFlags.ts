@@ -8,6 +8,9 @@ export type FeatureFlagKey =
   | "openSourceFile"
   | "kholasa"
   | "sada"
+  | "fahes"
+  | "rasheed"
+  | "organizations"
   | "monitoring";
 
 /** Student-facing roster for Baraq V1: Khulasa (summaries) and Khuta (study planning). Backend availability is separate. */
@@ -27,6 +30,14 @@ export const featureFlags: Readonly<Record<FeatureFlagKey, boolean>> = {
   // student build; backend/admin capabilities remain unchanged.
   kholasa: isCharacterAvailable("kholasa"),
   sada: false,
+  // Quizzes (Fahes) and recommendations (Rasheed) are later waves. Their
+  // screens stay unregistered in the student build rather than merely
+  // unlinked, so a deep link or a stale shortcut cannot reach them; the AI
+  // service refuses their task types independently (ENABLED_CHARACTERS).
+  fahes: isCharacterAvailable("fahes"),
+  rasheed: isCharacterAvailable("rasheed"),
+  // Joining an organization is an institutional feature, out of V1 scope.
+  organizations: false,
   monitoring: enabled(process.env.EXPO_PUBLIC_MONITORING_ENABLED),
 } as const;
 

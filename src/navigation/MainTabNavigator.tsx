@@ -10,6 +10,7 @@ import { useAppTheme } from "../hooks/useAppTheme";
 import { HomeScreen } from "../features/home/screens/HomeScreen";
 import { QuizListScreen } from "../features/quizzes/screens/QuizListScreen";
 import { SettingsScreen } from "../features/settings/screens/SettingsScreen";
+import { SummariesScreen } from "../features/summaries/screens/SummariesScreen";
 import { SourcesScreen } from "../features/sources/screens/SourcesScreen";
 import { StudyPlansScreen } from "../features/studyPlans/screens/StudyPlansScreen";
 import type { AppStackParamList, AppTabParamList } from "./types";
@@ -32,6 +33,13 @@ const QuizzesTab = () => {
   return <QuizListScreen navigation={navigation} />;
 };
 
+const SummariesTab = () => {
+  // SummariesScreen types its prop against the "Summaries" stack route; inside
+  // a tab there is no stack route object, and only navigation is used.
+  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList, "Summaries">>();
+  return <SummariesScreen navigation={navigation} route={{ key: "Summaries", name: "Summaries", params: undefined }} />;
+};
+
 const LibraryTab = () => {
   const navigation = useNavigation<StackNavigation>();
   return <SourcesScreen navigation={navigation} />;
@@ -48,6 +56,7 @@ const tabMeta: Record<
 > = {
   Home: { icon: "home-outline", iconActive: "home", title: "الرئيسية" },
   Plans: { icon: "checkmark-circle-outline", iconActive: "checkmark-circle", title: "خطتي" },
+  Summaries: { icon: "document-text-outline", iconActive: "document-text", title: "خُلاصتي" },
   Quizzes: { icon: "help-circle-outline", iconActive: "help-circle", title: "اختباراتي" },
   Library: { icon: "library-outline", iconActive: "library", title: "مكتبتي" },
   Account: { icon: "person-circle-outline", iconActive: "person-circle", title: "حسابي" },
@@ -87,6 +96,9 @@ export const MainTabNavigator = () => {
     >
       <Tab.Screen component={HomeTab} name="Home" options={{ title: tabMeta.Home.title }} />
       <Tab.Screen component={PlansTab} name="Plans" options={{ title: tabMeta.Plans.title }} />
+      {isCharacterAvailable("kholasa") ? (
+        <Tab.Screen component={SummariesTab} name="Summaries" options={{ title: tabMeta.Summaries.title }} />
+      ) : null}
       {isCharacterAvailable("fahes") ? (
         <Tab.Screen component={QuizzesTab} name="Quizzes" options={{ title: tabMeta.Quizzes.title }} />
       ) : null}
