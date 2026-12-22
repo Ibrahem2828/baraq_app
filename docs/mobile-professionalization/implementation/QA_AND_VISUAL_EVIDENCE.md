@@ -404,3 +404,41 @@ Cheapest fix: stop sending `grade_level` as a filter (the stage alone is enough)
 Alternatives: make the filter tolerant of blank values, or fill the grade on the
 subject records.
 
+### Run 16 — the onboarding fix, 22 Dec 2026
+
+Commit `76901e5`. `tsc` clean, `eslint` clean, **370 tests in 94 suites pass**,
+including a new one asserting the catalogue filters never carry a grade.
+
+**Measured against the live production data** (read-only Django shell, stage
+بكالوريا):
+
+| Filter | Subjects returned |
+|---|---|
+| stage only — what the client now sends | **8** |
+| stage + `الصف الثاني عشر` (the app's own placeholder example) | 0 |
+| stage + `الثاني الثانوي` | 0 |
+| stage + `Test Grade 12` | 0 |
+| stage + `اول` | 1 |
+
+That is the defect and its fix in one table: every grade a student would
+plausibly type returned nothing, and the stage alone returns the whole
+catalogue.
+
+**On-device verification of this commit: NOT DONE.** The emulator will no
+longer cold-start the app. A fresh install hangs on the splash screen, and the
+React instance is torn down in a loop — expo-updates fails to load its embedded
+update, and `App.tsx`'s `Updates.reloadAsync()` RTL flip compounds it. This is
+not the fix: **the known-good `qa-release-x86_64.apk` from 21 Dec hangs exactly
+the same way on a fresh install.** Run 15b only succeeded because the build was
+installed *over* an existing app that already carried the RTL flag and an
+expo-updates database.
+
+Two things follow, neither of them about this commit:
+
+- Cold start on a first install deserves its own investigation on a real
+  device. If it reproduces there, a student installing Baraq for the first time
+  sees a splash screen that never ends.
+- The comment at `App.tsx:22` claims the RTL reload "can never loop". It can:
+  `Updates.reloadAsync()` reloads the JS bundle without restarting the process,
+  so `I18nManager.isRTL` is still false when the new bundle evaluates.
+
