@@ -31,6 +31,7 @@ import {
   useSetupStudentProfileMutation,
 } from "../api/profileQueries";
 import type { EducationStage, StudentProfileRequest } from "../types";
+import { featureFlags } from "../../../config/featureFlags";
 
 type Props = NativeStackScreenProps<AppStackParamList, "ProfileSetup">;
 
@@ -170,15 +171,28 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <CharacterHeroCard
-          accentColor={colors.characters.rasheed}
-          description="يمكنك إكمال ملفك الدراسي لتحصل على خطط واختبارات أدق، ويمكنك العودة إليه لاحقًا."
-          imageSource={assets.characters.rasheed.success}
-          name="رشيد"
-          role="الإرشاد وتحسين التجربة"
-          statusLabel="متاح جزئيًا"
-          title="إعداد الملف الدراسي"
-        />
+        {/* Rasheed introduces this screen only where Rasheed is enabled. In the
+            V1 build he is not, so branding the screen with him would advertise a
+            character the student cannot reach, and "متاح جزئيًا" would be untrue.
+            The plain header carries the same instruction without a character. */}
+        {featureFlags.rasheed ? (
+          <CharacterHeroCard
+            accentColor={colors.characters.rasheed}
+            description="يمكنك إكمال ملفك الدراسي لتحصل على خطط واختبارات أدق، ويمكنك العودة إليه لاحقًا."
+            imageSource={assets.characters.rasheed.success}
+            name="رشيد"
+            role="الإرشاد وتحسين التجربة"
+            statusLabel="متاح جزئيًا"
+            title="إعداد الملف الدراسي"
+          />
+        ) : (
+          <AppCard style={{ gap: spacing.sm }} variant="elevated">
+            <AppText variant="h2" weight="bold">إعداد الملف الدراسي</AppText>
+            <AppText color="text.secondary" variant="body">
+              يمكنك إكمال ملفك الدراسي لتحصل على خطط وملخّصات أدق، ويمكنك العودة إليه لاحقًا.
+            </AppText>
+          </AppCard>
+        )}
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller

@@ -11,6 +11,7 @@ import { themeModeOptions, useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import type { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
+import { featureFlags } from "../../../config/featureFlags";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
@@ -81,8 +82,12 @@ export const SettingsScreen = ({ navigation }: Props) => {
 
         <Section title="المساعدة">
           <AppListRow icon="chatbubbles-outline" label="الدعم الفني" onPress={() => navigation.navigate("SupportTickets")} />
-          <AppDivider inset={spacing.xs} />
-          <AppListRow icon="school-outline" label="الانضمام لجهة تعليمية" onPress={() => navigation.navigate("JoinOrganization")} />
+          {featureFlags.organizations ? (
+            <>
+              <AppDivider inset={spacing.xs} />
+              <AppListRow icon="school-outline" label="الانضمام لجهة تعليمية" onPress={() => navigation.navigate("JoinOrganization")} />
+            </>
+          ) : null}
         </Section>
 
         <Section title="التطبيق">
