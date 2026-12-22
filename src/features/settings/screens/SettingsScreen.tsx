@@ -105,6 +105,12 @@ export const SettingsScreen = ({ navigation }: Props) => {
           </View>
           <AppDivider inset={spacing.xs} />
           <AppListRow icon="sparkles-outline" label="مراجعة تعريف برّاق" onPress={() => navigation.navigate("OnboardingPreview")} />
+          {featureFlags.firstLecture ? (
+            <>
+              <AppDivider inset={spacing.xs} />
+              <AppListRow icon="school-outline" label="رحلة أول محاضرة" onPress={() => navigation.navigate("FirstLecture")} />
+            </>
+          ) : null}
           <AppDivider inset={spacing.xs} />
           <AppListRow icon="refresh-outline" label="إعادة إظهار إرشادات المكتبة" onPress={() => void resetGuides()} />
           <AppDivider inset={spacing.xs} />
