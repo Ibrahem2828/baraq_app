@@ -20,3 +20,13 @@ describe("onboarding slide colour", () => {
     expect(CHARACTERS.sada.colorKey).toBe("purple");
   });
 });
+
+// Kholasa is referred to in the feminine throughout the product ("رفيقة"),
+// so a slide that introduces her must not address her in the masculine.
+describe("onboarding slide wording", () => {
+  it("addresses kholasa in the feminine", () => {
+    const slide = onboardingSlides.find((s) => s.characterKey === "kholasa");
+    expect(slide).toBeDefined();
+    expect(slide?.badgeLabel).toContain("رفيقة");
+  });
+});

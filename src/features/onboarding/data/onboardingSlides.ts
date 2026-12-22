@@ -28,7 +28,7 @@ export const onboardingSlides: OnboardingSlideData[] = [
     title: "لخّص وراجع من مصادرك",
     description: "ارفع ملفاتك واطلب من خلاصة ملخّصًا وبطاقات مراجعة تناسب وقتك.",
     characterKey: "kholasa",
-    badgeLabel: "خلاصة | رفيق التلخيص والمراجعة",
+    badgeLabel: "خلاصة | رفيقة التلخيص والمراجعة",
     imageSource: assets.images.onboarding.learningCompanions,
     backgroundSource: assets.images.backgrounds.onboardingGradient,
   },
