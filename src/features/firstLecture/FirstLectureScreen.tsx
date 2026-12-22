@@ -4,6 +4,7 @@ import {
   type TextProps,
 } from "react-native";
 
+import { normalizeApiError } from "../../services/api/errorNormalizer";
 import { appThemes } from "../../theme/themes";
 import {
   MAX_SOURCE_FILE_SIZE_BYTES,
@@ -148,8 +149,15 @@ export function FirstLectureScreen({ services, demo = false }: Props) {
     setBusy(message);
     try {
       await operation();
-    } catch {
-      setError(fallback);
+    } catch (caught) {
+      // The handoff threw the reason away and always showed its own sentence,
+      // so a student out of credit, over the size limit or offline read the
+      // same unhelpful line and could not tell what to do. The server's own
+      // Arabic message is better than any wording guessed here; the fallback
+      // is for errors that carry none.
+      const normalized = normalizeApiError(caught);
+      const own = caught instanceof Error ? caught.message : "";
+      setError(normalized.message || own || fallback);
     } finally {
       active.current = false;
       setBusy("");
