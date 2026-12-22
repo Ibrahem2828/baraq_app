@@ -59,6 +59,7 @@ import { WeekPlanScreen } from "../features/studyPlans/screens/WeekPlanScreen";
 import { SubjectsSelectionScreen } from "../features/subjects/screens/SubjectsSelectionScreen";
 import { AppStackParamList } from "./types";
 import { featureFlags } from "../config/featureFlags";
+import { FirstLectureRoute } from "../features/firstLecture/FirstLectureRoute";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
@@ -100,6 +101,9 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
     >
       <Stack.Screen component={MainTabNavigator} name="MainTabs" options={{ headerShown: false }} />
       <Stack.Screen component={OnboardingPreviewScreen} name="OnboardingPreview" options={{ headerShown: false }} />
+      {featureFlags.firstLecture ? (
+        <Stack.Screen component={FirstLectureRoute} name="FirstLecture" options={{ headerShown: false }} />
+      ) : null}
       {featureFlags.rasheed ? (
         <>
           <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "fade_from_bottom" }} />

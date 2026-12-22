@@ -10,6 +10,7 @@ export type FeatureFlagKey =
   | "sada"
   | "fahes"
   | "rasheed"
+  | "firstLecture"
   | "organizations"
   | "monitoring";
 
@@ -36,6 +37,10 @@ export const featureFlags: Readonly<Record<FeatureFlagKey, boolean>> = {
   // service refuses their task types independently (ENABLED_CHARACTERS).
   fahes: isCharacterAvailable("fahes"),
   rasheed: isCharacterAvailable("rasheed"),
+  // The guided first-lecture journey. It starts a real kholasa job and spends
+  // a student's tokens, and it has not been run end to end on a device with a
+  // real account yet, so it stays off in the student build until it has been.
+  firstLecture: previewOnly && enabled(process.env.EXPO_PUBLIC_FEATURE_FIRST_LECTURE),
   // Joining an organization is an institutional feature, out of V1 scope.
   organizations: false,
   monitoring: enabled(process.env.EXPO_PUBLIC_MONITORING_ENABLED),

@@ -7,6 +7,8 @@ export type AppTabParamList = { Home: undefined; Plans: undefined; Summaries: un
 export type AppStackParamList = {
   MainTabs: NavigatorScreenParams<AppTabParamList> | undefined;
   OnboardingPreview: undefined;
+  /** Guided first-lecture journey; registered only when featureFlags.firstLecture. */
+  FirstLecture: undefined;
   Khota: undefined; Fahes: undefined; Rasheed: undefined; Kholasa: undefined; Sada: undefined;
   Sources: undefined;
   SourceUpload: { collectionId?: number | string } | undefined; SourceDetails: { sourceId: number | string }; SourceUse: { sourceId: number | string; assistant?: "kholasa" | "khota"; summaryId?: number };
