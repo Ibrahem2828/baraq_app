@@ -31,6 +31,10 @@ test("resend deadline tolerates suspension and honors numeric retry delays", () 
   expect(retryDelay(Infinity)).toBe(60);
   expect(verificationFeedback({ code: "VALIDATION" })).toContain("انتهت صلاحيته");
   expect(verificationFeedback({ code: "NETWORK" })).toContain("الاتصال");
+  expect(verificationFeedback({ code: "VALIDATION", backendCode: "otp_expired" })).toContain("اطلب رمزًا جديدًا");
+  expect(verificationFeedback({ code: "VALIDATION", backendCode: "otp_too_many_attempts" })).toContain("تجاوزت");
+  expect(verificationFeedback({ code: "VALIDATION", backendCode: "otp_invalid" })).toContain("غير صحيح");
+  expect(verificationFeedback({ code: "VALIDATION", backendCode: "otp_invalid" })).not.toContain("انتهت");
 });
 
 test("validates optional academic hours, phone numbers and link format", () => {

@@ -25,6 +25,11 @@
                              "buildNumber":  "2"
                          },
                  "android":  {
+                                 "blockedPermissions":  [
+                                                           "android.permission.SYSTEM_ALERT_WINDOW",
+                                                           "android.permission.READ_EXTERNAL_STORAGE",
+                                                           "android.permission.WRITE_EXTERNAL_STORAGE"
+                                                       ],
                                  "package":  "com.baraq.app",
                                  "adaptiveIcon":  {
                                                       "foregroundImage":  "./src/assets/icons/app_icon_adaptive_foreground.png",

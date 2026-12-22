@@ -116,6 +116,8 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
               <AppTextInput
                 error={errors.code?.message}
                 autoComplete="one-time-code"
+                textContentType="oneTimeCode"
+                accessibilityHint="رمز مكوّن من 6 أرقام وصلك على بريدك. يمكنك لصقه."
                 autoCorrect={false}
                 returnKeyType="done"
                 onSubmitEditing={() => void onSubmit()}
