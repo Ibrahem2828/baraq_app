@@ -20,6 +20,7 @@ import {
   useUserSubjectsQuery,
 } from "../api/subjectsQueries";
 import { navigateToTab } from "../../../navigation/navigateToTab";
+import { subjectCatalogueFilters } from "../utils/subjectFilters";
 
 type Props = NativeStackScreenProps<AppStackParamList, "SubjectsSelection">;
 
@@ -32,13 +33,8 @@ export const SubjectsSelectionScreen = ({ navigation }: Props) => {
   const [pendingSubjectId, setPendingSubjectId] = useState<number | null>(null);
   const [mutationMessage, setMutationMessage] = useState<string | null>(null);
   const filters = useMemo(
-    () => ({
-      page_size: 100,
-      education_stage: studentProfile?.education_stage ?? undefined,
-      grade_level: studentProfile?.grade_level ?? undefined,
-      is_active: true,
-    }),
-    [studentProfile?.education_stage, studentProfile?.grade_level],
+    () => subjectCatalogueFilters(studentProfile),
+    [studentProfile],
   );
   const subjectsQuery = useSubjectsQuery(filters);
   const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
