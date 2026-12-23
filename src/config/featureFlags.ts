@@ -3,7 +3,6 @@ import { APP_ENV } from "./env";
 const enabled = (value: string | undefined): boolean => value?.trim().toLowerCase() === "true";
 
 export type FeatureFlagKey =
-  | "accountDeletion"
   | "editStudyPlan"
   | "openSourceFile"
   | "kholasa"
@@ -20,7 +19,6 @@ export const isCharacterAvailable = (key: MobileCharacterKey): boolean =>
 const previewOnly = APP_ENV !== "production";
 
 export const featureFlags: Readonly<Record<FeatureFlagKey, boolean>> = {
-  accountDeletion: enabled(process.env.EXPO_PUBLIC_FEATURE_ACCOUNT_DELETION),
   editStudyPlan: previewOnly && enabled(process.env.EXPO_PUBLIC_FEATURE_EDIT_STUDY_PLAN),
   openSourceFile: enabled(process.env.EXPO_PUBLIC_FEATURE_OPEN_SOURCE_FILE),
   // V1 exposes Khulasa and Khuta. The other assistants stay hidden in the
