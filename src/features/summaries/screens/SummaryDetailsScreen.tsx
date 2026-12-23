@@ -22,6 +22,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
 import { getAIJob, listAIJobs } from "../../aiJobs/api/aiJobsApi";
+import { AIJobFeedback } from "../../aiJobs/components";
 import { linkedResult, positive, studyContent, uuid } from "../../conversation/content";
 import { useSourceCollectionSourcesQuery } from "../../sources/api/sourceCollectionsQueries";
 import { getCollectionSources } from "../../sources/utils/sourceFormatters";
@@ -165,6 +166,14 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
           <BaraqSectionHeader showThread={false} title="أسئلة للمراجعة الذاتية" />
           {questions.map((question, i) => <AppText key={i} selectable>{question}</AppText>)}
         </AppCard> : null}
+        {/* Rating sits where the student finishes reading, and only for a verified completed job. */}
+        {result.data?.id ? (
+          <AIJobFeedback
+            key={[user, generation, summaryId, result.data.id].join("/")}
+            kind="summary"
+            publicId={result.data.id}
+          />
+        ) : null}
         <AppButton leftIcon={<AppIcon name="calendar-outline" size={18} color="text.inverse" />}
           title="متابعة الدراسة مع خُطى" onPress={plan} />
       </ScrollView>

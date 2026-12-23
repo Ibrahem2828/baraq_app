@@ -27,6 +27,8 @@ import { spacing } from "../../../theme";
 import { formatDateRange } from "../../../utils/dates";
 import { formatMinutes, formatPercentage, parsePercentage } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
+import { useResultJobId } from "../../aiJobs/hooks/useResultJobId";
+import { AIJobFeedback } from "../../aiJobs/components";
 import {
   useCompleteStudyTaskMutation,
   useDeleteStudyPlanMutation,
@@ -70,7 +72,7 @@ const generationMeta: Record<
 
 export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   const { colors } = useAppTheme();
-  const { planId } = route.params;
+  const { planId, jobId } = route.params;
   const planQuery = useStudyPlanDetailQuery(planId);
   const deleteMutation = useDeleteStudyPlanMutation();
   const completeMutation = useCompleteStudyTaskMutation();
@@ -81,6 +83,14 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const plan = planQuery.data;
+  // Only an AI-generated plan has a job to rate; manual plans carry no rating card.
+  const ratingJobId = useResultJobId({
+    character: "khota",
+    resultType: "study_plan",
+    resultId: planId,
+    jobId,
+    enabled: plan?.generation_type === "ai",
+  });
 
   const runTaskAction = async (task: StudyTask, action: TaskActionType, successMessage: string) => {
     if (lock.current || moving || deleteMutation.isPending) return;
@@ -290,6 +300,10 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
             </View>
           )}
         </View>
+
+        {plan.generation_type === "ai" && ratingJobId ? (
+          <AIJobFeedback key={[plan.id, ratingJobId].join("/")} kind="plan" publicId={ratingJobId} />
+        ) : null}
 
         {deleteMutation.error ? (
           <AppText color="semantic.error" variant="bodySmall">

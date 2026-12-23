@@ -23,6 +23,7 @@ import { AIJobErrorState, AIJobFeedback, AIJobProgressIndicator, AIJobStatusCard
 import { plain, positive, record, tokenLabel, uuid } from "../../conversation/content";
 import { isActiveAIJobStatus } from "../types";
 import { openAIJobResult } from "../utils/aiJobRouter";
+import { ratingKindForResultType } from "../utils/rating";
 
 type Props = NativeStackScreenProps<AppStackParamList, "AIJobProgress">;
 
@@ -126,7 +127,9 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
         </AppCard>
         {job.status === "failed" ? <AIJobErrorState job={job} onRetry={retryFromSource} /> : null}
         {job.status === "completed" && !job.result_id ? <AppText>لا يوجد مرجع نتيجة متاح لهذه المهمة.</AppText> : null}
-        {job.status === "completed" ? <AIJobFeedback publicId={job.public_id} /> : null}
+        {job.status === "completed" ? (
+          <AIJobFeedback key={job.public_id} kind={ratingKindForResultType(job.result_type)} publicId={job.public_id} />
+        ) : null}
         {notice ? <BaraqToast message={notice} tone="error" /> : null}
         {active ? (
           <View style={{ gap: spacing.sm }}>

@@ -1,18 +1,20 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { useAuthStore } from "../../../store/authStore";
 import { trackEvent } from "../../../services/observability";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { uuid } from "../../conversation/content";
 import { reconcileTrackedAIJob, trackActiveAIJob } from "../storage/activeAIJobsStorage";
 import { subscriptionQueryKeys } from "../../subscriptions/api/subscriptionsQueries";
 import { isTerminalAIJobStatus } from "../types";
-import type { AIJob, CreateAIJobPayload, SubmitAIJobFeedbackPayload } from "../types";
+import type { AIJob, AIJobFeedbackRecord, CreateAIJobPayload, SubmitAIJobFeedbackPayload } from "../types";
 import {
   cancelAIJob,
   createAIJob,
   getAIJob,
   getAIJobCapabilities,
+  getAIJobFeedback,
   refreshAIJob,
   submitAIJobFeedback,
 } from "./aiJobsApi";
@@ -29,6 +31,7 @@ export const aiJobQueryKeys = {
   all: ["aiJobs"] as const,
   capabilities: ["aiJobs", "capabilities"] as const,
   detail: (publicId: string) => ["aiJobs", "detail", publicId] as const,
+  feedback: (publicId: string) => ["aiJobs", "feedback", publicId] as const,
 };
 
 const syncJob = (queryClient: QueryClient, job: AIJob): void => {
@@ -111,7 +114,34 @@ export const useCancelAIJobMutation = () => {
   });
 };
 
-export const useSubmitAIJobFeedbackMutation = () =>
-  useMutation<unknown, NormalizedApiError, { publicId: string; payload: SubmitAIJobFeedbackPayload }>({
-    mutationFn: ({ publicId, payload }) => normalize(() => submitAIJobFeedback(publicId, payload)),
+/** The caller's own rating for a job, or null when they have not rated it yet. */
+export const useAIJobFeedbackQuery = (publicId?: string) => {
+  const user = useAuthStore((state) => (state.isAuthenticated ? state.user?.id : undefined));
+  return useQuery<AIJobFeedbackRecord | null, NormalizedApiError>({
+    queryKey: aiJobQueryKeys.feedback(publicId ?? ""),
+    enabled: Boolean(user && uuid(publicId)),
+    retry: false,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const generation = getSessionGeneration();
+      if (!uuid(publicId)) throw new Error("Invalid job");
+      const feedback = await normalize(() => getAIJobFeedback(publicId));
+      if (generation !== getSessionGeneration()) throw new Error("Stale feedback");
+      return feedback;
+    },
   });
+};
+
+export const useSubmitAIJobFeedbackMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation<AIJobFeedbackRecord, NormalizedApiError, { publicId: string; payload: SubmitAIJobFeedbackPayload }, number>({
+    retry: false,
+    networkMode: "always",
+    onMutate: () => getSessionGeneration(),
+    mutationFn: ({ publicId, payload }) => normalize(() => submitAIJobFeedback(publicId, payload)),
+    onSuccess: (feedback, { publicId }, generation) => {
+      if (generation !== getSessionGeneration() || !uuid(publicId)) return;
+      queryClient.setQueryData(aiJobQueryKeys.feedback(publicId), feedback);
+    },
+  });
+};

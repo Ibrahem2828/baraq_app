@@ -71,8 +71,15 @@ export const openAIJobResult = (
     }
     return { opened: true };
   }
-  if (job.character === "khota" && job.result_type !== "study_plan") {
-    return { opened: false, message: "مرجع الخطة غير صالح." };
+  if (job.character === "khota") {
+    if (job.result_type !== "study_plan") return { opened: false, message: "مرجع الخطة غير صالح." };
+    const planId = positive(job.result_id);
+    if (!planId) return { opened: false, message: "اكتملت المهمة، لكن لم يرسل الخادم مرجع نتيجة صالحًا." };
+    // Carry the job id so the plan screen can offer the student their rating for this exact job.
+    const params = uuid(job.public_id) ? { planId, jobId: job.public_id } : { planId };
+    if (options.replaceCurrent) navigation.dispatch(StackActions.replace("StudyPlanDetails", params));
+    else navigation.navigate("StudyPlanDetails", params);
+    return { opened: true };
   }
   return openAIResultReference(navigation, job, options);
 };

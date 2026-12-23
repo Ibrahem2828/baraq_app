@@ -112,6 +112,27 @@ describe("openAIJobResult", () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it("opens a verified Khuta plan with its job id so the plan screen can offer its rating", () => {
+    const { navigate, navigation } = createNavigation();
+
+    expect(openAIJobResult(navigation, job({
+      character: "khota", task_type: "khota_generate_plan", result_type: "study_plan", result_id: "11",
+    }))).toEqual({ opened: true });
+    expect(navigate).toHaveBeenCalledWith("StudyPlanDetails", {
+      planId: 11,
+      jobId: "00000000-0000-4000-8000-000000000001",
+    });
+  });
+
+  it("rejects a Khuta plan that has no result reference", () => {
+    const { navigate, navigation } = createNavigation();
+
+    expect(openAIJobResult(navigation, job({
+      character: "khota", task_type: "khota_generate_plan", result_type: "study_plan", result_id: null,
+    }))).toEqual({ opened: false, message: "اكتملت المهمة، لكن لم يرسل الخادم مرجع نتيجة صالحًا." });
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it("rejects a Khuta job that does not reference a study plan", () => {
     const { navigate, navigation } = createNavigation();
 

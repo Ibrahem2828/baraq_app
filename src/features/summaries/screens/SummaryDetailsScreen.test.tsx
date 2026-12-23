@@ -34,6 +34,11 @@ jest.mock("../StudyDeck", () => ({
   StudyDeck: ({ cards }: { cards: { front: string }[] }) => cards.length ?
     jest.requireActual("react").createElement(jest.requireActual("react-native").Text, null, cards[0].front) : null,
 }));
+// The rating card itself is covered by AIJobFeedback.test.tsx; here only its placement matters.
+jest.mock("../../aiJobs/components", () => ({
+  AIJobFeedback: ({ publicId, kind }: { publicId: string; kind?: string }) =>
+    jest.requireActual("react").createElement(jest.requireActual("react-native").Text, null, `rating:${kind}:${publicId}`),
+}));
 jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
 
 test("opens stored cards, checks the source, asks before sharing and passes only context to Khuta", async () => {
@@ -48,6 +53,8 @@ test("opens stored cards, checks the source, asks before sharing and passes only
   </QueryClientProvider>);
   expect(await screen.findByText("Review")).toBeTruthy();
   expect(mockGet).toHaveBeenCalledWith(mockJobId);
+  // The summary can be rated where it is read, but only through the verified completed job.
+  expect(await screen.findByText(`rating:summary:${mockJobId}`)).toBeTruthy();
   fireEvent.press(screen.getByText("عرض المصدر · ص 3"));
   expect(mockNavigate).toHaveBeenCalledWith("SourceDetails", { sourceId: 4 });
   fireEvent.press(screen.getByText("مشاركة"));

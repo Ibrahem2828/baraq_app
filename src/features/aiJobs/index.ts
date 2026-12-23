@@ -4,5 +4,7 @@ export * from "./components";
 export * from "./hooks/useAIJob";
 export * from "./hooks/useAIJobPolling";
 export * from "./hooks/useActiveAIJobs";
+export * from "./hooks/useResultJobId";
+export * from "./utils/rating";
 export * from "./storage/activeAIJobsStorage";
 export * from "./types";
