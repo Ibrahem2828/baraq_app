@@ -28,6 +28,19 @@ export type FirstLectureHandOff = {
   openProgress: (jobPublicId: string) => void;
 };
 
+/**
+ * The backend takes `summary_length`, one of short/medium/detailed
+ * (services.py:358), and silently falls back to medium for anything else. The
+ * journey's own labels are Arabic, so sending them straight through made the
+ * student's choice of قصير or مفصّل do nothing at all -- the job payload read
+ * medium every time. Caught on a device by reading the job the app created.
+ */
+const SUMMARY_LENGTHS: Record<string, "short" | "medium" | "detailed"> = {
+  "قصير": "short",
+  "متوسط": "medium",
+  "مفصّل": "detailed",
+};
+
 export const pickLectureFile: FirstLectureServices["pickFile"] = async () => {
   const result = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true });
   if (result.canceled || !result.assets?.length) return null;
@@ -77,7 +90,7 @@ export const createFirstLectureHandOff =
       task_type: "kholasa_generate_summary",
       project: project.public_id,
       source: uploaded.id,
-      input: { detail_level: detail },
+      input: { summary_length: SUMMARY_LENGTHS[detail] ?? "medium" },
     });
 
     // Tracked with the same store the lifecycle hook reads, so a job started

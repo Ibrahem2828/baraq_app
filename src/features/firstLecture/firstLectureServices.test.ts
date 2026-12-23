@@ -30,7 +30,12 @@ describe("the first lecture hand-off", () => {
     );
     expect(createAIJob).toHaveBeenCalledTimes(1);
     expect(createAIJob).toHaveBeenCalledWith(
-      expect.objectContaining({ task_type: "kholasa_generate_summary", source: 77, project: "proj-1" }),
+      expect.objectContaining({
+        task_type: "kholasa_generate_summary",
+        source: 77,
+        project: "proj-1",
+        input: { summary_length: "medium" },
+      }),
     );
     expect(openProgress).toHaveBeenCalledWith("job-9");
   });
@@ -65,4 +70,17 @@ describe("the first lecture hand-off", () => {
     ).rejects.toThrow("تعذّر قراءة الملف");
     expect(uploadStudentSource).not.toHaveBeenCalled();
   });
+});
+
+test.each([
+  ["قصير", "short"],
+  ["متوسط", "medium"],
+  ["مفصّل", "detailed"],
+])("sends %s to the backend as %s", async (chosen, expected) => {
+  // The backend takes short/medium/detailed and quietly uses medium for
+  // anything else, so an unmapped Arabic label loses the student's choice.
+  await createFirstLectureHandOff({ subjectId: 5, openProgress: jest.fn() })(file, chosen);
+  expect(createAIJob).toHaveBeenCalledWith(
+    expect.objectContaining({ input: { summary_length: expected } }),
+  );
 });
