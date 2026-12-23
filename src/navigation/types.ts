@@ -18,5 +18,5 @@ export type AppStackParamList = {
   QuizList: undefined; QuizCreate: undefined; QuizDetails: { quizId: number }; QuizSolve: { attemptId: number; quizId?: number }; QuizResult: { attemptId: number };
   Recommendations: undefined; RecommendationDetails: { recommendationId: number }; Summaries: undefined; SummaryDetails: { summaryId: number; jobId?: string; rescue?: boolean }; Transcriptions: undefined; TranscriptionDetails: { transcriptionId: number };
   Subscription: undefined; Notifications: undefined; SupportTickets: undefined; SupportTicketCreate: undefined; SupportTicketDetails: { ticketId: number }; ChangePassword: undefined;
-  Profile: undefined; EditProfile: undefined; Settings: undefined; JoinOrganization: undefined; AccountDeletion: undefined; About: undefined; PrivacyPolicy: undefined; Terms: undefined;
+  Profile: undefined; EditProfile: undefined; Settings: undefined; JoinOrganization: undefined; About: undefined; PrivacyPolicy: undefined; Terms: undefined;
 };

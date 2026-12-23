@@ -10,7 +10,6 @@ export const legalConfig = {
   privacyEffectiveDate: read("EXPO_PUBLIC_PRIVACY_EFFECTIVE_DATE"),
   termsEffectiveDate: read("EXPO_PUBLIC_TERMS_EFFECTIVE_DATE"),
   privacyPolicyUrl: read("EXPO_PUBLIC_PRIVACY_POLICY_URL"),
-  accountDeletionUrl: read("EXPO_PUBLIC_ACCOUNT_DELETION_URL"),
 } as const;
 
 export const isLegalConfigComplete = Object.values(legalConfig).every(
