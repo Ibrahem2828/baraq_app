@@ -29,7 +29,7 @@ const REASONS: Record<RatingKind, RatingReason[]> = {
     { code: "unclear", label: "غير واضح" },
     { code: "too_long", label: "طويل جداً" },
     { code: "too_short", label: "قصير جداً أو ناقص" },
-    { code: "other", label: "سبب آخر" },
+    { code: "other", label: "غير ذلك" },
   ],
   plan: [
     { code: "too_hard", label: "المهام أكثر من وقتي" },
@@ -37,7 +37,7 @@ const REASONS: Record<RatingKind, RatingReason[]> = {
     { code: "unclear", label: "التوزيع غير واضح" },
     { code: "too_long", label: "المدة طويلة جداً" },
     { code: "too_short", label: "المدة قصيرة جداً" },
-    { code: "other", label: "سبب آخر" },
+    { code: "other", label: "غير ذلك" },
   ],
   quiz: [
     { code: "incorrect", label: "أسئلة أو إجابات غير دقيقة" },
@@ -45,12 +45,12 @@ const REASONS: Record<RatingKind, RatingReason[]> = {
     { code: "too_hard", label: "صعب جداً" },
     { code: "too_easy", label: "سهل جداً" },
     { code: "unclear", label: "الصياغة غير واضحة" },
-    { code: "other", label: "سبب آخر" },
+    { code: "other", label: "غير ذلك" },
   ],
   generic: [
     { code: "incorrect", label: "غير دقيقة" },
     { code: "unclear", label: "غير واضحة" },
-    { code: "other", label: "سبب آخر" },
+    { code: "other", label: "غير ذلك" },
   ],
 };
 
