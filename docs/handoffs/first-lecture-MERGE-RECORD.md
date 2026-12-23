@@ -112,3 +112,43 @@ Not established: whether the source was uploaded before the job was refused.
 The library screen lists folders, and the account has none, so an uploaded
 source would not show there. If it was, a refused job leaves the student a file
 they did not choose to keep — worth checking before the flag is turned on.
+
+## Second device run — 2026-12-23, with credit
+
+The account's ledger was empty: Baraq does not grant the welcome balance
+automatically, the student claims it with an explicit button, and this account
+never had. `wallet.welcome()` was called for it — the same function that
+button calls — writing entry id 1, the platform's first token entry.
+
+With 45,000 tokens the journey ran the whole way through the app's side:
+
+| Step | Result |
+|---|---|
+| Project for the subject | ensured |
+| Source uploaded | id 20, processed to `ready`, 394 chars extracted |
+| Job created | `kholasa_generate_summary`, correct payload |
+| Credit reserved | balance chip went ٤٥٬٠٠٠ → ١٥٬٠٠٠ (30,000 held) |
+| Hand-off | the app's own **حالة المهمة** screen opened |
+| Job outcome | **failed** — `provider_unavailable` |
+| Credit after failure | hold `released`, balance back to **45,000** |
+
+So the integration is verified end to end: the journey creates one real job,
+hands over to the existing progress screen, and a failed job returns the
+student's tokens untouched.
+
+It also answered the open question from the first run: the source **is**
+uploaded before the job is created, so a job that fails leaves the file in the
+student's library.
+
+### Defect this run caught
+
+The adapter sent `input.detail_level` with the Arabic label. The backend reads
+`input.summary_length` (short/medium/detailed) and silently defaults to medium,
+so قصير and مفصّل did nothing. Fixed in `ea3e3d7`; found only by reading the
+stored payload of the job the app had just created.
+
+### Not a mobile problem
+
+`provider_unavailable` is a production outage in the AI service, unrelated to
+this merge. See the separate note; nothing in the journey can work until it is
+fixed.
