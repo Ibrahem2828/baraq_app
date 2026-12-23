@@ -25,6 +25,7 @@ import { getAIJob, listAIJobs } from "../../aiJobs/api/aiJobsApi";
 import { linkedResult, positive, studyContent, uuid } from "../../conversation/content";
 import { useSourceCollectionSourcesQuery } from "../../sources/api/sourceCollectionsQueries";
 import { getCollectionSources } from "../../sources/utils/sourceFormatters";
+import { StudyAidNotice } from "../../studyReference/components/StudyAidNotice";
 import { StudyDeck } from "../StudyDeck";
 import { useSummaryQuery } from "../api/summariesQueries";
 
@@ -120,6 +121,7 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
     <AppShell backgroundColor="surface.background">
       <ScrollView contentContainerStyle={{ gap: spacing.lg }}>
         <AppText variant="h2" weight="bold">{title}</AppText>
+        <StudyAidNotice />
         {source ? link(source) : null}
         {collection ? <AppButton title="عرض المجلد" variant="ghost"
           onPress={() => navigation.navigate("CollectionDetails", { collectionId: collection })} /> : null}

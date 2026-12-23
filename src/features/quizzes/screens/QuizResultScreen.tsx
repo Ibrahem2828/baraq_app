@@ -22,6 +22,8 @@ import { formatPercentage, parsePercentage } from "../../../utils/formatters";
 import { useQuizResultQuery } from "../api/quizzesQueries";
 import { formatScore } from "../utils/formatScore";
 import { navigateToTab } from "../../../navigation/navigateToTab";
+import { useImportMistakesMutation } from "../../mistakes/api/mistakesQueries";
+import { StudyAidNotice } from "../../studyReference/components/StudyAidNotice";
 
 const HIGH_SCORE_THRESHOLD = 80;
 
@@ -30,6 +32,7 @@ type Props = NativeStackScreenProps<AppStackParamList, "QuizResult">;
 export const QuizResultScreen = ({ navigation, route }: Props) => {
   const { attemptId } = route.params;
   const resultQuery = useQuizResultQuery(attemptId);
+  const importMutation = useImportMistakesMutation();
 
   if (resultQuery.isLoading) {
     return (
@@ -100,6 +103,7 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
+        <StudyAidNotice />
         <AppSuccessState
           compact
           description={formatScore(result.attempt.score, result.attempt.max_score)}
@@ -169,6 +173,43 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
           <View style={{ gap: spacing.md }}>
             <BaraqSectionHeader showThread={false} title={`إجابات صحيحة (${answeredCorrectly.length})`} />
             {answeredCorrectly.map((answer) => renderAnswer(answer))}
+          </View>
+        ) : null}
+
+        {result.wrong_answers_count > 0 ? (
+          <View style={{ gap: spacing.sm }}>
+            {importMutation.isSuccess ? (
+              <>
+                <AppText accessibilityLiveRegion="polite" variant="bodySmall" weight="semiBold">
+                  {importMutation.data.length > 0
+                    ? `أُضيف ${importMutation.data.length} ${importMutation.data.length === 1 ? "سؤال" : "أسئلة"} إلى دفتر أخطائك.`
+                    : "أخطاء هذا الاختبار موجودة بالفعل في دفتر أخطائك."}
+                </AppText>
+                <AppButton
+                  fullWidth
+                  onPress={() => navigation.navigate("MistakesNotebook")}
+                  title="افتح دفتر أخطائي"
+                  variant="secondary"
+                />
+              </>
+            ) : (
+              <>
+                <AppButton
+                  fullWidth
+                  leftIcon={<AppIcon color="brand.primary" name="albums-outline" size={18} />}
+                  loading={importMutation.isPending}
+                  onPress={() => importMutation.mutate(attemptId)}
+                  testID="import-mistakes"
+                  title="أضف أخطاء هذا الاختبار إلى دفتر أخطائي"
+                  variant="secondary"
+                />
+                {importMutation.isError ? (
+                  <AppText accessibilityRole="alert" color="semantic.error" variant="bodySmall">
+                    تعذّرت الإضافة. حاول مجددًا.
+                  </AppText>
+                ) : null}
+              </>
+            )}
           </View>
         ) : null}
 

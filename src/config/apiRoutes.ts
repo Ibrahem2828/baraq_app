@@ -11,7 +11,11 @@ export const apiRoutes = {
     changePassword: apiRoute("auth/change-password/"), passwordReset: apiRoute("auth/password-reset/"), passwordResetConfirm: apiRoute("auth/password-reset/confirm/"),
   },
   users: { me: apiRoute("users/me/"), updateMe: apiRoute("users/me/") },
-  students: { setupProfile: apiRoute("students/setup-profile/"), profile: apiRoute("students/profile/") },
+  students: {
+    setupProfile: apiRoute("students/setup-profile/"), profile: apiRoute("students/profile/"),
+    exams: apiRoute("students/exams/"), examDetail: (id: ResourceId) => withId(apiRoute("students/exams/"), id),
+    healthReference: apiRoute("students/health-reference/"),
+  },
   subjects: { stages: apiRoute("education-stages/"), subjects: apiRoute("subjects/"), userSubjects: apiRoute("users/subjects/"), userSubjectDetail: (id: ResourceId) => withId(apiRoute("users/subjects/"), id) },
   education: { stages: apiRoute("education-stages/") },
   projects: {
@@ -38,5 +42,9 @@ export const apiRoutes = {
   recommendations: { list: apiRoute("recommendations/"), detail: (id: ResourceId) => withId(apiRoute("recommendations/"), id), markRead: (id: ResourceId) => `${withId(apiRoute("recommendations/"), id)}mark-read/` },
   summaries: { list: apiRoute("summaries/"), detail: (id: ResourceId) => withId(apiRoute("summaries/"), id) },
   transcriptions: { list: apiRoute("transcriptions/"), detail: (id: ResourceId) => withId(apiRoute("transcriptions/"), id) },
+  mistakes: {
+    list: apiRoute("mistakes/"), detail: (id: ResourceId) => withId(apiRoute("mistakes/"), id), review: (id: ResourceId) => `${withId(apiRoute("mistakes/"), id)}review/`,
+    importFromAttempt: apiRoute("mistakes/import-from-attempt/"), reviewQueue: apiRoute("mistakes/review-queue/"), flashcardReview: apiRoute("mistakes/flashcards/review/"),
+  },
   health: apiRoute("health/"),
 } as const;

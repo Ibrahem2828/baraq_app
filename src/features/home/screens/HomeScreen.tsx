@@ -10,6 +10,7 @@ import { useAuth } from "../../../hooks/useAuth";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
+import { ReviewEntryCard } from "../../mistakes/components/ReviewEntryCard";
 import { useQuizAttemptsQuery, useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
 import { useRecommendationsQuery } from "../../recommendations/api/recommendationsQueries";
 import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/studyPlansQueries";
@@ -17,6 +18,7 @@ import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import {
   AdviceSection,
   ContinueSection,
+  HealthStudySection,
   HomeHeader,
   HomeSkeleton,
   NewUserStart,
@@ -26,6 +28,7 @@ import {
 } from "../components";
 import { useLatestActiveAIJob } from "../hooks/useLatestActiveAIJob";
 import { useTodayTaskActions } from "../hooks/useTodayTaskActions";
+import { isHealthFaculty } from "../../profile/utils/studentType";
 import { firstNameOf, greetingFor, resolveHomeMode } from "../utils/homeState";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
@@ -73,6 +76,7 @@ export const HomeScreen = ({ navigation }: Props) => {
     !userSubjectsQuery.isLoading && !userSubjectsQuery.isError && subjectsCount === 0;
   const hasIncompleteProfile = !studentProfile || studentProfile.is_setup_completed === false;
   const name = firstNameOf(user?.full_name);
+  const isHealthStudent = isHealthFaculty(studentProfile?.faculty);
 
   const attemptToContinue =
     fahesAvailable && inProgressAttempt
@@ -108,6 +112,20 @@ export const HomeScreen = ({ navigation }: Props) => {
           <SetupPrompt
             missingSubjects={hasNoSubjects}
             onPress={() => navigation.navigate(hasNoSubjects ? "SubjectsSelection" : "ProfileSetup")}
+          />
+        ) : null}
+
+        {isHealthStudent ? (
+          <HealthStudySection
+            onOpenExams={() => navigation.navigate("Exams")}
+            onOpenReference={() => navigation.navigate("StudyReference")}
+          />
+        ) : null}
+
+        {mode === "returning" || isHealthStudent ? (
+          <ReviewEntryCard
+            onOpenNotebook={() => navigation.navigate("MistakesNotebook")}
+            onOpenReview={() => navigation.navigate("ReviewToday")}
           />
         ) : null}
 
