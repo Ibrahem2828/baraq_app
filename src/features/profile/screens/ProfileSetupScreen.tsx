@@ -20,6 +20,7 @@ import {
 import { BaraqSelectableCard } from "../../../design/components";
 import { getDirectionalRow } from "../../../config/rtl";
 import { useAppTheme } from "../../../hooks/useAppTheme";
+import { useAuth } from "../../../hooks/useAuth";
 import { AppStackParamList } from "../../../navigation/types";
 import { useAppStore } from "../../../store/appStore";
 import { spacing } from "../../../theme";
@@ -30,11 +31,19 @@ import {
   useEducationStagesQuery,
   useSetupStudentProfileMutation,
 } from "../api/profileQueries";
+import { StudentTypeFields } from "../components/StudentTypeFields";
 import type { EducationStage, StudentProfileRequest } from "../types";
+import {
+  healthProfileSelection,
+  schoolStages,
+  studentTypeOf,
+  type StudentType,
+} from "../utils/studentType";
 
 type Props = NativeStackScreenProps<AppStackParamList, "ProfileSetup">;
 
 const profileSetupSchema = z.object({
+  student_type: z.enum(["school", "medicine", "pharmacy", "dentistry"]),
   education_stage: z.number({ error: "اختر المرحلة الدراسية." }).min(1, "اختر المرحلة الدراسية."),
   grade_level: z.string().trim().min(1, "أدخل الصف الدراسي.").max(50, "الحد الأقصى 50 حرفًا."),
   specialization: z.string().trim().max(100, "الحد الأقصى 100 حرف.").optional(),
@@ -67,6 +76,7 @@ const buildProfilePayload = (values: ProfileSetupFormValues): StudentProfileRequ
 
 export const ProfileSetupScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
+  const { studentProfile } = useAuth();
   const submitting = useRef(false);
   const [incomplete, setIncomplete] = useState(false);
   const stagesQuery = useEducationStagesQuery();
@@ -82,8 +92,9 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
     formState: { errors },
   } = useForm<ProfileSetupFormValues>({
     defaultValues: {
-      education_stage: undefined,
-      grade_level: "",
+      student_type: studentTypeOf(studentProfile),
+      education_stage: studentProfile?.education_stage ?? undefined,
+      grade_level: studentProfile?.grade_level ?? "",
       specialization: "",
       study_goal: "",
       daily_study_hours: "",
@@ -92,6 +103,10 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
   });
 
   const selectedStageId = watch("education_stage");
+  const studentType = watch("student_type");
+  const isHealth = studentType !== "school";
+  const selectedYear = isHealth ? Number(watch("grade_level")) || undefined : undefined;
+  const stageChoices = useMemo(() => schoolStages(stagesQuery.data), [stagesQuery.data]);
   const selectedStage = useMemo(
     () => stagesQuery.data?.find((stage) => stage.id === selectedStageId),
     [selectedStageId, stagesQuery.data],
@@ -100,6 +115,24 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
   const selectStage = (stage: EducationStage) => {
     setValue("education_stage", stage.id, { shouldDirty: true, shouldValidate: true });
     setIsStagePickerOpen(false);
+  };
+
+  const changeType = (type: StudentType) => {
+    if (type === studentType) return;
+    setValue("student_type", type, { shouldDirty: true });
+    // Stage and grade belong to the previous type; keep the values only for the type they were chosen for.
+    const keep = type === studentTypeOf(studentProfile);
+    setValue("education_stage", (keep ? studentProfile?.education_stage : undefined) as number, { shouldDirty: true });
+    setValue("grade_level", keep ? (studentProfile?.grade_level ?? "") : "", { shouldDirty: true });
+    setIsStagePickerOpen(false);
+  };
+
+  const selectYear = (year: number) => {
+    if (studentType === "school") return;
+    const selection = healthProfileSelection(stagesQuery.data, studentType, year);
+    if (!selection) return;
+    setValue("education_stage", selection.education_stage, { shouldDirty: true, shouldValidate: true });
+    setValue("grade_level", selection.grade_level, { shouldDirty: true, shouldValidate: true });
   };
 
   const onSubmit = handleSubmit(async (values) => {
@@ -181,7 +214,16 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
         />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
-          <Controller
+          <StudentTypeFields
+            onTypeChange={changeType}
+            onYearChange={selectYear}
+            stages={stagesQuery.data}
+            studentType={studentType}
+            studyYear={selectedYear}
+            yearError={isHealth ? errors.education_stage?.message && "اختر السنة الدراسية." : undefined}
+          />
+
+          {isHealth ? null : <Controller
             control={control}
             name="education_stage"
             render={() => (
@@ -196,11 +238,11 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
                 value={selectedStage?.name}
               />
             )}
-          />
+          />}
 
-          {isStagePickerOpen ? (
+          {!isHealth && isStagePickerOpen ? (
             <View style={{ gap: spacing.sm }}>
-              {stagesQuery.data.map((stage) => {
+              {stageChoices.map((stage) => {
                 const isSelected = stage.id === selectedStageId;
 
                 return (
@@ -231,7 +273,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
             </View>
           ) : null}
 
-          <Controller
+          {isHealth ? null : <Controller
             control={control}
             name="grade_level"
             render={({ field: { onBlur, onChange, value } }) => (
@@ -246,7 +288,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
                 value={value}
               />
             )}
-          />
+          />}
 
           <Controller
             control={control}

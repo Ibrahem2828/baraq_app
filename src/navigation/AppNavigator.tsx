@@ -56,6 +56,8 @@ import { StudyTaskDetailsScreen } from "../features/studyPlans/screens/StudyTask
 import { TodayTasksScreen } from "../features/studyPlans/screens/TodayTasksScreen";
 import { WeekPlanScreen } from "../features/studyPlans/screens/WeekPlanScreen";
 import { SubjectsSelectionScreen } from "../features/subjects/screens/SubjectsSelectionScreen";
+import { ExamsScreen } from "../features/exams/screens/ExamsScreen";
+import { StudyReferenceScreen } from "../features/studyReference/screens/StudyReferenceScreen";
 import { AppStackParamList } from "./types";
 import { featureFlags } from "../config/featureFlags";
 
@@ -126,6 +128,8 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "حالة المهمة", animation: "slide_from_right" }} />
       <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "توصيات", animation: "slide_from_right" }} />
       <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "تفاصيل التوصية", animation: "slide_from_right" }} />
+      <Stack.Screen component={ExamsScreen} name="Exams" options={{ title: "امتحاناتي", animation: "slide_from_right" }} />
+      <Stack.Screen component={StudyReferenceScreen} name="StudyReference" options={{ title: "المرجع الدراسي", animation: "slide_from_right" }} />
       <Stack.Screen component={SubscriptionScreen} name="Subscription" options={{ title: "الخطة والاستخدام", animation: "slide_from_right" }} />
       <Stack.Screen component={NotificationsScreen} name="Notifications" options={{ title: "الإشعارات", animation: "slide_from_right" }} />
       <Stack.Screen component={SupportTicketsScreen} name="SupportTickets" options={{ title: "تذاكر الدعم", animation: "slide_from_right" }} />

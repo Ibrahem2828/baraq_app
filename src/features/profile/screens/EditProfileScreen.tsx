@@ -8,6 +8,8 @@ import { z } from "zod";
 import { AppSelectField, AppTextInput } from "../../../components/forms";
 import { AppButton, AppCard, AppErrorState, AppIcon, AppLoading, AppScreen, AppText } from "../../../components/ui";
 import { BaraqSectionHeader } from "../../../design/components";
+import { StudentTypeFields } from "../components/StudentTypeFields";
+import { healthProfileSelection, schoolStages, studentTypeOf, type StudentType } from "../utils/studentType";
 import { AppStackParamList } from "../../../navigation/types";
 import { useAuth } from "../../../hooks/useAuth";
 import { spacing } from "../../../theme";
@@ -20,6 +22,7 @@ import {
 type Props = NativeStackScreenProps<AppStackParamList, "EditProfile">;
 
 const editProfileSchema = z.object({
+  student_type: z.enum(["school", "medicine", "pharmacy", "dentistry"]),
   full_name: z.string().trim().min(2, "أدخل الاسم الكامل."),
   phone_number: z.string().trim().optional(),
   education_stage: z.number({ error: "اختر المرحلة الدراسية." }).min(1, "اختر المرحلة الدراسية."),
@@ -62,6 +65,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
     formState: { errors },
   } = useForm<EditProfileFormValues>({
     defaultValues: {
+      student_type: studentTypeOf(studentProfile),
       full_name: user?.full_name ?? "",
       phone_number: user?.phone_number ?? "",
       education_stage: studentProfile?.education_stage ?? 0,
@@ -76,6 +80,25 @@ export const EditProfileScreen = ({ navigation }: Props) => {
   });
 
   const selectedStageId = watch("education_stage");
+  const studentType = watch("student_type");
+  const isHealth = studentType !== "school";
+  const selectedYear = isHealth ? Number(watch("grade_level")) || undefined : undefined;
+  const stageChoices = useMemo(() => schoolStages(educationStagesQuery.data), [educationStagesQuery.data]);
+  const changeType = (type: StudentType) => {
+    if (type === studentType) return;
+    setValue("student_type", type, { shouldDirty: true });
+    const keep = type === studentTypeOf(studentProfile);
+    setValue("education_stage", keep ? (studentProfile?.education_stage ?? 0) : 0, { shouldDirty: true });
+    setValue("grade_level", keep ? (studentProfile?.grade_level ?? "") : "", { shouldDirty: true });
+    setIsStagePickerOpen(false);
+  };
+  const selectYear = (year: number) => {
+    if (studentType === "school") return;
+    const selection = healthProfileSelection(educationStagesQuery.data, studentType, year);
+    if (!selection) return;
+    setValue("education_stage", selection.education_stage, { shouldDirty: true, shouldValidate: true });
+    setValue("grade_level", selection.grade_level, { shouldDirty: true, shouldValidate: true });
+  };
   const selectedStage = useMemo(
     () => educationStagesQuery.data?.find((stage) => stage.id === selectedStageId),
     [educationStagesQuery.data, selectedStageId],
@@ -162,7 +185,16 @@ export const EditProfileScreen = ({ navigation }: Props) => {
             )}
           />
 
-          <Controller
+          <StudentTypeFields
+            onTypeChange={changeType}
+            onYearChange={selectYear}
+            stages={educationStagesQuery.data ?? []}
+            studentType={studentType}
+            studyYear={selectedYear}
+            yearError={isHealth && errors.education_stage ? "اختر السنة الدراسية." : undefined}
+          />
+
+          {isHealth ? null : <Controller
             control={control}
             name="education_stage"
             render={() => (
@@ -175,11 +207,11 @@ export const EditProfileScreen = ({ navigation }: Props) => {
                 value={selectedStage?.name}
               />
             )}
-          />
+          />}
 
-          {isStagePickerOpen ? (
+          {!isHealth && isStagePickerOpen ? (
             <View style={{ gap: spacing.sm }}>
-              {educationStagesQuery.data?.map((stage) => {
+              {stageChoices.map((stage) => {
                 const isSelected = stage.id === selectedStageId;
 
                 return (
@@ -203,7 +235,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
             </View>
           ) : null}
 
-          <Controller
+          {isHealth ? null : <Controller
             control={control}
             name="grade_level"
             render={({ field: { onBlur, onChange, value } }) => (
@@ -216,7 +248,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
                 value={value}
               />
             )}
-          />
+          />}
 
           <Controller
             control={control}

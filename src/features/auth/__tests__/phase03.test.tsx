@@ -31,7 +31,12 @@ jest.mock("../api/authQueries", () => ({
   usePasswordResetConfirmMutation: () => ({ mutateAsync: mockReset, isPending: false }),
 }));
 jest.mock("../../profile/api/profileQueries", () => ({
-  useEducationStagesQuery: () => ({ data: [{ id: 1, name: "الجامعة" }] }),
+  useEducationStagesQuery: () => ({ data: [
+    { id: 1, name: "الجامعة", faculty: "" },
+    { id: 11, name: "طب - السنة 1", faculty: "medicine", study_year: 1 },
+    { id: 13, name: "طب - السنة 3", faculty: "medicine", study_year: 3 },
+    { id: 21, name: "صيدلة - السنة 1", faculty: "pharmacy", study_year: 1 },
+  ] }),
   useSetupStudentProfileMutation: () => ({ mutateAsync: mockSetup, isPending: false }),
 }));
 jest.mock("../../../store/appStore", () => ({ useAppStore: () => mockClearSubjects }));
@@ -56,12 +61,14 @@ jest.mock("../../../components/ui", () => ({
   AppText: jest.requireActual("../../../components/ui/AppText").AppText,
   AppScreen: jest.requireActual("react-native").View,
   AppCard: jest.requireActual("react-native").View,
+  AppChip: jest.requireActual("../../../components/ui/AppChip").AppChip,
   AppIcon: () => null,
 }));
 jest.mock("../../../components/forms", () => ({
   AppTextInput: jest.requireActual("../../../components/forms/AppTextInput").AppTextInput,
   AppPasswordInput: jest.requireActual("../../../components/forms/AppPasswordInput").AppPasswordInput,
   AppSelectField: jest.requireActual("../../../components/forms/AppSelectField").AppSelectField,
+  ChipChoiceField: jest.requireActual("../../../components/forms/ChipChoiceField").ChipChoiceField,
 }));
 
 beforeEach(() => { jest.clearAllMocks(); });
@@ -161,4 +168,37 @@ test("profile completion advances only after a confirmed save", async () => {
   press("academic-submit");
   await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith("SubjectsSelection"));
   expect(mockSetup).toHaveBeenCalledWith(expect.objectContaining({ daily_study_hours: 2, education_stage: 1 }));
+});
+
+test("a faculty student submits the stage of the chosen year and the year as grade level", async () => {
+  mockSetup.mockResolvedValueOnce({ is_setup_completed: true });
+  renderScreen(ProfileSetupScreen);
+  fireEvent.press(screen.getByText("الطب البشري"));
+  expect(screen.queryByTestId("academic-stage")).toBeNull();
+  expect(screen.queryByLabelText("الصف الدراسي")).toBeNull();
+  expect(screen.getByText("السنة الثالثة")).toBeTruthy();
+  fireEvent.press(screen.getByText("السنة الثالثة"));
+  typeIn("التخصص", "باطنة");
+  press("academic-submit");
+  await waitFor(() => expect(mockNavigation.replace).toHaveBeenCalledWith("SubjectsSelection"));
+  expect(mockSetup).toHaveBeenCalledWith(
+    expect.objectContaining({ education_stage: 13, grade_level: "3", specialization: "باطنة" }),
+  );
+});
+
+test("a faculty student must choose a study year before saving", async () => {
+  renderScreen(ProfileSetupScreen);
+  fireEvent.press(screen.getByText("الصيدلة"));
+  press("academic-submit");
+  expect(await screen.findByText("اختر السنة الدراسية.")).toBeTruthy();
+  expect(mockSetup).not.toHaveBeenCalled();
+});
+
+test("switching back to school lists only school stages", () => {
+  renderScreen(ProfileSetupScreen);
+  fireEvent.press(screen.getByText("الطب البشري"));
+  fireEvent.press(screen.getByText("مدرسي"));
+  fireEvent.press(screen.getByTestId("academic-stage"));
+  expect(screen.getByText("الجامعة")).toBeTruthy();
+  expect(screen.queryByText("طب - السنة 1")).toBeNull();
 });

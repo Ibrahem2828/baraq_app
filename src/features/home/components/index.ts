@@ -7,3 +7,4 @@ export * from "./QuickStart";
 export * from "./SectionCard";
 export * from "./SetupPrompt";
 export * from "./TodaySection";
+export * from "./HealthStudySection";

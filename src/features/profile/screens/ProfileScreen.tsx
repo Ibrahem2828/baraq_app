@@ -27,6 +27,7 @@ import { useStudentSourcesQuery } from "../../sources/api/sourcesQueries";
 import { useSourceCollectionsQuery } from "../../sources/api/sourceCollectionsQueries";
 import { useStudentProfileQuery } from "../api/profileQueries";
 import { useAuth } from "../../../hooks/useAuth";
+import { isHealthFaculty, STUDENT_TYPE_LABELS, studyYearLabel } from "../utils/studentType";
 import { roleLabel } from "../utils/roleLabel";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 
@@ -148,7 +149,18 @@ export const ProfileScreen = ({ navigation }: Props) => {
               label="المرحلة"
               value={resolvedProfile?.education_stage_name || "غير محددة"}
             />
-            <ProfileDetailRow icon="layers-outline" label="الصف" value={resolvedProfile?.grade_level || "غير محدد"} />
+            {isHealthFaculty(resolvedProfile?.faculty) ? (
+              <>
+                <ProfileDetailRow icon="medkit-outline" label="نوع الدراسة" value={STUDENT_TYPE_LABELS[resolvedProfile.faculty]} />
+                <ProfileDetailRow
+                  icon="layers-outline"
+                  label="السنة الدراسية"
+                  value={typeof resolvedProfile.study_year === "number" ? studyYearLabel(resolvedProfile.study_year) : "غير محددة"}
+                />
+              </>
+            ) : (
+              <ProfileDetailRow icon="layers-outline" label="الصف" value={resolvedProfile?.grade_level || "غير محدد"} />
+            )}
             <ProfileDetailRow
               icon="ribbon-outline"
               label="التخصص"
@@ -222,6 +234,14 @@ export const ProfileScreen = ({ navigation }: Props) => {
             label={isProfileComplete ? "تعديل الملف الدراسي" : "إكمال الملف الدراسي"}
             onPress={() => navigation.navigate("ProfileSetup")}
           />
+          {isHealthFaculty(resolvedProfile?.faculty) ? (
+            <>
+              <AppDivider inset={spacing.xs} />
+              <AppListRow icon="calendar-outline" label="امتحاناتي" onPress={() => navigation.navigate("Exams")} />
+              <AppDivider inset={spacing.xs} />
+              <AppListRow icon="medkit-outline" label="المرجع الدراسي" onPress={() => navigation.navigate("StudyReference")} />
+            </>
+          ) : null}
           <AppDivider inset={spacing.xs} />
           <AppListRow
             icon="book-outline"

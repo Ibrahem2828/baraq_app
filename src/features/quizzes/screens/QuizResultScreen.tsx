@@ -22,6 +22,7 @@ import { formatPercentage, parsePercentage } from "../../../utils/formatters";
 import { useQuizResultQuery } from "../api/quizzesQueries";
 import { formatScore } from "../utils/formatScore";
 import { navigateToTab } from "../../../navigation/navigateToTab";
+import { StudyAidNotice } from "../../studyReference/components/StudyAidNotice";
 
 const HIGH_SCORE_THRESHOLD = 80;
 
@@ -100,6 +101,7 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
+        <StudyAidNotice />
         <AppSuccessState
           compact
           description={formatScore(result.attempt.score, result.attempt.max_score)}
