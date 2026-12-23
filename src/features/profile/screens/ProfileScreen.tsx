@@ -234,6 +234,10 @@ export const ProfileScreen = ({ navigation }: Props) => {
             label={isProfileComplete ? "تعديل الملف الدراسي" : "إكمال الملف الدراسي"}
             onPress={() => navigation.navigate("ProfileSetup")}
           />
+          <AppDivider inset={spacing.xs} />
+          <AppListRow icon="albums-outline" label="دفتر أخطائي" onPress={() => navigation.navigate("MistakesNotebook")} />
+          <AppDivider inset={spacing.xs} />
+          <AppListRow icon="refresh-circle-outline" label="مراجعة اليوم" onPress={() => navigation.navigate("ReviewToday")} />
           {isHealthFaculty(resolvedProfile?.faculty) ? (
             <>
               <AppDivider inset={spacing.xs} />

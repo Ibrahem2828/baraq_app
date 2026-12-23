@@ -42,5 +42,9 @@ export const apiRoutes = {
   recommendations: { list: apiRoute("recommendations/"), detail: (id: ResourceId) => withId(apiRoute("recommendations/"), id), markRead: (id: ResourceId) => `${withId(apiRoute("recommendations/"), id)}mark-read/` },
   summaries: { list: apiRoute("summaries/"), detail: (id: ResourceId) => withId(apiRoute("summaries/"), id) },
   transcriptions: { list: apiRoute("transcriptions/"), detail: (id: ResourceId) => withId(apiRoute("transcriptions/"), id) },
+  mistakes: {
+    list: apiRoute("mistakes/"), detail: (id: ResourceId) => withId(apiRoute("mistakes/"), id), review: (id: ResourceId) => `${withId(apiRoute("mistakes/"), id)}review/`,
+    importFromAttempt: apiRoute("mistakes/import-from-attempt/"), reviewQueue: apiRoute("mistakes/review-queue/"), flashcardReview: apiRoute("mistakes/flashcards/review/"),
+  },
   health: apiRoute("health/"),
 } as const;
