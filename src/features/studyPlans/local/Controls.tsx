@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AppState, View } from "react-native";
 import { AppButton, AppCard, AppProgressBar, AppText } from "../../../components/ui";
 import { AppTextInput } from "../../../components/forms";
-import { isRTL } from "../../../config/rtl";
+import { getDirectionalAlignSelf, isRTL } from "../../../config/rtl";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { spacing } from "../../../theme";
 import { localDay, remaining, slider } from "./schedule";
@@ -47,7 +47,8 @@ export function MinutesSlider({ value, change }: { value: number; change: (v: nu
       onResponderMove={e => update(e.nativeEvent.locationX)}
       style={{ minHeight: 48, justifyContent: "center", direction: "ltr" }}>
       <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: colors.surface.border }}>
-        <View style={{ height: 6, borderRadius: 3, alignSelf: isRTL ? "flex-end" : "flex-start",
+        {/* The track stays LTR for physical drag math, so the fill anchors to the start edge of the writing direction. */}
+        <View style={{ height: 6, borderRadius: 3, alignSelf: getDirectionalAlignSelf(isRTL),
           width: `${100 * (value - 15) / 705}%`, backgroundColor: colors.brand.primary }} />
         <View style={{ position: "absolute", top: -7, start: `${100 * (isRTL ? 720 - value : value - 15) / 705}%`,
           marginStart: -10, height: 20, width: 20, borderRadius: 10, backgroundColor: colors.brand.primary }} />

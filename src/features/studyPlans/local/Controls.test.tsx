@@ -16,7 +16,10 @@ jest.mock("../../../hooks/useAppTheme", () => ({
   useAppTheme: () => ({ colors: { surface: { border: "#aaa" }, brand: { primary: "#123" } } }),
 }));
 jest.mock("../../../theme", () => ({ spacing: { md: 8, xs: 4 } }));
-jest.mock("../../../config/rtl", () => ({ isRTL: true }));
+jest.mock("../../../config/rtl", () => ({
+  isRTL: true,
+  getDirectionalAlignSelf: (reverse: boolean) => (reverse ? "flex-end" : "flex-start"),
+}));
 
 afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
 

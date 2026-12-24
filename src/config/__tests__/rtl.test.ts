@@ -16,6 +16,8 @@ describe("direction helpers are logical (F-02)", () => {
     expect(h.getDirectionalRow()).toBe("row");
     expect(h.getDirectionalJustify()).toBe("flex-start");
     expect(h.getDirectionalJustify(true)).toBe("flex-end");
+    expect(h.getDirectionalAlignSelf()).toBe("flex-start");
+    expect(h.getDirectionalAlignSelf(true)).toBe("flex-end");
     expect(h.getTextAlign()).toBe("auto");
     expect(h.getLogicalEdge(8, 16)).toEqual({ paddingStart: 8, paddingEnd: 16 });
     expect(h.getDirectionalBorderRadius(4, 12)).toEqual({

@@ -3,7 +3,7 @@ import { PressableProps, StyleProp, View, ViewStyle } from "react-native";
 
 import { PressableScale } from "../animated";
 import { getDirectionalRow } from "../../config/rtl";
-import { spacing } from "../../theme";
+import { controls, spacing } from "../../theme";
 import { AppIcon, type AppIconName } from "./AppIcon";
 import { AppText } from "./AppText";
 
@@ -37,6 +37,7 @@ export const AppListRow = ({
         flexDirection: getDirectionalRow(),
         alignItems: "center",
         gap: spacing.md,
+        minHeight: controls.target,
         paddingVertical: spacing.sm,
         opacity: pressed ? 0.85 : 1,
       },

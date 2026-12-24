@@ -3,7 +3,7 @@ import { StyleProp, ViewStyle } from "react-native";
 
 import { PressableScale } from "../animated";
 import { useAppTheme } from "../../hooks/useAppTheme";
-import { radius, spacing } from "../../theme";
+import { controls, radius, spacing } from "../../theme";
 import { AppText } from "./AppText";
 
 type AppIconButtonVariant = "surface" | "outline" | "ghost" | "primary";
@@ -34,6 +34,8 @@ export const AppIconButton = ({
   const { colors } = useAppTheme();
   const dimension = sizeMap[size];
   const isPrimary = variant === "primary";
+  const hitInset = Math.max(0, Math.ceil((controls.target - dimension) / 2));
+  const hitSlop = hitInset > 0 ? { top: hitInset, bottom: hitInset, left: hitInset, right: hitInset } : undefined;
 
   const variantMap: Record<AppIconButtonVariant, ViewStyle> = {
     surface: {
@@ -61,6 +63,7 @@ export const AppIconButton = ({
   return (
     <PressableScale
       accessibilityRole="button"
+      hitSlop={hitSlop}
       scaleTo={0.96}
       {...rest}
       accessibilityLabel={rest.accessibilityLabel ?? label}

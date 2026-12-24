@@ -14,7 +14,7 @@ import {
   AppText,
   type AppIconName,
 } from "../../../components/ui";
-import { getDirectionalRow, isRTL } from "../../../config/rtl";
+import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
@@ -202,7 +202,7 @@ export const NotificationsScreen = ({ navigation }: Props) => {
                           position: "absolute",
                           top: -2,
                           width: 12,
-                          ...(isRTL ? { left: -2 } : { right: -2 }),
+                          end: -2,
                         }}
                       />
                     ) : null}

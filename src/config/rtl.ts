@@ -30,6 +30,10 @@ export const getDirectionalRow = (): NonNullable<ViewStyle["flexDirection"]> => 
 export const getDirectionalJustify = (reverse = false): NonNullable<ViewStyle["justifyContent"]> =>
   reverse ? "flex-end" : "flex-start";
 
+/** Cross-axis alignment toward the start edge, or the end edge when `reverse` is true. */
+export const getDirectionalAlignSelf = (reverse = false): NonNullable<ViewStyle["alignSelf"]> =>
+  reverse ? "flex-end" : "flex-start";
+
 export const getLogicalEdge = (start: number, end: number) => ({
   paddingStart: start,
   paddingEnd: end,

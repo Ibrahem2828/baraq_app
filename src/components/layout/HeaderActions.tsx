@@ -46,7 +46,7 @@ export const HeaderActions = () => {
           variant="surface"
         />
         {count > 0 ? (
-          <View pointerEvents="none" style={{ position: "absolute", right: -4, top: -5 }}>
+          <View pointerEvents="none" style={{ position: "absolute", end: -4, top: -5 }}>
             <AppBadge label={count > 99 ? "99+" : String(count)} tone="red" />
           </View>
         ) : null}
