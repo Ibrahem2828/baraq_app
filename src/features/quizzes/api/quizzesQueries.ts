@@ -53,9 +53,10 @@ export const quizzesQueryKeys = {
   quizAttempts: (filters?: QuizAttemptsParams) => ["quizAttempts", filters ?? {}] as const,
 };
 
-export const useQuizzesQuery = (filters?: QuizzesParams) =>
+export const useQuizzesQuery = (filters?: QuizzesParams, options?: { enabled?: boolean }) =>
   useQuery<PaginatedResponse<QuizListItem>, NormalizedApiError>({
     queryKey: quizzesQueryKeys.quizzes(filters),
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
       try {
         return await getQuizzesApi(filters);
@@ -121,9 +122,10 @@ export const useStartQuizAttemptMutation = () => {
   });
 };
 
-export const useQuizAttemptsQuery = (filters?: QuizAttemptsParams) =>
+export const useQuizAttemptsQuery = (filters?: QuizAttemptsParams, options?: { enabled?: boolean }) =>
   useQuery<PaginatedResponse<QuizAttempt>, NormalizedApiError>({
     queryKey: quizzesQueryKeys.quizAttempts(filters),
+    enabled: options?.enabled ?? true,
     queryFn: async () => {
       try {
         return await getQuizAttemptsApi(filters);

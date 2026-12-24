@@ -5,15 +5,10 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
 import { AppErrorState } from "../../../components/ui";
-import { isCharacterAvailable } from "../../../config/featureFlags";
 import { useAuth } from "../../../hooks/useAuth";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { useQuizAttemptsQuery, useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
-import { useRecommendationsQuery } from "../../recommendations/api/recommendationsQueries";
-import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/studyPlansQueries";
-import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import {
   AdviceSection,
   ComingSoon,
@@ -25,58 +20,30 @@ import {
   SetupPrompt,
   TodaySection,
 } from "../components";
-import { useLatestActiveAIJob } from "../hooks/useLatestActiveAIJob";
-import { useTodayTaskActions } from "../hooks/useTodayTaskActions";
-import { firstNameOf, greetingFor, resolveHomeMode } from "../utils/homeState";
+import { useHomeDashboard } from "../hooks/useHomeDashboard";
+import { firstNameOf, greetingFor } from "../utils/homeState";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
-const TODAY_TASK_LIMIT = 3;
-
-const kholasaAvailable = isCharacterAvailable("kholasa");
-const khotaAvailable = isCharacterAvailable("khota");
-const fahesAvailable = isCharacterAvailable("fahes");
-const rasheedAvailable = isCharacterAvailable("rasheed");
-
 export const HomeScreen = ({ navigation }: Props) => {
   const { studentProfile, user } = useAuth();
-  const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
-  const todayPlanQuery = useTodayPlanQuery();
-  const studyPlansQuery = useStudyPlansQuery({ page_size: 1, ordering: "-created_at" });
-  const quizzesQuery = useQuizzesQuery({ page_size: 1, ordering: "-created_at" });
-  const attemptsQuery = useQuizAttemptsQuery({ status: "in_progress", page_size: 1, ordering: "-started_at" });
-  const recommendationsQuery = useRecommendationsQuery();
-  const activeJob = useLatestActiveAIJob();
-  const taskActions = useTodayTaskActions();
+  const {
+    mode,
+    characters,
+    today,
+    advice,
+    inProgressAttempt,
+    activeJob,
+    taskActions,
+    hasNoSubjects,
+    retryMode,
+  } = useHomeDashboard();
 
-  const mode = resolveHomeMode(
-    {
-      isLoading: studyPlansQuery.isLoading,
-      isError: studyPlansQuery.isError,
-      count: studyPlansQuery.data?.count,
-    },
-    {
-      isLoading: quizzesQuery.isLoading,
-      isError: quizzesQuery.isError,
-      count: quizzesQuery.data?.count,
-    },
-  );
-
-  const todayPlan = todayPlanQuery.data;
-  const todayTasks = todayPlan?.tasks.slice(0, TODAY_TASK_LIMIT) ?? [];
-  const todayTotal = todayPlan?.summary.total_tasks ?? 0;
-  const inProgressAttempt = attemptsQuery.data?.results[0];
-  const latestAdvice = [...(recommendationsQuery.data?.results ?? [])].sort((a, b) =>
-    b.created_at.localeCompare(a.created_at),
-  )[0];
-  const subjectsCount = userSubjectsQuery.data?.count ?? userSubjectsQuery.data?.results.length ?? 0;
-  const hasNoSubjects =
-    !userSubjectsQuery.isLoading && !userSubjectsQuery.isError && subjectsCount === 0;
   const hasIncompleteProfile = !studentProfile || studentProfile.is_setup_completed === false;
   const name = firstNameOf(user?.full_name);
 
   const attemptToContinue =
-    fahesAvailable && inProgressAttempt
+    characters.fahes && inProgressAttempt
       ? {
           title: inProgressAttempt.quiz.title,
           onContinue: () =>
@@ -96,8 +63,8 @@ export const HomeScreen = ({ navigation }: Props) => {
   const subtitle =
     mode === "new"
       ? "ابدأ برفع أول ملف دراسي، ونلخّصه ونبني منه خطتك."
-      : todayTotal > 0
-        ? `لديك ${todayTotal} من المهام اليوم.`
+      : today.total > 0
+        ? `لديك ${today.total} من المهام اليوم.`
         : "خطوة صغيرة اليوم تكفي.";
 
   return (
@@ -118,10 +85,7 @@ export const HomeScreen = ({ navigation }: Props) => {
           <AppErrorState
             description="تعذر معرفة حالة خططك واختباراتك الآن. تحقق من الاتصال وحاول مرة أخرى."
             imageSource={assets.empty.apiError}
-            onAction={() => {
-              void studyPlansQuery.refetch();
-              void quizzesQuery.refetch();
-            }}
+            onAction={retryMode}
             title="تعذر تحميل الرئيسية"
           />
         ) : null}
@@ -129,52 +93,54 @@ export const HomeScreen = ({ navigation }: Props) => {
         {mode === "new" ? (
           <NewUserStart
             onUpload={() => navigation.navigate("SourceUpload")}
-            showAdvicePlaceholder={rasheedAvailable}
+            showAdvicePlaceholder={characters.rasheed}
           />
         ) : null}
 
         {mode === "returning" ? (
           <>
             <TodaySection
-              error={todayPlanQuery.isError ? todayPlanQuery.error : null}
+              error={today.error}
               feedback={taskActions.feedback}
-              isLoading={todayPlanQuery.isLoading}
+              isLoading={today.isLoading}
               isPending={taskActions.isPending}
               onCreatePlan={() => navigation.navigate("Khota")}
               onOpenAll={() => navigation.navigate("TodayTasks")}
               onOpenTask={(task) =>
                 navigation.navigate("StudyTaskDetails", { taskId: task.id, planId: task.plan.id })
               }
-              onRetry={() => void todayPlanQuery.refetch()}
+              onRetry={() => void today.refetch()}
               onRun={(task, action, message) => void taskActions.run(task, action, message)}
-              tasks={todayTasks}
+              tasks={today.tasks}
             />
 
             {attemptToContinue || jobToContinue ? (
               <ContinueSection attempt={attemptToContinue} job={jobToContinue} />
             ) : null}
 
-            {rasheedAvailable ? (
+            {characters.rasheed ? (
               <AdviceSection
                 advice={
-                  latestAdvice
-                    ? { title: latestAdvice.title, nextAction: latestAdvice.next_best_action }
+                  advice.latest
+                    ? { title: advice.latest.title, nextAction: advice.latest.next_best_action }
                     : undefined
                 }
-                error={recommendationsQuery.isError ? recommendationsQuery.error : null}
-                isLoading={recommendationsQuery.isLoading}
+                error={advice.error}
+                isLoading={advice.isLoading}
                 onOpen={() =>
-                  latestAdvice &&
-                  navigation.navigate("RecommendationDetails", { recommendationId: latestAdvice.id })
+                  advice.latest &&
+                  navigation.navigate("RecommendationDetails", {
+                    recommendationId: advice.latest.id,
+                  })
                 }
-                onRetry={() => void recommendationsQuery.refetch()}
+                onRetry={() => void advice.refetch()}
               />
             ) : null}
 
             <QuickStart
-              fahes={fahesAvailable}
-              khota={khotaAvailable}
-              kholasa={kholasaAvailable}
+              fahes={characters.fahes}
+              khota={characters.khota}
+              kholasa={characters.kholasa}
               onLibrary={() => navigateToTab(navigation, "Library")}
               onPlan={() => navigation.navigate("Khota")}
               onQuiz={() => navigation.navigate("AITaskForm", { character: "fahes" })}

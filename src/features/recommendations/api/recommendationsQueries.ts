@@ -5,6 +5,6 @@ import type { Recommendation } from "../types";
 import { getRecommendationApi, getRecommendationsApi, markRecommendationReadApi } from "./recommendationsApi";
 export const recommendationQueryKeys = { all: ["recommendations"] as const, list: () => ["recommendations", "list"] as const, detail: (id: number) => ["recommendations", "detail", id] as const };
 const request = async <T>(callback: () => Promise<T>): Promise<T> => { try { return await callback(); } catch (error) { throw normalizeApiError(error); } };
-export const useRecommendationsQuery = () => useQuery<PaginatedResponse<Recommendation>, NormalizedApiError>({ queryKey: recommendationQueryKeys.list(), queryFn: () => request(() => getRecommendationsApi({ page_size: 30 })) });
+export const useRecommendationsQuery = (options?: { enabled?: boolean }) => useQuery<PaginatedResponse<Recommendation>, NormalizedApiError>({ enabled: options?.enabled ?? true, queryKey: recommendationQueryKeys.list(), queryFn: () => request(() => getRecommendationsApi({ page_size: 30 })) });
 export const useRecommendationQuery = (id: number) => useQuery<Recommendation, NormalizedApiError>({ enabled: id > 0, queryKey: recommendationQueryKeys.detail(id), queryFn: () => request(() => getRecommendationApi(id)) });
 export const useMarkRecommendationReadMutation = () => { const client = useQueryClient(); return useMutation<Recommendation, NormalizedApiError, number>({ mutationFn: (id) => request(() => markRecommendationReadApi(id)), onSuccess: () => void client.invalidateQueries({ queryKey: recommendationQueryKeys.all }) }); };
