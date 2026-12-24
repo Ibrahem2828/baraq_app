@@ -18,12 +18,11 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { useQuery } from "@tanstack/react-query";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
-import { getAIJob, listAIJobs } from "../../aiJobs/api/aiJobsApi";
 import { AIJobFeedback } from "../../aiJobs/components";
-import { linkedResult, positive, studyContent, uuid } from "../../conversation/content";
+import { useResultJob } from "../../aiJobs/hooks/useResultJobId";
+import { positive, studyContent } from "../../conversation/content";
 import { useSourceCollectionSourcesQuery } from "../../sources/api/sourceCollectionsQueries";
 import { getCollectionSources } from "../../sources/utils/sourceFormatters";
 import { StudyDeck } from "../StudyDeck";
@@ -40,21 +39,12 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
   const valid = !!user && !!positive(summaryId) && query.isSuccess && positive(query.data?.id) === summaryId;
   const members = useSourceCollectionSourcesQuery(valid ? positive(query.data?.collection) : undefined);
   // The Summary resource can omit flashcards. Read a verified completed job, never create one.
-  const result = useQuery({
-    queryKey: ["summaries", "cards", user, generation, summaryId, jobId],
+  const result = useResultJob({
+    character: "kholasa",
+    resultType: "summary",
+    resultId: summaryId,
+    jobId,
     enabled: valid,
-    retry: false,
-    queryFn: async () => {
-      let id = jobId;
-      if (!id) {
-        const rows = await listAIJobs({ page: "1", page_size: "20", ordering: "-created_at" });
-        id = Array.isArray(rows) ? rows.find(job => linkedResult(job, summaryId))?.public_id : undefined;
-      }
-      if (!uuid(id) || generation !== getSessionGeneration()) return null;
-      const job = await getAIJob(id);
-      if (generation !== getSessionGeneration() || !linkedResult(job, summaryId) || job.public_id !== id) return null;
-      return { id, payload: job.result_payload };
-    },
   });
   const [notice, setNotice] = useState<string | null>(null);
 
