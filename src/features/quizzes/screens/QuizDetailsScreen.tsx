@@ -103,6 +103,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
           name="فاحص"
           role="الاختبارات والمراجعة"
           statusLabel="متاح"
+          statusTone="blue"
           title="استعد لاختبار جديد"
         />
 

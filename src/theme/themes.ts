@@ -235,12 +235,15 @@ const fireThemeColors: AppThemeColors = {
     inverse: "#1A0F0A",
     disabled: "#C2410C",
   },
+  // Character accents keep their canonical hue family in every theme
+  // (kholasa pink, sada purple, khota red, fahes blue, rasheed green); the
+  // fire theme uses the brighter dark-surface values like the dark theme.
   characters: {
-    khota: "#FF6B2C",
-    fahes: "#F59E0B",
-    kholasa: "#FB7185",
-    rasheed: "#F5B642",
-    sada: "#EF4444",
+    khota: "#F87171",
+    fahes: "#60A5FA",
+    kholasa: "#F9A8D4",
+    rasheed: "#4ADE80",
+    sada: "#B388FF",
   },
 };
 

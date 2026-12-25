@@ -52,6 +52,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
           name="رشيد"
           role="الإرشاد وتحسين التجربة"
           statusLabel="إرشاد وتوصيات"
+          statusTone="green"
           title={`مرحبًا ${user?.full_name?.trim().split(/\s+/)[0] ?? "بك"}`}
         />
 

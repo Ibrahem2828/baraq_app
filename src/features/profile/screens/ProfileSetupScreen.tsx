@@ -216,6 +216,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
             name="رشيد"
             role="الإرشاد وتحسين التجربة"
             statusLabel="متاح جزئيًا"
+            statusTone="green"
             title="إعداد الملف الدراسي"
           />
         ) : (

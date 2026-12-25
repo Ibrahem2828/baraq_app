@@ -134,6 +134,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
           name="خُطى"
           role="تنظيم اليوم والخطط"
           statusLabel="متاح"
+          statusTone="red"
           title="خطة الأسبوع"
         />
 

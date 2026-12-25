@@ -43,6 +43,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
           name="خُطى"
           role="تنظيم اليوم والخطط"
           statusLabel="متاح"
+          statusTone="red"
           title="ابدأ من يومك الدراسي"
         />
         <OfflineShelf />

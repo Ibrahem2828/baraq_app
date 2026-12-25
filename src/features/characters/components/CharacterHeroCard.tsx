@@ -14,6 +14,8 @@ type CharacterHeroCardProps = {
   accentColor: string;
   imageSource: ImageSourcePropType;
   statusLabel?: string;
+  /** Badge tone for the status label; each character screen passes its own colour. */
+  statusTone?: React.ComponentProps<typeof AppBadge>["tone"];
 };
 
 export const CharacterHeroCard = ({
@@ -23,6 +25,7 @@ export const CharacterHeroCard = ({
   name,
   role,
   statusLabel,
+  statusTone = "blue",
   title,
 }: CharacterHeroCardProps) => {
   const { colors } = useAppTheme();
@@ -54,7 +57,7 @@ export const CharacterHeroCard = ({
         <View style={{ flex: 1, gap: spacing.xs }}>
           <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.xs }}>
             <AppBadge label={role} tone="neutral" />
-            {statusLabel ? <AppBadge label={statusLabel} tone="blue" /> : null}
+            {statusLabel ? <AppBadge label={statusLabel} tone={statusTone} /> : null}
           </View>
           <AppText color={accentColor} variant="label" weight="bold">
             {name}

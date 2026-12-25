@@ -131,6 +131,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           name="خُطى"
           role="تنظيم اليوم والخطط"
           statusLabel="متاح"
+          statusTone="red"
           title="تفاصيل المهمة"
         />
 

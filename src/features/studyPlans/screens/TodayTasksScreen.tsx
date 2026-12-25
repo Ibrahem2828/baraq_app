@@ -133,6 +133,7 @@ export const TodayTasksScreen = ({ navigation, route }: Props) => {
           name="خُطى"
           role="تنظيم اليوم والخطط"
           statusLabel="متاح"
+          statusTone="red"
           title="مهام اليوم"
         />
 

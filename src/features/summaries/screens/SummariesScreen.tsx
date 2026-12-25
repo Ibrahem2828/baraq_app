@@ -39,14 +39,14 @@ const ListHeader = () => {
       <View
         style={{
           alignItems: "center",
-          backgroundColor: withOpacity(colors.brand.blue, 14),
+          backgroundColor: withOpacity(colors.characters.kholasa, 14),
           borderRadius: 999,
           height: 40,
           justifyContent: "center",
           width: 40,
         }}
       >
-        <AppIcon color="brand.blue" name="document-text" size={20} />
+        <AppIcon color="characters.kholasa" name="document-text" size={20} />
       </View>
       <View style={{ flex: 1 }}>
         <BaraqSectionHeader description="ملخصات ذكية لمصادرك الدراسية." showThread={false} title="خلاصة" />

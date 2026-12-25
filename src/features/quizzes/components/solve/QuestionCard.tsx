@@ -54,8 +54,8 @@ export const QuestionCard = ({ answer, onChoice, onText, question }: Props) => (
   <AppCard style={{ gap: spacing.lg }} variant="elevated">
     <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
       <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-        <AppIcon color="brand.blue" name="help-circle-outline" size={16} />
-        <AppText color="brand.blue" variant="label" weight="bold">
+        <AppIcon color="characters.fahes" name="help-circle-outline" size={16} />
+        <AppText color="characters.fahes" variant="label" weight="bold">
           فاحص
         </AppText>
       </View>

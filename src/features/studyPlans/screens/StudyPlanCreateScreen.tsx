@@ -140,6 +140,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
           name="خُطى"
           role="تنظيم اليوم والخطط"
           statusLabel="متاح"
+          statusTone="red"
           title="إنشاء خطة دراسية"
         />
 

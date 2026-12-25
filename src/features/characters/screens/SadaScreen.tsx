@@ -28,6 +28,7 @@ export const SadaScreen = ({ navigation }: Props) => {
           name="صدى"
           role="الصوت والمحادثة"
           statusLabel="بحسب المصدر"
+          statusTone="purple"
           title="ابدأ من مصدر صوتي"
         />
 

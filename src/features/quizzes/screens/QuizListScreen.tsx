@@ -64,6 +64,7 @@ export const QuizListScreen = ({ navigation }: Props) => {
           name="فاحص"
           role="الاختبارات والمراجعة"
           statusLabel="متاح"
+          statusTone="blue"
           title="اختباراتك"
         />
 

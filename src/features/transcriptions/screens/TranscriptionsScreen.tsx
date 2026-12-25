@@ -38,14 +38,14 @@ const ListHeader = () => {
       <View
         style={{
           alignItems: "center",
-          backgroundColor: withOpacity(colors.brand.purple, 14),
+          backgroundColor: withOpacity(colors.characters.sada, 14),
           borderRadius: 999,
           height: 40,
           justifyContent: "center",
           width: 40,
         }}
       >
-        <AppIcon color="brand.purple" name="mic" size={20} />
+        <AppIcon color="characters.sada" name="mic" size={20} />
       </View>
       <View style={{ flex: 1 }}>
         <BaraqSectionHeader description="تفريغ صوتي نصي لمصادرك الصوتية." showThread={false} title="صدى" />

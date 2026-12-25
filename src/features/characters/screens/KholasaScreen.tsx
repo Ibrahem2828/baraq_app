@@ -32,6 +32,7 @@ export const KholasaScreen = ({ navigation }: Props) => {
           name="خلاصة"
           role="التلخيص والمراجعة السريعة"
           statusLabel="بحسب المصدر"
+          statusTone="pink"
           title="لخّص مصدرًا من مكتبتك"
         />
         <Conversation navigation={navigation} initial="kholasa" />

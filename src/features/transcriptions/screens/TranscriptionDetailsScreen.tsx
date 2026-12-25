@@ -174,7 +174,7 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
-            <AppIcon color="brand.purple" name="mic-outline" size={16} />
+            <AppIcon color="characters.sada" name="mic-outline" size={16} />
             <AppText variant="title" weight="bold">
               النص الكامل
             </AppText>

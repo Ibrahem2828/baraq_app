@@ -38,14 +38,14 @@ const ListHeader = () => {
       <View
         style={{
           alignItems: "center",
-          backgroundColor: withOpacity(colors.brand.gold, 16),
+          backgroundColor: withOpacity(colors.characters.rasheed, 14),
           borderRadius: 999,
           height: 40,
           justifyContent: "center",
           width: 40,
         }}
       >
-        <AppIcon color="brand.gold" name="sparkles" size={20} />
+        <AppIcon color="characters.rasheed" name="sparkles" size={20} />
       </View>
       <View style={{ flex: 1 }}>
         <BaraqSectionHeader description="توصيات رشيد بناءً على أدائك الدراسي." showThread={false} title="رشيد" />
@@ -126,7 +126,7 @@ export const RecommendationsScreen = ({ navigation }: Props) => {
               }}
             >
               <View style={{ flex: 1, flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-                <AppIcon color="brand.gold" name="sparkles-outline" size={15} />
+                <AppIcon color="characters.rasheed" name="sparkles-outline" size={15} />
                 <AppText style={{ flex: 1 }} variant="title" weight="bold">
                   {item.title}
                 </AppText>
