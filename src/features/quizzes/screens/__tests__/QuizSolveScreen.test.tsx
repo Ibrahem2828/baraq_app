@@ -1,6 +1,6 @@
 import React from "react";
 import { Alert } from "react-native";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { QuizSolveScreen } from "../QuizSolveScreen";
 
@@ -16,7 +16,7 @@ const attempt = {
   quiz: {
     id: 2,
     title: "اختبار قوانين نيوتن",
-    time_limit_minutes: null,
+    time_limit_minutes: null as number | null,
     questions: [
       {
         id: 1,
@@ -32,6 +32,9 @@ const attempt = {
   },
 };
 
+let mockCurrentAttempt: typeof attempt = attempt;
+let mockAbandon = jest.fn();
+
 jest.mock("../../../../config/featureFlags", () => ({
   featureFlags: { fahes: true, rasheed: false, kholasa: true, sada: false, firstLecture: false, organizations: false },
   isCharacterAvailable: (key: string) => key === "fahes" || key === "kholasa" || key === "khota",
@@ -41,7 +44,7 @@ jest.mock("../../../../components/layout", () => ({
 }));
 jest.mock("../../api/quizzesQueries", () => ({
   useQuizAttemptDetailQuery: () => ({
-    data: attempt,
+    data: mockCurrentAttempt,
     isLoading: false,
     isError: false,
     refetch: (...args: unknown[]) => mockRefetch(...args),
@@ -54,10 +57,10 @@ jest.mock("../../api/quizzesQueries", () => ({
     mutateAsync: (...args: unknown[]) => mockSubmit(...args),
     isPending: false,
   }),
-  useAbandonQuizAttemptMutation: () => ({ mutateAsync: jest.fn(), isPending: false, error: null }),
+  useAbandonQuizAttemptMutation: () => ({ mutateAsync: (...args: unknown[]) => mockAbandon(...args), isPending: false, error: null }),
 }));
 
-const navigation = { replace: jest.fn(), navigate: jest.fn() };
+const navigation = { replace: jest.fn(), navigate: jest.fn(), dispatch: jest.fn() };
 
 const renderScreen = () =>
   render(
@@ -69,10 +72,16 @@ const renderScreen = () =>
 
 beforeEach(() => {
   jest.restoreAllMocks();
+  mockCurrentAttempt = attempt;
+  mockAbandon = jest.fn().mockResolvedValue(undefined);
   mockSaveAnswer.mockReset().mockResolvedValue(attempt);
   mockSubmit.mockReset().mockResolvedValue({});
   mockRefetch.mockReset().mockResolvedValue({ data: attempt });
   navigation.replace.mockReset();
+  navigation.dispatch.mockReset();
+});
+afterEach(() => {
+  jest.useRealTimers();
 });
 
 const answerFirstAndGoToLast = async (screen: ReturnType<typeof renderScreen>) => {
@@ -128,5 +137,54 @@ it("opens the result when the server says the attempt was already submitted", as
 
   await waitFor(() =>
     expect(navigation.replace).toHaveBeenCalledWith("QuizResult", { attemptId: 1 }),
+  );
+});
+
+it("shows the countdown and auto-submits the attempt when time runs out", async () => {
+  jest.useFakeTimers().setSystemTime(new Date("2026-12-16T21:37:10Z"));
+  mockCurrentAttempt = { ...attempt, quiz: { ...attempt.quiz, time_limit_minutes: 1 } };
+  const screen = renderScreen();
+
+  expect(screen.getByText(/1:00/)).toBeTruthy();
+  fireEvent.press(screen.getByText("جول"));
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(mockSaveAnswer).toHaveBeenCalledWith({
+    attemptId: 1,
+    payload: { question: 1, selected_choice: 11 },
+  });
+
+  await act(async () => {
+    jest.advanceTimersByTime(45_000);
+  });
+  expect(screen.getByText(/0:15/)).toBeTruthy();
+  expect(navigation.replace).not.toHaveBeenCalled();
+
+  await act(async () => {
+    jest.advanceTimersByTime(15_000);
+  });
+  expect(mockSubmit).toHaveBeenCalledTimes(1);
+  expect(mockSubmit).toHaveBeenCalledWith({
+    attemptId: 1,
+    payload: { answers: [{ question: 1, selected_choice: 11 }] },
+  });
+  expect(navigation.replace).toHaveBeenCalledWith("QuizResult", { attemptId: 1 });
+});
+
+it("abandons the attempt only after the student confirms", async () => {
+  const alert = jest.spyOn(Alert, "alert").mockImplementation(() => undefined);
+  const screen = renderScreen();
+
+  fireEvent.press(screen.getByText("ترك المحاولة"));
+  expect(alert.mock.calls[0][0]).toBe("إنهاء المحاولة");
+  const confirm = alert.mock.calls[0][2]?.find((button) => button.text === "إنهاء");
+  await act(async () => {
+    await confirm?.onPress?.();
+  });
+
+  expect(mockAbandon).toHaveBeenCalledWith(1);
+  expect(navigation.dispatch).toHaveBeenCalledWith(
+    expect.objectContaining({ type: "POP_TO", payload: expect.objectContaining({ name: "MainTabs", params: { screen: "Quizzes" } }) }),
   );
 });
