@@ -57,6 +57,11 @@ import { StudyTaskDetailsScreen } from "../features/studyPlans/screens/StudyTask
 import { TodayTasksScreen } from "../features/studyPlans/screens/TodayTasksScreen";
 import { WeekPlanScreen } from "../features/studyPlans/screens/WeekPlanScreen";
 import { SubjectsSelectionScreen } from "../features/subjects/screens/SubjectsSelectionScreen";
+import { ExamsScreen } from "../features/exams/screens/ExamsScreen";
+import { MistakeCreateScreen } from "../features/mistakes/screens/MistakeCreateScreen";
+import { MistakesNotebookScreen } from "../features/mistakes/screens/MistakesNotebookScreen";
+import { ReviewTodayScreen } from "../features/mistakes/screens/ReviewTodayScreen";
+import { StudyReferenceScreen } from "../features/studyReference/screens/StudyReferenceScreen";
 import { AppStackParamList } from "./types";
 import { featureFlags } from "../config/featureFlags";
 import { FirstLectureRoute } from "../features/firstLecture/FirstLectureRoute";
@@ -151,6 +156,11 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
       <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
       <Stack.Screen component={AITaskFormScreen} name="AITaskForm" options={{ title: "طلب جديد", animation: "slide_from_right" }} />
       <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "حالة المهمة", animation: "slide_from_right" }} />
+      <Stack.Screen component={ExamsScreen} name="Exams" options={{ title: "امتحاناتي", animation: "slide_from_right" }} />
+      <Stack.Screen component={MistakesNotebookScreen} name="MistakesNotebook" options={{ title: "دفتر أخطائي", animation: "slide_from_right" }} />
+      <Stack.Screen component={MistakeCreateScreen} name="MistakeCreate" options={{ title: "إضافة خطأ", animation: "slide_from_right" }} />
+      <Stack.Screen component={ReviewTodayScreen} name="ReviewToday" options={{ title: "مراجعة اليوم", animation: "slide_from_right" }} />
+      <Stack.Screen component={StudyReferenceScreen} name="StudyReference" options={{ title: "المرجع الدراسي", animation: "slide_from_right" }} />
       <Stack.Screen component={SubscriptionScreen} name="Subscription" options={{ title: "الخطة والاستخدام", animation: "slide_from_right" }} />
       <Stack.Screen component={NotificationsScreen} name="Notifications" options={{ title: "الإشعارات", animation: "slide_from_right" }} />
       <Stack.Screen component={SupportTicketsScreen} name="SupportTickets" options={{ title: "تذاكر الدعم", animation: "slide_from_right" }} />
