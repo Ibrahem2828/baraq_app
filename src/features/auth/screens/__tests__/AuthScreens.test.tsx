@@ -39,3 +39,28 @@ it("explains an existing account and permits another registration attempt", asyn
   fireEvent.press(screen.getByRole("button", { name: "إنشاء الحساب" }));
   await waitFor(() => expect(mockRegister).toHaveBeenCalledTimes(2));
 });
+
+it("opens SMS verification with the masked destination returned by registration", async () => {
+  const replace = jest.fn();
+  mockRegister.mockResolvedValue({
+    verification_required: true,
+    email: "qa@example.test",
+    verification_channel: "sms",
+    phone_last_digits: "4567",
+    resend_after_seconds: 48,
+  });
+  const screen = render(<RegisterScreen navigation={{ replace } as never} route={{} as never} />);
+  fireEvent.changeText(screen.getByLabelText("الاسم الكامل"), "Test User");
+  fireEvent.changeText(screen.getByLabelText("البريد الإلكتروني"), "qa@example.test");
+  fireEvent.changeText(screen.getByLabelText("رقم الهاتف"), "٠٩٩١٢٣٤٥٦٧");
+  fireEvent.changeText(screen.getByLabelText("كلمة المرور"), "LocalTest123");
+  fireEvent.changeText(screen.getByLabelText("تأكيد كلمة المرور"), "LocalTest123");
+  fireEvent.press(screen.getByRole("button", { name: "إنشاء الحساب" }));
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("VerifyEmail", {
+    email: "qa@example.test",
+    channel: "sms",
+    phoneLastDigits: "4567",
+    resendAfter: 48,
+  }));
+  expect(mockRegister).toHaveBeenCalledWith(expect.objectContaining({ phone_number: "0991234567" }));
+});

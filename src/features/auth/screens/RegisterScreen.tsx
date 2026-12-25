@@ -44,6 +44,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
   const {
     control,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     defaultValues: {
@@ -62,14 +63,27 @@ export const RegisterScreen = ({ navigation }: Props) => {
     setSubmitError(null);
     try {
       const email = values.email.trim().toLowerCase();
-      await register({
+      const pending = await register({
         ...values,
         email,
         phone_number: asciiDigits(values.phone_number ?? "") || undefined,
       });
-      navigation.replace("VerifyEmail", { email });
+      navigation.replace("VerifyEmail", {
+        email: pending.email,
+        channel: pending.verification_channel,
+        phoneLastDigits: pending.phone_last_digits,
+        resendAfter: pending.resend_after_seconds,
+      });
     } catch (error) {
       const normalized = normalizeApiError(error);
+      if (normalized.backendCode === "otp_phone_required") {
+        setError("phone_number", { message: "أدخل رقم جوال سوري صالح لاستلام رمز التحقق." });
+        return;
+      }
+      if (normalized.backendCode === "otp_resend_cooldown") {
+        setSubmitError("انتظر انتهاء مهلة إعادة الإرسال ثم أعد محاولة التسجيل.");
+        return;
+      }
       setSubmitError(authFeedback(normalized, "تعذّر إنشاء الحساب. راجع البيانات أو جرّب استعادة كلمة المرور."));
     } finally {
       submitting.current = false;
@@ -80,7 +94,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
         badgeLabel="حساب جديد"
-        description="أنشئ حسابك، ثم أكّد بريدك برمز التحقق."
+        description="أنشئ حسابك وأكّده برمز التحقق."
         footer={
           <View
             style={{
@@ -149,7 +163,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
               <AppTextInput
                 autoComplete="tel"
                 error={errors.phone_number?.message}
-                helperText="اختياري."
+                helperText="أدخل رقم جوال سوري لاستلام رمز SMS عند تفعيل هذه القناة."
                 keyboardType="phone-pad"
                 label="رقم الهاتف"
                 leftElement={<AppIcon color="text.secondary" name="call-outline" size={18} />}

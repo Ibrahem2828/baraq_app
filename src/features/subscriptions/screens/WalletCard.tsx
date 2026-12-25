@@ -10,6 +10,7 @@ import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
 import { spacing } from "../../../theme";
 import { checkedWallet, validRef, type Wallet } from "../wallet";
+import { SHAM_CASH_ACCOUNT, ShamCashTransfer } from "./ShamCashTransfer";
 
 const url = apiRoute("subscriptions/wallet/");
 const kinds = { welcome: "ترحيب", cash: "شحن شام كاش", usage: "استهلاك" };
@@ -45,15 +46,15 @@ function Panel({ owner, session }: { owner: number; session: number }) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
-    attach(undefined);
     try {
       const result = await DocumentPicker.getDocumentAsync({
-        type: ["image/jpeg", "image/png"], multiple: false, copyToCacheDirectory: false,
+        type: ["image/jpeg", "image/png"], multiple: false, copyToCacheDirectory: true,
       });
       if (!current() || result.canceled) return;
       const item = result.assets[0];
       if (!item || !["image/jpeg","image/png"].includes(item.mimeType ?? "") ||
         (item.size != null && (item.size < 1 || item.size > 3145728))) {
+        attach(undefined);
         show("اختر صورة JPEG أو PNG بحجم لا يتجاوز ٣ ميغابايت.");
         return;
       }
@@ -81,7 +82,12 @@ function Panel({ owner, session }: { owner: number; session: number }) {
         await apiClient.post(apiRoute("subscriptions/wallet/receipts/"), body, {
           headers: { "Content-Type": "multipart/form-data" },
         });
-        if (current()) { attach(undefined); enter(""); select(""); }
+        if (current()) {
+          attach(undefined);
+          enter("");
+          select("");
+          show("وصل طلبك وهو قيد المراجعة. سيُضاف الرصيد فور الموافقة.");
+        }
       }
       if (current()) await query.refetch();
     } catch {
@@ -104,18 +110,32 @@ function Panel({ owner, session }: { owner: number; session: number }) {
           title={"استلام رصيد الترحيب · " + w.welcome} onPress={() => void submit(true)} /> : null}
         {page === 1 && w.packages.length === 3 ? <>
           <AppText variant="title" weight="bold">شحن عبر شام كاش</AppText>
-          <AppText selectable>{w.instructions}</AppText>
+          <AppText weight="bold">١. اختر الباقة</AppText>
           {w.packages.map(o => <AppButton key={o.quote} disabled={busy}
             title={o.tokens + " توكن · " + o.amount + " " + o.currency}
+            accessibilityState={{ selected: o.quote === quote }}
             variant={o.quote === quote ? "primary" : "secondary"}
-            onPress={() => { select(o.quote); attach(undefined); enter(""); show(""); }} />)}
+            onPress={() => {
+              if (o.quote === quote) return;
+              select(o.quote);
+              attach(undefined);
+              enter("");
+              show("");
+            }} />)}
           {offer ? <>
-            <AppTextInput label="مرجع التحويل" inputDirection="ltr" autoCapitalize="characters"
-              maxLength={90} disabled={busy} value={reference} onChangeText={enter} />
-            {reference && !validRef(reference) ? <AppText>أدخل ٤ إلى ٦٤ حرفًا إنجليزيًا أو رقمًا.</AppText> : null}
-            <AppText variant="caption">أرفق صورة الإيصال فقط دون كلمات مرور أو رموز تحقق. يضاف الرصيد بعد المراجعة.</AppText>
+            <AppText weight="bold">٢. طريقة الدفع · شام كاش</AppText>
+            <AppText weight="bold">٣. حوّل المبلغ</AppText>
+            {w.sham_cash_account === SHAM_CASH_ACCOUNT ? (
+              <ShamCashTransfer amount={offer.amount} currency={offer.currency} />
+            ) : <AppText selectable>{w.instructions}</AppText>}
+            <AppText weight="bold">٤. أرفق الإيصال وأدخل مرجع التحويل</AppText>
+            <AppText variant="caption">أرفق صورة JPEG أو PNG حتى ٣ ميغابايت. يُضاف الرصيد بعد المراجعة.</AppText>
             <AppButton disabled={busy} title={file ? "تغيير صورة الإيصال" : "اختيار صورة الإيصال"}
               variant="secondary" onPress={() => void choose()} />
+            {file ? <AppText variant="caption">{file.name}</AppText> : null}
+            <AppTextInput label="مرجع التحويل (مطلوب)" inputDirection="ltr" autoCapitalize="characters"
+              maxLength={90} disabled={busy} value={reference} onChangeText={enter}
+              error={reference && !validRef(reference) ? "أدخل ٤ إلى ٦٤ حرفًا إنجليزيًا أو رقمًا." : undefined} />
             <AppButton disabled={busy || !file || !validRef(reference) || query.isFetching}
               title="إرسال للمراجعة" onPress={() => void submit(false)} />
           </> : null}

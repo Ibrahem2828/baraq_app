@@ -1,7 +1,13 @@
 import { NavigatorScreenParams } from "@react-navigation/native";
 
 export type RootStackParamList = { Splash: undefined; Onboarding: undefined; Auth: NavigatorScreenParams<AuthStackParamList> | undefined; App: NavigatorScreenParams<AppStackParamList> | undefined };
-export type AuthStackParamList = { Login: undefined; Register: undefined; VerifyEmail: { email: string }; ForgotPassword: undefined; ResetPassword: { uid: string; token: string } };
+export type AuthStackParamList = {
+  Login: undefined;
+  Register: undefined;
+  VerifyEmail: { email: string; channel?: "email" | "sms"; phoneLastDigits?: string; resendAfter?: number };
+  ForgotPassword: undefined;
+  ResetPassword: { uid: string; token: string };
+};
 export type AppTabParamList = { Home: undefined; Plans: undefined; Summaries: undefined; Quizzes: undefined; Library: undefined; Account: undefined; };
 
 export type AppStackParamList = {

@@ -14,7 +14,13 @@ export const AuthNavigator = () => {
   return <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: colors.surface.card }, headerTintColor: colors.text.primary, headerShadowVisible: false, headerTitleAlign: "center", animation: "fade_from_bottom", contentStyle: { backgroundColor: colors.surface.background } }}>
     <Stack.Screen component={LoginScreen} name="Login" options={{ title: "تسجيل الدخول" }} />
     <Stack.Screen component={RegisterScreen} name="Register" options={{ title: "إنشاء حساب" }} />
-    <Stack.Screen component={VerifyEmailScreen} name="VerifyEmail" options={{ title: "تأكيد البريد الإلكتروني" }} />
+    <Stack.Screen
+      component={VerifyEmailScreen}
+      name="VerifyEmail"
+      options={({ route }) => ({
+        title: route.params.channel === "sms" ? "تأكيد رقم الجوال" : "تأكيد البريد الإلكتروني",
+      })}
+    />
     <Stack.Screen component={ForgotPasswordScreen} name="ForgotPassword" options={{ title: "استعادة كلمة المرور" }} />
     <Stack.Screen component={ResetPasswordScreen} name="ResetPassword" options={{ title: "تعيين كلمة مرور جديدة" }} />
   </Stack.Navigator>;

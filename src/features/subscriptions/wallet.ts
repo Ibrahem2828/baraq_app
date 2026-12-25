@@ -5,7 +5,7 @@ export type Payment = {
 };
 export type Wallet = {
   balance: number; available: number; reserved: number; welcome: number; claimed: boolean;
-  instructions: string; packages: Offer[]; payments: Payment[]; more: boolean;
+  instructions: string; sham_cash_account?: string; packages: Offer[]; payments: Payment[]; more: boolean;
   entries: {id: number; kind: "welcome" | "usage" | "cash"; delta: number; created: string}[];
 };
 

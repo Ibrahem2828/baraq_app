@@ -32,8 +32,9 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
   const { isLoading, verifyEmail } = useAuth();
   const [runExclusive] = useState(createCodeGate);
   const resendMutation = useResendEmailOTPMutation();
-  const resendAt = useRef(Date.now() + 60000);
-  const [cooldown, setCooldown] = useState(60);
+  const initialWait = route.params.resendAfter ?? 60;
+  const resendAt = useRef(Date.now() + initialWait * 1000);
+  const [cooldown, setCooldown] = useState(initialWait);
   const waiting = cooldown > 0;
   const startWait = (seconds?: number) => {
     const delay = retryDelay(seconds);
@@ -43,6 +44,9 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const email = route.params.email.trim().toLowerCase();
+  const isSms = route.params.channel === "sms";
+  const phone = route.params.phoneLastDigits;
+  const destination = phone ? `رقمك المنتهي بـ \u2066${phone}\u2069` : "جوالك";
   const busy = isLoading || resendMutation.isPending;
   const {
     control,
@@ -80,12 +84,16 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
     setSubmitError(null);
     setNotice(null);
     try {
-      await resendMutation.mutateAsync({ email });
+      const pending = await resendMutation.mutateAsync({ email });
       resetField("code");
-      startWait();
-      setNotice("تم قبول طلب إعادة الإرسال. تحقّق من بريدك الإلكتروني.");
+      startWait(pending?.resend_after_seconds);
+      setNotice(isSms ? "تم طلب رمز جديد عبر SMS." : "تم قبول طلب إعادة الإرسال. تحقّق من بريدك الإلكتروني.");
     } catch (unknownError) {
       const normalized = normalizeApiError(unknownError);
+      if (normalized.backendCode === "otp_restart_required") {
+        navigation.replace("Register");
+        return;
+      }
       if (normalized.code === "RATE_LIMIT" || normalized.retryAfterSeconds) {
         startWait(normalized.retryAfterSeconds);
       }
@@ -97,7 +105,9 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
         badgeLabel="تأكيد الحساب"
-        description={`أدخل رمز التحقق المكوّن من 6 أرقام لبريدك \u2066${email}\u2069.`}
+        description={isSms
+          ? `أدخل رمز التحقق المكوّن من 6 أرقام المرسل عبر SMS إلى ${destination}.`
+          : `أدخل رمز التحقق المكوّن من 6 أرقام لبريدك \u2066${email}\u2069.`}
         footer={
           <Pressable accessibilityRole="button" hitSlop={10} disabled={busy} onPress={() => navigation.reset({ index: 0, routes: [{ name: "Login" }] })}>
             <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
@@ -105,8 +115,8 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
             </AppText>
           </Pressable>
         }
-        icon="mail-unread-outline"
-        title="تحقق من بريدك الإلكتروني"
+        icon={isSms ? "phone-portrait-outline" : "mail-unread-outline"}
+        title={isSms ? "تحقّق من رقم جوالك" : "تحقق من بريدك الإلكتروني"}
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller
@@ -117,7 +127,7 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
                 error={errors.code?.message}
                 autoComplete="one-time-code"
                 textContentType="oneTimeCode"
-                accessibilityHint="رمز مكوّن من 6 أرقام وصلك على بريدك. يمكنك لصقه."
+                accessibilityHint="رمز تحقق مكوّن من 6 أرقام. يمكنك لصقه."
                 autoCorrect={false}
                 returnKeyType="done"
                 onSubmitEditing={() => void onSubmit()}
