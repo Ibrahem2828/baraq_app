@@ -3,13 +3,21 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
-import { z } from "zod";
 
 import { AppSelectField, AppTextInput } from "../../../components/forms";
 import { AppButton, AppCard, AppErrorState, AppIcon, AppLoading, AppScreen, AppText } from "../../../components/ui";
 import { BaraqSectionHeader } from "../../../design/components";
 import { StudentTypeFields } from "../components/StudentTypeFields";
-import { healthProfileSelection, schoolStages, studentTypeOf, type StudentType } from "../utils/studentType";
+import {
+  buildAccountPayload,
+  buildProfilePayload,
+  editProfileDefaults,
+  editProfileFormSchema,
+  facultyYearSelection,
+  studentTypeTransition,
+  type EditProfileFormValues,
+} from "../forms/profileSchema";
+import { schoolStages, type StudentType } from "../utils/studentType";
 import { AppStackParamList } from "../../../navigation/types";
 import { useAuth } from "../../../hooks/useAuth";
 import { spacing } from "../../../theme";
@@ -20,35 +28,6 @@ import {
 } from "../api/profileQueries";
 
 type Props = NativeStackScreenProps<AppStackParamList, "EditProfile">;
-
-const editProfileSchema = z.object({
-  student_type: z.enum(["school", "medicine", "pharmacy", "dentistry"]),
-  full_name: z.string().trim().min(2, "أدخل الاسم الكامل."),
-  phone_number: z.string().trim().optional(),
-  education_stage: z.number({ error: "اختر المرحلة الدراسية." }).min(1, "اختر المرحلة الدراسية."),
-  grade_level: z.string().trim().min(1, "أدخل الصف الدراسي."),
-  specialization: z.string().trim().optional(),
-  study_goal: z.string().trim().optional(),
-  daily_study_hours: z
-    .string()
-    .trim()
-    .optional()
-    .refine((value) => {
-      if (!value) {
-        return true;
-      }
-
-      const hours = Number(value);
-      return Number.isInteger(hours) && hours >= 1 && hours <= 24;
-    }, "أدخل عدد ساعات بين 1 و24 أو اترك الحقل فارغًا."),
-});
-
-type EditProfileFormValues = z.infer<typeof editProfileSchema>;
-
-const toOptionalString = (value?: string) => {
-  const normalized = value?.trim();
-  return normalized ? normalized : undefined;
-};
 
 export const EditProfileScreen = ({ navigation }: Props) => {
   const { user, studentProfile } = useAuth();
@@ -64,19 +43,8 @@ export const EditProfileScreen = ({ navigation }: Props) => {
     watch,
     formState: { errors },
   } = useForm<EditProfileFormValues>({
-    defaultValues: {
-      student_type: studentTypeOf(studentProfile),
-      full_name: user?.full_name ?? "",
-      phone_number: user?.phone_number ?? "",
-      education_stage: studentProfile?.education_stage ?? 0,
-      grade_level: studentProfile?.grade_level ?? "",
-      specialization: studentProfile?.specialization ?? "",
-      study_goal: studentProfile?.study_goal ?? "",
-      daily_study_hours: studentProfile?.daily_study_hours
-        ? String(studentProfile.daily_study_hours)
-        : "",
-    },
-    resolver: zodResolver(editProfileSchema),
+    defaultValues: editProfileDefaults(studentProfile, user),
+    resolver: zodResolver(editProfileFormSchema),
   });
 
   const selectedStageId = watch("education_stage");
@@ -86,15 +54,14 @@ export const EditProfileScreen = ({ navigation }: Props) => {
   const stageChoices = useMemo(() => schoolStages(educationStagesQuery.data), [educationStagesQuery.data]);
   const changeType = (type: StudentType) => {
     if (type === studentType) return;
-    setValue("student_type", type, { shouldDirty: true });
-    const keep = type === studentTypeOf(studentProfile);
-    setValue("education_stage", keep ? (studentProfile?.education_stage ?? 0) : 0, { shouldDirty: true });
-    setValue("grade_level", keep ? (studentProfile?.grade_level ?? "") : "", { shouldDirty: true });
+    const next = studentTypeTransition(type, studentProfile);
+    setValue("student_type", next.student_type, { shouldDirty: true });
+    setValue("education_stage", next.education_stage, { shouldDirty: true });
+    setValue("grade_level", next.grade_level, { shouldDirty: true });
     setIsStagePickerOpen(false);
   };
   const selectYear = (year: number) => {
-    if (studentType === "school") return;
-    const selection = healthProfileSelection(educationStagesQuery.data, studentType, year);
+    const selection = facultyYearSelection(educationStagesQuery.data, studentType, year);
     if (!selection) return;
     setValue("education_stage", selection.education_stage, { shouldDirty: true, shouldValidate: true });
     setValue("grade_level", selection.grade_level, { shouldDirty: true, shouldValidate: true });
@@ -106,18 +73,9 @@ export const EditProfileScreen = ({ navigation }: Props) => {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      await updateCurrentUserMutation.mutateAsync({
-        full_name: values.full_name.trim(),
-        phone_number: toOptionalString(values.phone_number) ?? null,
-      });
+      await updateCurrentUserMutation.mutateAsync(buildAccountPayload(values));
 
-      await updateStudentProfileMutation.mutateAsync({
-        education_stage: values.education_stage,
-        grade_level: values.grade_level.trim(),
-        specialization: toOptionalString(values.specialization),
-        study_goal: toOptionalString(values.study_goal),
-        daily_study_hours: values.daily_study_hours ? Number(values.daily_study_hours) : undefined,
-      });
+      await updateStudentProfileMutation.mutateAsync(buildProfilePayload(values));
 
       navigation.goBack();
     } catch {
@@ -191,7 +149,7 @@ export const EditProfileScreen = ({ navigation }: Props) => {
             stages={educationStagesQuery.data ?? []}
             studentType={studentType}
             studyYear={selectedYear}
-            yearError={isHealth && errors.education_stage ? "اختر السنة الدراسية." : undefined}
+            yearError={isHealth ? (errors.education_stage?.message ?? errors.grade_level?.message) : undefined}
           />
 
           {isHealth ? null : <Controller

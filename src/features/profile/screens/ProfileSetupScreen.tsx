@@ -3,7 +3,6 @@ import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
-import { z } from "zod";
 
 import { assets } from "../../../assets/assets";
 import { AppSelectField, AppTextInput } from "../../../components/forms";
@@ -25,55 +24,26 @@ import { AppStackParamList } from "../../../navigation/types";
 import { useAppStore } from "../../../store/appStore";
 import { spacing } from "../../../theme";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
-import { asciiDigits, authFeedback, validStudyHours } from "../../auth/authFeedback";
+import { authFeedback } from "../../auth/authFeedback";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import {
   useEducationStagesQuery,
   useSetupStudentProfileMutation,
 } from "../api/profileQueries";
 import { StudentTypeFields } from "../components/StudentTypeFields";
-import type { EducationStage, StudentProfileRequest } from "../types";
-import { featureFlags } from "../../../config/featureFlags";
 import {
-  healthProfileSelection,
-  schoolStages,
-  studentTypeOf,
-  type StudentType,
-} from "../utils/studentType";
+  buildProfilePayload,
+  facultyYearSelection,
+  profileFormSchema,
+  profileSetupDefaults,
+  studentTypeTransition,
+  type ProfileFormValues,
+} from "../forms/profileSchema";
+import type { EducationStage } from "../types";
+import { featureFlags } from "../../../config/featureFlags";
+import { schoolStages, type StudentType } from "../utils/studentType";
 
 type Props = NativeStackScreenProps<AppStackParamList, "ProfileSetup">;
-
-const profileSetupSchema = z.object({
-  student_type: z.enum(["school", "medicine", "pharmacy", "dentistry"]),
-  education_stage: z.number({ error: "اختر المرحلة الدراسية." }).min(1, "اختر المرحلة الدراسية."),
-  grade_level: z.string().trim().min(1, "أدخل الصف الدراسي.").max(50, "الحد الأقصى 50 حرفًا."),
-  specialization: z.string().trim().max(100, "الحد الأقصى 100 حرف.").optional(),
-  study_goal: z.string().trim().optional(),
-  daily_study_hours: z
-    .string()
-    .trim()
-    .optional()
-    .refine(validStudyHours, "أدخل عدد ساعات بين 1 و24."),
-});
-
-type ProfileSetupFormValues = z.infer<typeof profileSetupSchema>;
-
-const toOptionalString = (value?: string): string | undefined => {
-  const normalized = value?.trim();
-  return normalized ? normalized : undefined;
-};
-
-const buildProfilePayload = (values: ProfileSetupFormValues): StudentProfileRequest => {
-  const dailyHours = values.daily_study_hours ? Number(asciiDigits(values.daily_study_hours)) : undefined;
-
-  return {
-    education_stage: values.education_stage,
-    grade_level: values.grade_level.trim(),
-    specialization: toOptionalString(values.specialization),
-    study_goal: toOptionalString(values.study_goal),
-    daily_study_hours: dailyHours,
-  };
-};
 
 export const ProfileSetupScreen = ({ navigation }: Props) => {
   const { colors } = useAppTheme();
@@ -91,16 +61,9 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
     setValue,
     watch,
     formState: { errors },
-  } = useForm<ProfileSetupFormValues>({
-    defaultValues: {
-      student_type: studentTypeOf(studentProfile),
-      education_stage: studentProfile?.education_stage ?? undefined,
-      grade_level: studentProfile?.grade_level ?? "",
-      specialization: "",
-      study_goal: "",
-      daily_study_hours: "",
-    },
-    resolver: zodResolver(profileSetupSchema),
+  } = useForm<ProfileFormValues>({
+    defaultValues: profileSetupDefaults(studentProfile),
+    resolver: zodResolver(profileFormSchema),
   });
 
   const selectedStageId = watch("education_stage");
@@ -120,17 +83,16 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
 
   const changeType = (type: StudentType) => {
     if (type === studentType) return;
-    setValue("student_type", type, { shouldDirty: true });
     // Stage and grade belong to the previous type; keep the values only for the type they were chosen for.
-    const keep = type === studentTypeOf(studentProfile);
-    setValue("education_stage", (keep ? studentProfile?.education_stage : undefined) as number, { shouldDirty: true });
-    setValue("grade_level", keep ? (studentProfile?.grade_level ?? "") : "", { shouldDirty: true });
+    const next = studentTypeTransition(type, studentProfile);
+    setValue("student_type", next.student_type, { shouldDirty: true });
+    setValue("education_stage", next.education_stage, { shouldDirty: true });
+    setValue("grade_level", next.grade_level, { shouldDirty: true });
     setIsStagePickerOpen(false);
   };
 
   const selectYear = (year: number) => {
-    if (studentType === "school") return;
-    const selection = healthProfileSelection(stagesQuery.data, studentType, year);
+    const selection = facultyYearSelection(stagesQuery.data, studentType, year);
     if (!selection) return;
     setValue("education_stage", selection.education_stage, { shouldDirty: true, shouldValidate: true });
     setValue("grade_level", selection.grade_level, { shouldDirty: true, shouldValidate: true });
@@ -235,7 +197,7 @@ export const ProfileSetupScreen = ({ navigation }: Props) => {
             stages={stagesQuery.data}
             studentType={studentType}
             studyYear={selectedYear}
-            yearError={isHealth ? errors.education_stage?.message && "اختر السنة الدراسية." : undefined}
+            yearError={isHealth ? (errors.education_stage?.message ?? errors.grade_level?.message) : undefined}
           />
 
           {isHealth ? null : <Controller
