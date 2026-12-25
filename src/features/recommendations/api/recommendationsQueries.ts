@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { apiCall } from "../../../services/api/apiCall";
+import type { NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type { Recommendation } from "../types";
 import { getRecommendationApi, getRecommendationsApi, markRecommendationReadApi } from "./recommendationsApi";
 export const recommendationQueryKeys = { all: ["recommendations"] as const, list: () => ["recommendations", "list"] as const, detail: (id: number) => ["recommendations", "detail", id] as const };
-const request = async <T>(callback: () => Promise<T>): Promise<T> => { try { return await callback(); } catch (error) { throw normalizeApiError(error); } };
-export const useRecommendationsQuery = (options?: { enabled?: boolean }) => useQuery<PaginatedResponse<Recommendation>, NormalizedApiError>({ enabled: options?.enabled ?? true, queryKey: recommendationQueryKeys.list(), queryFn: () => request(() => getRecommendationsApi({ page_size: 30 })) });
-export const useRecommendationQuery = (id: number) => useQuery<Recommendation, NormalizedApiError>({ enabled: id > 0, queryKey: recommendationQueryKeys.detail(id), queryFn: () => request(() => getRecommendationApi(id)) });
-export const useMarkRecommendationReadMutation = () => { const client = useQueryClient(); return useMutation<Recommendation, NormalizedApiError, number>({ mutationFn: (id) => request(() => markRecommendationReadApi(id)), onSuccess: () => void client.invalidateQueries({ queryKey: recommendationQueryKeys.all }) }); };
+export const useRecommendationsQuery = (options?: { enabled?: boolean }) => useQuery<PaginatedResponse<Recommendation>, NormalizedApiError>({ enabled: options?.enabled ?? true, queryKey: recommendationQueryKeys.list(), queryFn: () => apiCall(() => getRecommendationsApi({ page_size: 30 })) });
+export const useRecommendationQuery = (id: number) => useQuery<Recommendation, NormalizedApiError>({ enabled: id > 0, queryKey: recommendationQueryKeys.detail(id), queryFn: () => apiCall(() => getRecommendationApi(id)) });
+export const useMarkRecommendationReadMutation = () => { const client = useQueryClient(); return useMutation<Recommendation, NormalizedApiError, number>({ mutationFn: (id) => apiCall(() => markRecommendationReadApi(id)), onSuccess: () => void client.invalidateQueries({ queryKey: recommendationQueryKeys.all }) }); };

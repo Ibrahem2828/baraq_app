@@ -1,6 +1,7 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { apiCall } from "../../../services/api/apiCall";
+import type { NormalizedApiError } from "../../../services/api/errorNormalizer";
 import { useAuthStore } from "../../../store/authStore";
 import { trackEvent } from "../../../services/observability";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
@@ -18,14 +19,6 @@ import {
   refreshAIJob,
   submitAIJobFeedback,
 } from "./aiJobsApi";
-
-const normalize = async <T>(operation: () => Promise<T>): Promise<T> => {
-  try {
-    return await operation();
-  } catch (error) {
-    throw normalizeApiError(error);
-  }
-};
 
 export const aiJobQueryKeys = {
   all: ["aiJobs"] as const,
@@ -48,7 +41,7 @@ const syncJob = (queryClient: QueryClient, job: AIJob): void => {
 export const useAIJobCapabilitiesQuery = () =>
   useQuery({
     queryKey: aiJobQueryKeys.capabilities,
-    queryFn: () => normalize(getAIJobCapabilities),
+    queryFn: () => apiCall(getAIJobCapabilities),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -60,7 +53,7 @@ export const useAIJobQuery = (publicId?: string) => {
     queryFn: async () => {
       const generation = getSessionGeneration();
       if (!uuid(publicId)) throw new Error("Invalid job");
-      const job = await normalize(() => getAIJob(publicId));
+      const job = await apiCall(() => getAIJob(publicId));
       if (generation !== getSessionGeneration() || job?.public_id !== publicId) throw new Error("Stale job");
       syncJob(queryClient, job);
       return job;
@@ -76,7 +69,7 @@ export const useCreateAIJobMutation = () => {
     retry: false,
     networkMode: "always",
     onMutate: () => getSessionGeneration(),
-    mutationFn: (payload) => normalize(() => createAIJob(payload)),
+    mutationFn: (payload) => apiCall(() => createAIJob(payload)),
     onSuccess: (job, _request, generation) => {
       if (generation !== getSessionGeneration() || !uuid(job?.public_id)) return;
       trackEvent({ name: "ai_job_created", attributes: { character: job.character, taskType: job.task_type } });
@@ -94,7 +87,7 @@ export const useRefreshAIJobMutation = () => {
     retry: false,
     networkMode: "always",
     onMutate: () => getSessionGeneration(),
-    mutationFn: (publicId) => normalize(() => refreshAIJob(publicId)),
+    mutationFn: (publicId) => apiCall(() => refreshAIJob(publicId)),
     onSuccess: (job, id, generation) => {
       if (generation === getSessionGeneration() && job?.public_id === id) syncJob(queryClient, job);
     },
@@ -107,7 +100,7 @@ export const useCancelAIJobMutation = () => {
     retry: false,
     networkMode: "always",
     onMutate: () => getSessionGeneration(),
-    mutationFn: (publicId) => normalize(() => cancelAIJob(publicId)),
+    mutationFn: (publicId) => apiCall(() => cancelAIJob(publicId)),
     onSuccess: (job, id, generation) => {
       if (generation === getSessionGeneration() && job?.public_id === id) syncJob(queryClient, job);
     },
@@ -125,7 +118,7 @@ export const useAIJobFeedbackQuery = (publicId?: string) => {
     queryFn: async () => {
       const generation = getSessionGeneration();
       if (!uuid(publicId)) throw new Error("Invalid job");
-      const feedback = await normalize(() => getAIJobFeedback(publicId));
+      const feedback = await apiCall(() => getAIJobFeedback(publicId));
       if (generation !== getSessionGeneration()) throw new Error("Stale feedback");
       return feedback;
     },
@@ -138,7 +131,7 @@ export const useSubmitAIJobFeedbackMutation = () => {
     retry: false,
     networkMode: "always",
     onMutate: () => getSessionGeneration(),
-    mutationFn: ({ publicId, payload }) => normalize(() => submitAIJobFeedback(publicId, payload)),
+    mutationFn: ({ publicId, payload }) => apiCall(() => submitAIJobFeedback(publicId, payload)),
     onSuccess: (feedback, { publicId }, generation) => {
       if (generation !== getSessionGeneration() || !uuid(publicId)) return;
       queryClient.setQueryData(aiJobQueryKeys.feedback(publicId), feedback);

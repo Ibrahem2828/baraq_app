@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { apiCall } from "../../../services/api/apiCall";
+import type { NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type { StudentExam, StudentExamCreateRequest } from "../types";
 import { createExamApi, deleteExamApi, getExamsApi } from "./examsApi";
@@ -11,25 +12,13 @@ export const useExamsQuery = (options?: { enabled?: boolean }) =>
   useQuery<PaginatedResponse<StudentExam>, NormalizedApiError>({
     queryKey: examsQueryKeys.all,
     enabled: options?.enabled ?? true,
-    queryFn: async () => {
-      try {
-        return await getExamsApi();
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getExamsApi()),
   });
 
 export const useCreateExamMutation = () => {
   const queryClient = useQueryClient();
   return useMutation<StudentExam, NormalizedApiError, StudentExamCreateRequest>({
-    mutationFn: async (payload) => {
-      try {
-        return await createExamApi(payload);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (payload) => apiCall(() => createExamApi(payload)),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: examsQueryKeys.all }),
   });
 };
@@ -37,13 +26,7 @@ export const useCreateExamMutation = () => {
 export const useDeleteExamMutation = () => {
   const queryClient = useQueryClient();
   return useMutation<void, NormalizedApiError, number>({
-    mutationFn: async (id) => {
-      try {
-        await deleteExamApi(id);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (id) => apiCall(() => deleteExamApi(id)),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: examsQueryKeys.all }),
   });
 };

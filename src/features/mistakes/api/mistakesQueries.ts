@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { apiCall } from "../../../services/api/apiCall";
+import type { NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   FlashcardReviewRequest,
@@ -29,18 +30,10 @@ export const mistakesQueryKeys = {
   queue: ["mistakes", "queue"] as const,
 };
 
-const guard = async <T>(run: () => Promise<T>): Promise<T> => {
-  try {
-    return await run();
-  } catch (error) {
-    throw normalizeApiError(error);
-  }
-};
-
 export const useMistakesQuery = (filters: MistakeFilters = {}) =>
   useQuery<PaginatedResponse<MistakeEntry>, NormalizedApiError>({
     queryKey: mistakesQueryKeys.list(filters),
-    queryFn: () => guard(() => getMistakesApi(filters)),
+    queryFn: () => apiCall(() => getMistakesApi(filters)),
   });
 
 export const useReviewQueueQuery = (options?: { enabled?: boolean; refetchOnMount?: "always" }) =>
@@ -48,7 +41,7 @@ export const useReviewQueueQuery = (options?: { enabled?: boolean; refetchOnMoun
     queryKey: mistakesQueryKeys.queue,
     enabled: options?.enabled ?? true,
     ...(options?.refetchOnMount ? { refetchOnMount: options.refetchOnMount } : {}),
-    queryFn: () => guard(() => getReviewQueueApi()),
+    queryFn: () => apiCall(() => getReviewQueueApi()),
   });
 
 const useInvalidateMistakes = () => {
@@ -59,7 +52,7 @@ const useInvalidateMistakes = () => {
 export const useCreateMistakeMutation = () => {
   const invalidate = useInvalidateMistakes();
   return useMutation<MistakeEntry, NormalizedApiError, MistakeCreateRequest>({
-    mutationFn: (payload) => guard(() => createMistakeApi(payload)),
+    mutationFn: (payload) => apiCall(() => createMistakeApi(payload)),
     onSuccess: invalidate,
   });
 };
@@ -67,7 +60,7 @@ export const useCreateMistakeMutation = () => {
 export const useDeleteMistakeMutation = () => {
   const invalidate = useInvalidateMistakes();
   return useMutation<void, NormalizedApiError, number>({
-    mutationFn: (id) => guard(() => deleteMistakeApi(id)),
+    mutationFn: (id) => apiCall(() => deleteMistakeApi(id)),
     onSuccess: invalidate,
   });
 };
@@ -75,7 +68,7 @@ export const useDeleteMistakeMutation = () => {
 export const useImportMistakesMutation = () => {
   const invalidate = useInvalidateMistakes();
   return useMutation<MistakeEntry[], NormalizedApiError, number>({
-    mutationFn: (attempt) => guard(() => importMistakesFromAttemptApi(attempt)),
+    mutationFn: (attempt) => apiCall(() => importMistakesFromAttemptApi(attempt)),
     onSuccess: invalidate,
   });
 };
@@ -86,12 +79,12 @@ export const useImportMistakesMutation = () => {
  */
 export const useReviewMistakeMutation = () =>
   useMutation<MistakeEntry, NormalizedApiError, { id: number; result: ReviewResult }>({
-    mutationFn: ({ id, result }) => guard(() => reviewMistakeApi(id, result)),
+    mutationFn: ({ id, result }) => apiCall(() => reviewMistakeApi(id, result)),
   });
 
 export const useReviewFlashcardMutation = () =>
   useMutation<FlashcardReviewState, NormalizedApiError, FlashcardReviewRequest>({
-    mutationFn: (payload) => guard(() => reviewFlashcardApi(payload)),
+    mutationFn: (payload) => apiCall(() => reviewFlashcardApi(payload)),
   });
 
 /** Due count for badges (Home/Profile); the backend caps the queue, so this is "up to 100". */

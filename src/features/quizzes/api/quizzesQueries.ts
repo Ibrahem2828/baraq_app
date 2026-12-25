@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { apiCall } from "../../../services/api/apiCall";
+import type { NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
   QuizAttempt,
@@ -57,26 +58,14 @@ export const useQuizzesQuery = (filters?: QuizzesParams, options?: { enabled?: b
   useQuery<PaginatedResponse<QuizListItem>, NormalizedApiError>({
     queryKey: quizzesQueryKeys.quizzes(filters),
     enabled: options?.enabled ?? true,
-    queryFn: async () => {
-      try {
-        return await getQuizzesApi(filters);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getQuizzesApi(filters)),
   });
 
 export const useCreateQuizMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<QuizDetail, NormalizedApiError, QuizCreateRequest>({
-    mutationFn: async (payload) => {
-      try {
-        return await createQuizApi(payload);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (payload) => apiCall(() => createQuizApi(payload)),
     onSuccess: (quiz) => {
       queryClient.setQueryData(quizzesQueryKeys.quiz(quiz.id), quiz);
       void queryClient.invalidateQueries({ queryKey: quizzesQueryKeys.quizzesBase });
@@ -88,26 +77,14 @@ export const useQuizDetailQuery = (id: number) =>
   useQuery<QuizDetail, NormalizedApiError>({
     enabled: Number.isFinite(id) && id > 0,
     queryKey: quizzesQueryKeys.quiz(id),
-    queryFn: async () => {
-      try {
-        return await getQuizDetailApi(id);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getQuizDetailApi(id)),
   });
 
 export const useStartQuizAttemptMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<QuizAttemptStartResponse, NormalizedApiError, StartQuizVariables>({
-    mutationFn: async ({ quizId }) => {
-      try {
-        return await startQuizAttemptApi(quizId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ quizId }) => apiCall(() => startQuizAttemptApi(quizId)),
     onSuccess: (response, variables) => {
       // `response.quiz` is the quiz snapshot, not an attempt detail. Seeding the
       // attempt cache with it made the solve screen read `attempt.quiz.questions`
@@ -126,39 +103,21 @@ export const useQuizAttemptsQuery = (filters?: QuizAttemptsParams, options?: { e
   useQuery<PaginatedResponse<QuizAttempt>, NormalizedApiError>({
     queryKey: quizzesQueryKeys.quizAttempts(filters),
     enabled: options?.enabled ?? true,
-    queryFn: async () => {
-      try {
-        return await getQuizAttemptsApi(filters);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getQuizAttemptsApi(filters)),
   });
 
 export const useQuizAttemptDetailQuery = (id: number) =>
   useQuery<QuizAttemptDetail, NormalizedApiError>({
     enabled: Number.isFinite(id) && id > 0,
     queryKey: quizzesQueryKeys.quizAttempt(id),
-    queryFn: async () => {
-      try {
-        return await getQuizAttemptDetailApi(id);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getQuizAttemptDetailApi(id)),
   });
 
 export const useSubmitQuizAnswerMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<QuizAttemptDetail, NormalizedApiError, SubmitAnswerVariables>({
-    mutationFn: async ({ attemptId, payload }) => {
-      try {
-        return await submitQuizAnswerApi(attemptId, payload);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ attemptId, payload }) => apiCall(() => submitQuizAnswerApi(attemptId, payload)),
     onSuccess: (attempt, variables) => {
       queryClient.setQueryData(quizzesQueryKeys.quizAttempt(variables.attemptId), attempt);
     },
@@ -169,13 +128,7 @@ export const useSubmitQuizMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<QuizResult, NormalizedApiError, SubmitQuizVariables>({
-    mutationFn: async ({ attemptId, payload }) => {
-      try {
-        return await submitQuizApi(attemptId, payload);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ attemptId, payload }) => apiCall(() => submitQuizApi(attemptId, payload)),
     onSuccess: (result, variables) => {
       queryClient.setQueryData(quizzesQueryKeys.quizResult(variables.attemptId), result);
       void queryClient.invalidateQueries({ queryKey: quizzesQueryKeys.quizAttempt(variables.attemptId) });
@@ -189,26 +142,14 @@ export const useQuizResultQuery = (attemptId: number) =>
   useQuery<QuizResult, NormalizedApiError>({
     enabled: Number.isFinite(attemptId) && attemptId > 0,
     queryKey: quizzesQueryKeys.quizResult(attemptId),
-    queryFn: async () => {
-      try {
-        return await getQuizResultApi(attemptId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getQuizResultApi(attemptId)),
   });
 
 export const useAbandonQuizAttemptMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<QuizAttempt, NormalizedApiError, number>({
-    mutationFn: async (attemptId) => {
-      try {
-        return await abandonQuizAttemptApi(attemptId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (attemptId) => apiCall(() => abandonQuizAttemptApi(attemptId)),
     onSuccess: (_, attemptId) => {
       void queryClient.invalidateQueries({ queryKey: quizzesQueryKeys.quizAttempt(attemptId) });
       void queryClient.invalidateQueries({ queryKey: ["quizAttempts"] });
@@ -220,13 +161,7 @@ export const useArchiveQuizMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<QuizDetail, NormalizedApiError, number>({
-    mutationFn: async (quizId) => {
-      try {
-        return await archiveQuizApi(quizId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (quizId) => apiCall(() => archiveQuizApi(quizId)),
     onSuccess: (quiz) => {
       queryClient.setQueryData(quizzesQueryKeys.quiz(quiz.id), quiz);
       void queryClient.invalidateQueries({ queryKey: quizzesQueryKeys.quizzesBase });
@@ -238,13 +173,7 @@ export const useDeleteQuizMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<void, NormalizedApiError, number>({
-    mutationFn: async (quizId) => {
-      try {
-        await deleteQuizApi(quizId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (quizId) => apiCall(() => deleteQuizApi(quizId)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: quizzesQueryKeys.quizzesBase });
     },

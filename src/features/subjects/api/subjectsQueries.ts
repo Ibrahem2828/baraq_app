@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { apiCall } from "../../../services/api/apiCall";
+import type { NormalizedApiError } from "../../../services/api/errorNormalizer";
 import type {
   PaginatedResponse,
   Subject,
@@ -35,38 +36,20 @@ export const subjectsQueryKeys = {
 export const useSubjectsQuery = (filters?: SubjectsFilters) =>
   useQuery<PaginatedResponse<Subject>, NormalizedApiError>({
     queryKey: subjectsQueryKeys.subjects(filters),
-    queryFn: async () => {
-      try {
-        return await getSubjectsApi(filters);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getSubjectsApi(filters)),
   });
 
 export const useUserSubjectsQuery = (filters?: UserSubjectsFilters) =>
   useQuery<PaginatedResponse<UserSubject>, NormalizedApiError>({
     queryKey: subjectsQueryKeys.userSubjects,
-    queryFn: async () => {
-      try {
-        return await getUserSubjectsApi(filters);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getUserSubjectsApi(filters)),
   });
 
 export const useAttachUserSubjectMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<UserSubjectCreateResponse, NormalizedApiError, number>({
-    mutationFn: async (subjectId) => {
-      try {
-        return await attachUserSubjectApi(subjectId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (subjectId) => apiCall(() => attachUserSubjectApi(subjectId)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subjectsQueryKeys.userSubjects });
     },
@@ -77,13 +60,7 @@ export const useDeleteUserSubjectMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation<void, NormalizedApiError, number>({
-    mutationFn: async (userSubjectId) => {
-      try {
-        await deleteUserSubjectApi(userSubjectId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (userSubjectId) => apiCall(() => deleteUserSubjectApi(userSubjectId)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: subjectsQueryKeys.userSubjects });
     },
