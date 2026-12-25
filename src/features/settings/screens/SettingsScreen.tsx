@@ -11,7 +11,8 @@ import { themeModeOptions, useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import type { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
-import { featureFlags } from "../../../config/featureFlags";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { isRouteAvailable } from "../../../navigation/routeRegistry";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
@@ -45,7 +46,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing.xl }}>
         <AppCard
-          onPress={() => navigation.navigate("Profile")}
+          onPress={() => navigateTo(navigation, "Profile")}
           style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}
           variant="elevated"
         >
@@ -71,21 +72,21 @@ export const SettingsScreen = ({ navigation }: Props) => {
         </AppCard>
 
         <Section title="الدراسة">
-          <AppListRow icon="book-outline" label="المواد الدراسية" onPress={() => navigation.navigate("SubjectsSelection")} />
+          <AppListRow icon="book-outline" label="المواد الدراسية" onPress={() => navigateTo(navigation, "SubjectsSelection")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="ribbon-outline" label="الخطة والاستخدام" onPress={() => navigation.navigate("Subscription")} />
+          <AppListRow icon="ribbon-outline" label="الخطة والاستخدام" onPress={() => navigateTo(navigation, "Subscription")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="notifications-outline" label="الإشعارات" onPress={() => navigation.navigate("Notifications")} />
+          <AppListRow icon="notifications-outline" label="الإشعارات" onPress={() => navigateTo(navigation, "Notifications")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="briefcase-outline" label="مساحات العمل" onPress={() => navigation.navigate("Projects")} />
+          <AppListRow icon="briefcase-outline" label="مساحات العمل" onPress={() => navigateTo(navigation, "Projects")} />
         </Section>
 
         <Section title="المساعدة">
-          <AppListRow icon="chatbubbles-outline" label="الدعم الفني" onPress={() => navigation.navigate("SupportTickets")} />
-          {featureFlags.organizations ? (
+          <AppListRow icon="chatbubbles-outline" label="الدعم الفني" onPress={() => navigateTo(navigation, "SupportTickets")} />
+          {isRouteAvailable("JoinOrganization") ? (
             <>
               <AppDivider inset={spacing.xs} />
-              <AppListRow icon="school-outline" label="الانضمام لجهة تعليمية" onPress={() => navigation.navigate("JoinOrganization")} />
+              <AppListRow icon="school-outline" label="الانضمام لجهة تعليمية" onPress={() => navigateTo(navigation, "JoinOrganization")} />
             </>
           ) : null}
         </Section>
@@ -104,25 +105,25 @@ export const SettingsScreen = ({ navigation }: Props) => {
             ))}
           </View>
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="sparkles-outline" label="مراجعة تعريف برّاق" onPress={() => navigation.navigate("OnboardingPreview")} />
-          {featureFlags.firstLecture ? (
+          <AppListRow icon="sparkles-outline" label="مراجعة تعريف برّاق" onPress={() => navigateTo(navigation, "OnboardingPreview")} />
+          {isRouteAvailable("FirstLecture") ? (
             <>
               <AppDivider inset={spacing.xs} />
-              <AppListRow icon="school-outline" label="رحلة أول محاضرة" onPress={() => navigation.navigate("FirstLecture")} />
+              <AppListRow icon="school-outline" label="رحلة أول محاضرة" onPress={() => navigateTo(navigation, "FirstLecture")} />
             </>
           ) : null}
           <AppDivider inset={spacing.xs} />
           <AppListRow icon="refresh-outline" label="إعادة إظهار إرشادات المكتبة" onPress={() => void resetGuides()} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="shield-checkmark-outline" label="سياسة الخصوصية" onPress={() => navigation.navigate("PrivacyPolicy")} />
+          <AppListRow icon="shield-checkmark-outline" label="سياسة الخصوصية" onPress={() => navigateTo(navigation, "PrivacyPolicy")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="document-text-outline" label="شروط الاستخدام" onPress={() => navigation.navigate("Terms")} />
+          <AppListRow icon="document-text-outline" label="شروط الاستخدام" onPress={() => navigateTo(navigation, "Terms")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="information-circle-outline" label="حول برّاق" onPress={() => navigation.navigate("About")} />
+          <AppListRow icon="information-circle-outline" label="حول برّاق" onPress={() => navigateTo(navigation, "About")} />
         </Section>
 
         <Section title="الحساب">
-          <AppListRow icon="key-outline" label="تغيير كلمة المرور" onPress={() => navigation.navigate("ChangePassword")} />
+          <AppListRow icon="key-outline" label="تغيير كلمة المرور" onPress={() => navigateTo(navigation, "ChangePassword")} />
           <AppDivider inset={spacing.xs} />
           <AppListRow icon="log-out-outline" label="تسجيل الخروج" onPress={confirmLogout} showChevron={false} tone="danger" />
         </Section>

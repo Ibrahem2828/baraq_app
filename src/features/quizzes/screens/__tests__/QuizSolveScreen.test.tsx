@@ -32,6 +32,10 @@ const attempt = {
   },
 };
 
+jest.mock("../../../../config/featureFlags", () => ({
+  featureFlags: { fahes: true, rasheed: false, kholasa: true, sada: false, firstLecture: false, organizations: false },
+  isCharacterAvailable: (key: string) => key === "fahes" || key === "kholasa" || key === "khota",
+}));
 jest.mock("../../../../components/layout", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => children,
 }));

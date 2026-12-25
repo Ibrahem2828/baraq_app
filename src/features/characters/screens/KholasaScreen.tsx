@@ -8,6 +8,8 @@ import { AppButton, AppCard, AppIcon, AppText } from "../../../components/ui";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { spacing } from "../../../theme";
 import { useReviewSession } from "../../summaries/reviewSession";
 import { Conversation } from "../../conversation/Conversation";
@@ -44,7 +46,7 @@ export const KholasaScreen = ({ navigation }: Props) => {
             const entries = rescue.filter(item => item.summaryId === summaryId);
             return <AppButton key={summaryId} variant="secondary"
               title={`ملخّص ${summaryId} · ${entries.length} بطاقات`}
-              onPress={() => navigation.navigate("SummaryDetails", {
+              onPress={() => navigateTo(navigation, "SummaryDetails", {
                 summaryId, jobId: entries.find(item => item.jobId)?.jobId, rescue: true,
               })} />;
           })}
@@ -58,7 +60,7 @@ export const KholasaScreen = ({ navigation }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="document-text-outline" size={16} />}
-            onPress={() => navigation.navigate("Summaries")}
+            onPress={() => navigateToTab(navigation, "Summaries")}
             title="عرض الملخصات"
           />
         </AppCard>

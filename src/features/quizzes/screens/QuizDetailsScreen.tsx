@@ -18,6 +18,7 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { replaceTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { formatMinutes, formatPercentage } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
@@ -58,7 +59,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
   const startQuiz = async () => {
     try {
       const response = await startAttemptMutation.mutateAsync({ quizId });
-      navigation.replace("QuizSolve", {
+      replaceTo(navigation, "QuizSolve", {
         attemptId: response.attempt_id,
         quizId,
       });

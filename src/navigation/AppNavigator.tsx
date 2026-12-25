@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigation, type NavigationProp } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createNativeStackNavigator, type NativeStackNavigationOptions } from "@react-navigation/native-stack";
 
 import { AppShell } from "../components/layout";
 import { HeaderActions } from "../components/layout/HeaderActions";
@@ -63,8 +63,13 @@ import { MistakesNotebookScreen } from "../features/mistakes/screens/MistakesNot
 import { ReviewTodayScreen } from "../features/mistakes/screens/ReviewTodayScreen";
 import { StudyReferenceScreen } from "../features/studyReference/screens/StudyReferenceScreen";
 import { AppStackParamList } from "./types";
-import { featureFlags } from "../config/featureFlags";
 import { FirstLectureRoute } from "../features/firstLecture/FirstLectureRoute";
+import {
+  APP_ROUTE_NAMES,
+  isRouteRegistered,
+  usesFallbackScreen,
+  type AppRouteName,
+} from "./routeRegistry";
 
 const Stack = createNativeStackNavigator<AppStackParamList>();
 
@@ -82,10 +87,114 @@ function UnavailableAssistant() {
   );
 }
 
+type RegisteredScreenProps = {
+  name: AppRouteName;
+  component: React.ComponentType<never>;
+  options?: NativeStackNavigationOptions;
+};
+
+// The navigator is typed against AppStackParamList; the registry-driven map below only supplies the
+// component slot for each declared route, so one loose view of Stack.Screen keeps that mapping simple.
+const RegisteredStackScreen = Stack.Screen as unknown as React.ComponentType<RegisteredScreenProps>;
+
+type ScreenEntry = {
+  component: React.ComponentType<never>;
+  options?: NativeStackNavigationOptions;
+  /** Options used instead of `options` while the route's fallback placeholder is mounted. */
+  fallbackOptions?: NativeStackNavigationOptions;
+};
+
+const unavailableFallbackOptions: NativeStackNavigationOptions = { title: "غير متاح" };
+
+/**
+ * Screen component and header options for every route in AppStackParamList, keyed by route name so a
+ * missing entry is a compile error. Whether an entry is actually mounted is decided by
+ * routeRegistry (gate + fallback), not by this table.
+ */
+const SCREEN_ENTRIES: Record<AppRouteName, ScreenEntry> = {
+  MainTabs: { component: MainTabNavigator, options: { headerShown: false } },
+  OnboardingPreview: { component: OnboardingPreviewScreen, options: { headerShown: false } },
+  FirstLecture: { component: FirstLectureRoute, options: { headerShown: false } },
+  Rasheed: {
+    component: RasheedScreen,
+    options: { title: "رشيد", animation: "fade_from_bottom" },
+    fallbackOptions: unavailableFallbackOptions,
+  },
+  Fahes: {
+    component: QuizListScreen,
+    options: { title: "فاحص", animation: "fade_from_bottom" },
+    fallbackOptions: unavailableFallbackOptions,
+  },
+  Khota: { component: KhotaScreen, options: { title: "خُطى", animation: "slide_from_right" } },
+  Kholasa: { component: KholasaScreen, options: { title: "خلاصة", animation: "fade_from_bottom" } },
+  Sada: { component: SadaScreen, options: { title: "صدى", animation: "fade_from_bottom" } },
+  Sources: { component: SourcesScreen, options: { title: "مكتبتي", animation: "slide_from_right" } },
+  SourceUpload: { component: SourceUploadScreen, options: { title: "رفع مصدر", animation: "slide_from_right" } },
+  SourceDetails: { component: SourceDetailsScreen, options: { title: "تفاصيل المصدر", animation: "slide_from_right" } },
+  SourceUse: { component: SourceUseScreen, options: { title: "استخدام المصدر", animation: "slide_from_right" } },
+  CollectionCreate: { component: CollectionCreateScreen, options: { title: "إنشاء مجلد", animation: "slide_from_right" } },
+  CollectionDetails: { component: CollectionDetailsScreen, options: { title: "تفاصيل المجلد", animation: "slide_from_right" } },
+  CollectionEdit: { component: CollectionEditScreen, options: { title: "تعديل المجلد", animation: "slide_from_right" } },
+  CollectionUse: { component: CollectionUseScreen, options: { title: "استخدام المجلد", animation: "slide_from_right" } },
+  Projects: { component: ProjectsScreen, options: { title: "مساحات العمل", animation: "slide_from_right" } },
+  ProjectCreate: { component: ProjectCreateScreen, options: { title: "مساحة عمل جديدة", animation: "slide_from_right" } },
+  ProjectDetails: { component: ProjectDetailsScreen, options: { title: "مساحة العمل", animation: "slide_from_right" } },
+  ProjectEdit: { component: ProjectEditScreen, options: { title: "تعديل مساحة العمل", animation: "slide_from_right" } },
+  AIJobProgress: { component: AIJobProgressScreen, options: { title: "حالة المهمة", animation: "slide_from_right" } },
+  AITaskForm: { component: AITaskFormScreen, options: { title: "طلب جديد", animation: "slide_from_right" } },
+  ProfileSetup: { component: ProfileSetupScreen, options: { title: "إعداد الملف الدراسي", animation: "slide_from_right" } },
+  SubjectsSelection: { component: SubjectsSelectionScreen, options: { title: "اختيار المواد", animation: "slide_from_right" } },
+  TodayTasks: { component: TodayTasksScreen, options: { title: "مهام اليوم", animation: "slide_from_right" } },
+  WeekPlan: { component: WeekPlanScreen, options: { title: "خطة الأسبوع", animation: "slide_from_right" } },
+  StudyPlans: { component: StudyPlansScreen, options: { title: "خططي الدراسية", animation: "slide_from_right" } },
+  StudyPlanCreate: { component: StudyPlanCreateScreen, options: { title: "إنشاء خطة", animation: "slide_from_right" } },
+  StudyPlanDetails: { component: StudyPlanDetailsScreen, options: { title: "تفاصيل الخطة", animation: "slide_from_right" } },
+  StudyTaskDetails: { component: StudyTaskDetailsScreen, options: { title: "تفاصيل المهمة", animation: "slide_from_right" } },
+  QuizList: { component: QuizListScreen, options: { title: "الاختبارات", animation: "slide_from_right" } },
+  QuizCreate: { component: QuizCreateScreen, options: { title: "إنشاء اختبار", animation: "slide_from_right" } },
+  QuizDetails: { component: QuizDetailsScreen, options: { title: "تفاصيل الاختبار", animation: "slide_from_right" } },
+  QuizSolve: { component: QuizSolveScreen, options: { title: "حل الاختبار", animation: "fade" } },
+  QuizResult: { component: QuizResultScreen, options: { title: "النتيجة", animation: "fade_from_bottom" } },
+  Recommendations: { component: RecommendationsScreen, options: { title: "توصيات", animation: "slide_from_right" } },
+  RecommendationDetails: { component: RecommendationDetailsScreen, options: { title: "تفاصيل التوصية", animation: "slide_from_right" } },
+  Summaries: { component: SummariesScreen, options: { title: "خلاصة", animation: "slide_from_right" } },
+  SummaryDetails: { component: SummaryDetailsScreen, options: { title: "تفاصيل الملخص", animation: "slide_from_right" } },
+  Transcriptions: { component: TranscriptionsScreen, options: { title: "صدى", animation: "slide_from_right" } },
+  TranscriptionDetails: { component: TranscriptionDetailsScreen, options: { title: "تفاصيل التفريغ", animation: "slide_from_right" } },
+  Exams: { component: ExamsScreen, options: { title: "امتحاناتي", animation: "slide_from_right" } },
+  StudyReference: { component: StudyReferenceScreen, options: { title: "المرجع الدراسي", animation: "slide_from_right" } },
+  MistakesNotebook: { component: MistakesNotebookScreen, options: { title: "دفتر أخطائي", animation: "slide_from_right" } },
+  MistakeCreate: { component: MistakeCreateScreen, options: { title: "إضافة خطأ", animation: "slide_from_right" } },
+  ReviewToday: { component: ReviewTodayScreen, options: { title: "مراجعة اليوم", animation: "slide_from_right" } },
+  Subscription: { component: SubscriptionScreen, options: { title: "الخطة والاستخدام", animation: "slide_from_right" } },
+  Notifications: { component: NotificationsScreen, options: { title: "الإشعارات", animation: "slide_from_right" } },
+  SupportTickets: { component: SupportTicketsScreen, options: { title: "تذاكر الدعم", animation: "slide_from_right" } },
+  SupportTicketCreate: { component: SupportTicketCreateScreen, options: { title: "إرسال تذكرة", animation: "slide_from_right" } },
+  SupportTicketDetails: { component: SupportTicketDetailsScreen, options: { title: "تفاصيل التذكرة", animation: "slide_from_right" } },
+  ChangePassword: { component: ChangePasswordScreen, options: { title: "تغيير كلمة المرور", animation: "slide_from_right" } },
+  Profile: { component: ProfileScreen, options: { title: "الملف الشخصي", animation: "slide_from_right" } },
+  EditProfile: { component: EditProfileScreen, options: { title: "تعديل الملف الشخصي", animation: "slide_from_right" } },
+  JoinOrganization: { component: JoinOrganizationScreen, options: { title: "الانضمام لجهة تعليمية" } },
+  About: { component: AboutScreen, options: { title: "حول برّاق", animation: "slide_from_right" } },
+  PrivacyPolicy: { component: PrivacyPolicyScreen, options: { title: "سياسة الخصوصية", animation: "slide_from_right" } },
+  Terms: { component: TermsScreen, options: { title: "شروط الاستخدام", animation: "slide_from_right" } },
+};
+
 type AppNavigatorProps = { initialRouteName?: keyof AppStackParamList; };
 
 export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProps) => {
   const { colors } = useAppTheme();
+  // Registration comes straight from the route registry: a closed gate means no <Stack.Screen>
+  // (unless the registry declares a placeholder), so type-level routes and mounted routes agree.
+  const registeredScreens = APP_ROUTE_NAMES.filter((name) => isRouteRegistered(name)).map((name) => {
+    const entry = SCREEN_ENTRIES[name];
+    const fallback = usesFallbackScreen(name);
+    return {
+      name,
+      component: fallback ? UnavailableAssistant : entry.component,
+      options: fallback ? entry.fallbackOptions ?? entry.options : entry.options,
+    };
+  });
 
   return (
     <Stack.Navigator
@@ -104,116 +213,14 @@ export const AppNavigator = ({ initialRouteName = "MainTabs" }: AppNavigatorProp
         },
       }}
     >
-      <Stack.Screen component={MainTabNavigator} name="MainTabs" options={{ headerShown: false }} />
-      <Stack.Screen component={OnboardingPreviewScreen} name="OnboardingPreview" options={{ headerShown: false }} />
-      {featureFlags.firstLecture ? (
-        <Stack.Screen component={FirstLectureRoute} name="FirstLecture" options={{ headerShown: false }} />
-      ) : null}
-      {featureFlags.rasheed ? (
-        <>
-          <Stack.Screen component={RasheedScreen} name="Rasheed" options={{ title: "رشيد", animation: "fade_from_bottom" }} />
-          <Stack.Screen component={RecommendationsScreen} name="Recommendations" options={{ title: "توصيات", animation: "slide_from_right" }} />
-          <Stack.Screen component={RecommendationDetailsScreen} name="RecommendationDetails" options={{ title: "تفاصيل التوصية", animation: "slide_from_right" }} />
-        </>
-      ) : (
-        <Stack.Screen component={UnavailableAssistant} name="Rasheed" options={{ title: "غير متاح" }} />
-      )}
-      {featureFlags.fahes ? (
-        <>
-          <Stack.Screen component={QuizListScreen} name="Fahes" options={{ title: "فاحص", animation: "fade_from_bottom" }} />
-          <Stack.Screen component={QuizListScreen} name="QuizList" options={{ title: "الاختبارات", animation: "slide_from_right" }} />
-          <Stack.Screen component={QuizCreateScreen} name="QuizCreate" options={{ title: "إنشاء اختبار", animation: "slide_from_right" }} />
-          <Stack.Screen
-            component={QuizDetailsScreen}
-            name="QuizDetails"
-            options={{ title: "تفاصيل الاختبار", animation: "slide_from_right" }}
-          />
-          <Stack.Screen component={QuizSolveScreen} name="QuizSolve" options={{ title: "حل الاختبار", animation: "fade" }} />
-          <Stack.Screen component={QuizResultScreen} name="QuizResult" options={{ title: "النتيجة", animation: "fade_from_bottom" }} />
-        </>
-      ) : (
-        <Stack.Screen component={UnavailableAssistant} name="Fahes" options={{ title: "غير متاح" }} />
-      )}
-      <Stack.Screen component={KhotaScreen} name="Khota" options={{ title: "خُطى", animation: "slide_from_right" }} />
-      <Stack.Screen component={SourcesScreen} name="Sources" options={{ title: "مكتبتي", animation: "slide_from_right" }} />
-      <Stack.Screen component={StudyPlansScreen} name="StudyPlans" options={{ title: "خططي الدراسية", animation: "slide_from_right" }} />
-      {featureFlags.kholasa ? (
-        <>
-          <Stack.Screen component={KholasaScreen} name="Kholasa" options={{ title: "خلاصة", animation: "fade_from_bottom" }} />
-          <Stack.Screen component={SummariesScreen} name="Summaries" options={{ title: "خلاصة", animation: "slide_from_right" }} />
-          <Stack.Screen component={SummaryDetailsScreen} name="SummaryDetails" options={{ title: "تفاصيل الملخص", animation: "slide_from_right" }} />
-        </>
-      ) : null}
-      {featureFlags.sada ? (
-        <>
-          <Stack.Screen component={SadaScreen} name="Sada" options={{ title: "صدى", animation: "fade_from_bottom" }} />
-          <Stack.Screen component={TranscriptionsScreen} name="Transcriptions" options={{ title: "صدى", animation: "slide_from_right" }} />
-          <Stack.Screen component={TranscriptionDetailsScreen} name="TranscriptionDetails" options={{ title: "تفاصيل التفريغ", animation: "slide_from_right" }} />
-        </>
-      ) : null}
-      <Stack.Screen component={SourceUploadScreen} name="SourceUpload" options={{ title: "رفع مصدر", animation: "slide_from_right" }} />
-      <Stack.Screen component={SourceDetailsScreen} name="SourceDetails" options={{ title: "تفاصيل المصدر", animation: "slide_from_right" }} />
-      <Stack.Screen component={SourceUseScreen} name="SourceUse" options={{ title: "استخدام المصدر", animation: "slide_from_right" }} />
-      <Stack.Screen component={AITaskFormScreen} name="AITaskForm" options={{ title: "طلب جديد", animation: "slide_from_right" }} />
-      <Stack.Screen component={AIJobProgressScreen} name="AIJobProgress" options={{ title: "حالة المهمة", animation: "slide_from_right" }} />
-      <Stack.Screen component={ExamsScreen} name="Exams" options={{ title: "امتحاناتي", animation: "slide_from_right" }} />
-      <Stack.Screen component={MistakesNotebookScreen} name="MistakesNotebook" options={{ title: "دفتر أخطائي", animation: "slide_from_right" }} />
-      <Stack.Screen component={MistakeCreateScreen} name="MistakeCreate" options={{ title: "إضافة خطأ", animation: "slide_from_right" }} />
-      <Stack.Screen component={ReviewTodayScreen} name="ReviewToday" options={{ title: "مراجعة اليوم", animation: "slide_from_right" }} />
-      <Stack.Screen component={StudyReferenceScreen} name="StudyReference" options={{ title: "المرجع الدراسي", animation: "slide_from_right" }} />
-      <Stack.Screen component={SubscriptionScreen} name="Subscription" options={{ title: "الخطة والاستخدام", animation: "slide_from_right" }} />
-      <Stack.Screen component={NotificationsScreen} name="Notifications" options={{ title: "الإشعارات", animation: "slide_from_right" }} />
-      <Stack.Screen component={SupportTicketsScreen} name="SupportTickets" options={{ title: "تذاكر الدعم", animation: "slide_from_right" }} />
-      <Stack.Screen component={SupportTicketCreateScreen} name="SupportTicketCreate" options={{ title: "إرسال تذكرة", animation: "slide_from_right" }} />
-      <Stack.Screen component={SupportTicketDetailsScreen} name="SupportTicketDetails" options={{ title: "تفاصيل التذكرة", animation: "slide_from_right" }} />
-      <Stack.Screen component={ChangePasswordScreen} name="ChangePassword" options={{ title: "تغيير كلمة المرور", animation: "slide_from_right" }} />
-      <Stack.Screen component={CollectionCreateScreen} name="CollectionCreate" options={{ title: "إنشاء مجلد", animation: "slide_from_right" }} />
-      <Stack.Screen component={CollectionDetailsScreen} name="CollectionDetails" options={{ title: "تفاصيل المجلد", animation: "slide_from_right" }} />
-      <Stack.Screen component={CollectionEditScreen} name="CollectionEdit" options={{ title: "تعديل المجلد", animation: "slide_from_right" }} />
-      <Stack.Screen component={CollectionUseScreen} name="CollectionUse" options={{ title: "استخدام المجلد", animation: "slide_from_right" }} />
-      <Stack.Screen component={ProjectsScreen} name="Projects" options={{ title: "مساحات العمل", animation: "slide_from_right" }} />
-      <Stack.Screen component={ProjectCreateScreen} name="ProjectCreate" options={{ title: "مساحة عمل جديدة", animation: "slide_from_right" }} />
-      <Stack.Screen component={ProjectDetailsScreen} name="ProjectDetails" options={{ title: "مساحة العمل", animation: "slide_from_right" }} />
-      <Stack.Screen component={ProjectEditScreen} name="ProjectEdit" options={{ title: "تعديل مساحة العمل", animation: "slide_from_right" }} />
-      <Stack.Screen
-        component={ProfileSetupScreen}
-        name="ProfileSetup"
-        options={{ title: "إعداد الملف الدراسي", animation: "slide_from_right" }}
-      />
-      <Stack.Screen
-        component={SubjectsSelectionScreen}
-        name="SubjectsSelection"
-        options={{ title: "اختيار المواد", animation: "slide_from_right" }}
-      />
-      <Stack.Screen component={TodayTasksScreen} name="TodayTasks" options={{ title: "مهام اليوم", animation: "slide_from_right" }} />
-      <Stack.Screen component={WeekPlanScreen} name="WeekPlan" options={{ title: "خطة الأسبوع", animation: "slide_from_right" }} />
-      <Stack.Screen component={StudyPlanCreateScreen} name="StudyPlanCreate" options={{ title: "إنشاء خطة", animation: "slide_from_right" }} />
-      <Stack.Screen
-        component={StudyPlanDetailsScreen}
-        name="StudyPlanDetails"
-        options={{ title: "تفاصيل الخطة", animation: "slide_from_right" }}
-      />
-      <Stack.Screen
-        component={StudyTaskDetailsScreen}
-        name="StudyTaskDetails"
-        options={{ title: "تفاصيل المهمة", animation: "slide_from_right" }}
-      />
-      <Stack.Screen component={ProfileScreen} name="Profile" options={{ title: "الملف الشخصي", animation: "slide_from_right" }} />
-      <Stack.Screen
-        component={EditProfileScreen}
-        name="EditProfile"
-        options={{ title: "تعديل الملف الشخصي", animation: "slide_from_right" }}
-      />
-      {featureFlags.organizations ? (
-        <Stack.Screen component={JoinOrganizationScreen} name="JoinOrganization" options={{ title: "الانضمام لجهة تعليمية" }} />
-      ) : null}
-      <Stack.Screen component={AboutScreen} name="About" options={{ title: "حول برّاق", animation: "slide_from_right" }} />
-      <Stack.Screen
-        component={PrivacyPolicyScreen}
-        name="PrivacyPolicy"
-        options={{ title: "سياسة الخصوصية", animation: "slide_from_right" }}
-      />
-      <Stack.Screen component={TermsScreen} name="Terms" options={{ title: "شروط الاستخدام", animation: "slide_from_right" }} />
+      {registeredScreens.map((screen) => (
+        <RegisteredStackScreen
+          key={screen.name}
+          component={screen.component}
+          name={screen.name}
+          options={screen.options}
+        />
+      ))}
     </Stack.Navigator>
   );
 };

@@ -17,6 +17,7 @@ import {
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
@@ -101,13 +102,13 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
     } },
   ]);
   const plan = () => {
-    if (source) navigation.navigate("SourceUse", { sourceId: source, assistant: "khota", summaryId });
-    else if (collection) navigation.navigate("CollectionUse", { collectionId: collection, assistant: "khota", summaryId });
-    else navigation.navigate("Khota");
+    if (source) navigateTo(navigation, "SourceUse", { sourceId: source, assistant: "khota", summaryId });
+    else if (collection) navigateTo(navigation, "CollectionUse", { collectionId: collection, assistant: "khota", summaryId });
+    else navigateTo(navigation, "Khota");
   };
   const link = (id: number, page?: number) => <AppButton variant="ghost" size="sm"
     title={page ? "عرض المصدر · ص " + page : "عرض المصدر"}
-    onPress={() => navigation.navigate("SourceDetails", { sourceId: id })} />;
+    onPress={() => navigateTo(navigation, "SourceDetails", { sourceId: id })} />;
   return (
     <AppShell backgroundColor="surface.background">
       <ScrollView contentContainerStyle={{ gap: spacing.lg }}>
@@ -115,7 +116,7 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
         <StudyAidNotice />
         {source ? link(source) : null}
         {collection ? <AppButton title="عرض المجلد" variant="ghost"
-          onPress={() => navigation.navigate("CollectionDetails", { collectionId: collection })} /> : null}
+          onPress={() => navigateTo(navigation, "CollectionDetails", { collectionId: collection })} /> : null}
         {score !== null ? <AppProgressBar label={"جودة الملخّص · " + score + "%"} progress={score / 100} tone="blue" /> : null}
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <BaraqSectionHeader showThread={false} title="الملخّص الدراسي" />

@@ -23,6 +23,8 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateToTab } from "../../../navigation/navigateToTab";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { formatDateRange } from "../../../utils/dates";
 import { formatMinutes, formatPercentage, parsePercentage } from "../../../utils/formatters";
@@ -126,7 +128,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
     lock.current = true;
     try {
       await deleteMutation.mutateAsync(planId);
-      navigation.navigate("StudyPlans");
+      navigateToTab(navigation, "Plans");
     } catch {
       // Mutation error is rendered inline.
     } finally {
@@ -289,7 +291,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
                       />
                     }
                     onPress={() =>
-                      navigation.navigate("StudyTaskDetails", {
+                      navigateTo(navigation, "StudyTaskDetails", {
                         taskId: task.id,
                         planId,
                       })

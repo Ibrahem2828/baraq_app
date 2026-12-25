@@ -6,6 +6,7 @@ import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
 import { AppErrorState } from "../../../components/ui";
 import { useAuth } from "../../../hooks/useAuth";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
@@ -51,7 +52,7 @@ export const HomeScreen = ({ navigation }: Props) => {
       ? {
           title: inProgressAttempt.quiz.title,
           onContinue: () =>
-            navigation.navigate("QuizSolve", {
+            navigateTo(navigation, "QuizSolve", {
               attemptId: inProgressAttempt.id,
               quizId: inProgressAttempt.quiz.id,
             }),
@@ -60,7 +61,7 @@ export const HomeScreen = ({ navigation }: Props) => {
   const jobToContinue = activeJob
     ? {
         taskType: activeJob.task_type,
-        onOpen: () => navigation.navigate("AIJobProgress", { jobId: activeJob.public_id }),
+        onOpen: () => navigateTo(navigation, "AIJobProgress", { jobId: activeJob.public_id }),
       }
     : undefined;
 
@@ -79,21 +80,21 @@ export const HomeScreen = ({ navigation }: Props) => {
         {hasIncompleteProfile || hasNoSubjects ? (
           <SetupPrompt
             missingSubjects={hasNoSubjects}
-            onPress={() => navigation.navigate(hasNoSubjects ? "SubjectsSelection" : "ProfileSetup")}
+            onPress={() => navigateTo(navigation, hasNoSubjects ? "SubjectsSelection" : "ProfileSetup")}
           />
         ) : null}
 
         {isHealthStudent ? (
           <HealthStudySection
-            onOpenExams={() => navigation.navigate("Exams")}
-            onOpenReference={() => navigation.navigate("StudyReference")}
+            onOpenExams={() => navigateTo(navigation, "Exams")}
+            onOpenReference={() => navigateTo(navigation, "StudyReference")}
           />
         ) : null}
 
         {mode === "returning" || isHealthStudent ? (
           <ReviewEntryCard
-            onOpenNotebook={() => navigation.navigate("MistakesNotebook")}
-            onOpenReview={() => navigation.navigate("ReviewToday")}
+            onOpenNotebook={() => navigateTo(navigation, "MistakesNotebook")}
+            onOpenReview={() => navigateTo(navigation, "ReviewToday")}
           />
         ) : null}
 
@@ -110,7 +111,7 @@ export const HomeScreen = ({ navigation }: Props) => {
 
         {mode === "new" ? (
           <NewUserStart
-            onUpload={() => navigation.navigate("SourceUpload")}
+            onUpload={() => navigateTo(navigation, "SourceUpload")}
             showAdvicePlaceholder={characters.rasheed}
           />
         ) : null}
@@ -122,10 +123,10 @@ export const HomeScreen = ({ navigation }: Props) => {
               feedback={taskActions.feedback}
               isLoading={today.isLoading}
               isPending={taskActions.isPending}
-              onCreatePlan={() => navigation.navigate("Khota")}
-              onOpenAll={() => navigation.navigate("TodayTasks")}
+              onCreatePlan={() => navigateTo(navigation, "Khota")}
+              onOpenAll={() => navigateTo(navigation, "TodayTasks")}
               onOpenTask={(task) =>
-                navigation.navigate("StudyTaskDetails", { taskId: task.id, planId: task.plan.id })
+                navigateTo(navigation, "StudyTaskDetails", { taskId: task.id, planId: task.plan.id })
               }
               onRetry={() => void today.refetch()}
               onRun={(task, action, message) => void taskActions.run(task, action, message)}
@@ -147,7 +148,7 @@ export const HomeScreen = ({ navigation }: Props) => {
                 isLoading={advice.isLoading}
                 onOpen={() =>
                   advice.latest &&
-                  navigation.navigate("RecommendationDetails", {
+                  navigateTo(navigation, "RecommendationDetails", {
                     recommendationId: advice.latest.id,
                   })
                 }
@@ -160,10 +161,10 @@ export const HomeScreen = ({ navigation }: Props) => {
               khota={characters.khota}
               kholasa={characters.kholasa}
               onLibrary={() => navigateToTab(navigation, "Library")}
-              onPlan={() => navigation.navigate("Khota")}
-              onQuiz={() => navigation.navigate("AITaskForm", { character: "fahes" })}
-              onSummary={() => navigation.navigate("Kholasa")}
-              onUpload={() => navigation.navigate("SourceUpload")}
+              onPlan={() => navigateTo(navigation, "Khota")}
+              onQuiz={() => navigateTo(navigation, "AITaskForm", { character: "fahes" })}
+              onSummary={() => navigateTo(navigation, "Kholasa")}
+              onUpload={() => navigateTo(navigation, "SourceUpload")}
             />
             <ComingSoon />
           </>

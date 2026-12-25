@@ -15,6 +15,8 @@ import {
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { spacing } from "../../../theme";
 import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/studyPlansQueries";
 import { StudyPlanCard, TodaySummaryCard } from "../../studyPlans/components";
@@ -56,7 +58,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
               actionLabel="مهام اليوم"
               description="عرض المهام المجدولة لليوم الحالي."
               icon="today-outline"
-              onPress={() => navigation.navigate("TodayTasks")}
+              onPress={() => navigateTo(navigation, "TodayTasks")}
               title="اليوم"
             />
           </FadeInView>
@@ -66,7 +68,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
               actionLabel="خطة الأسبوع"
               description="استعرض توزيع مهامك خلال هذا الأسبوع."
               icon="calendar-outline"
-              onPress={() => navigation.navigate("WeekPlan")}
+              onPress={() => navigateTo(navigation, "WeekPlan")}
               title="الأسبوع"
             />
           </FadeInView>
@@ -76,8 +78,8 @@ export const KhotaScreen = ({ navigation }: Props) => {
               actionLabel="خططي الدراسية"
               description="راجع خططك الحالية أو انتقل مباشرة إلى شاشة الإنشاء."
               icon="list-outline"
-              onPress={() => navigation.navigate("StudyPlans")}
-              onSecondaryAction={() => navigation.navigate("StudyPlanCreate")}
+              onPress={() => navigateToTab(navigation, "Plans")}
+              onSecondaryAction={() => navigateTo(navigation, "StudyPlanCreate")}
               secondaryActionLabel="إنشاء خطة"
               title="الخطط"
             />
@@ -88,7 +90,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
               actionLabel="اختيار من مكتبتي"
               description="حوّل مجلدًا دراسيًا كاملًا إلى خطة مذاكرة من شاشة المكتبة."
               icon="folder-open-outline"
-              onPress={() => navigation.navigate("Sources")}
+              onPress={() => navigateToTab(navigation, "Library")}
               title="حوّل مجلدًا دراسيًا إلى خطة"
             />
           </FadeInView>
@@ -115,7 +117,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
               actionLabel="إنشاء خطة"
               description="لا توجد مهام اليوم بعد. أنشئ خطة ليبدأ خُطى بترتيب يومك."
               imageSource={assets.empty.todayTasks}
-              onAction={() => navigation.navigate("StudyPlanCreate")}
+              onAction={() => navigateTo(navigation, "StudyPlanCreate")}
               title="لا توجد مهام اليوم"
             />
           )}
@@ -125,7 +127,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
           <BaraqSectionHeader
             action={
               <AppButton
-                onPress={() => navigation.navigate("StudyPlans")}
+                onPress={() => navigateToTab(navigation, "Plans")}
                 size="sm"
                 title="عرض الكل"
                 variant="ghost"
@@ -149,7 +151,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
               {latestPlans.map((plan, index) => (
                 <FadeInView key={plan.id} delay={index * 60}>
                   <StudyPlanCard
-                    onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
+                    onPress={() => navigateTo(navigation, "StudyPlanDetails", { planId: plan.id })}
                     plan={plan}
                   />
                 </FadeInView>
@@ -161,7 +163,7 @@ export const KhotaScreen = ({ navigation }: Props) => {
               actionLabel="إنشاء خطة"
               description="ابدأ بخطة واحدة لمادة مختارة لتظهر هنا."
               imageSource={assets.empty.studyPlans}
-              onAction={() => navigation.navigate("StudyPlanCreate")}
+              onAction={() => navigateTo(navigation, "StudyPlanCreate")}
               title="لا توجد خطط دراسية بعد"
             />
           )}

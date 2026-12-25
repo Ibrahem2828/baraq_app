@@ -4,6 +4,7 @@ import { useIsFocused, useNavigation, type NavigationProp } from "@react-navigat
 import { useNetInfo } from "@react-native-community/netinfo";
 import { AppButton, AppCard, AppText } from "../../../components/ui";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { useAuthStore } from "../../../store/authStore";
 import { spacing } from "../../../theme";
 import { StudyDeck } from "../../summaries/StudyDeck";
@@ -83,8 +84,8 @@ export function OfflineShelf() {
             {entry.kind === "cards" ? <StudyDeck cards={entry.cards} summaryId={entry.id} /> :
               entry.tasks.map((task, i) => <AppText key={i}>{task.date} · {task.title} · {task.minutes} د {task.done ? "✓" : ""}</AppText>)}
             {connected ? <AppButton title="فتح الأصل" onPress={() => entry.kind === "cards"
-              ? navigation.navigate("SummaryDetails", { summaryId: entry.id })
-              : navigation.navigate("StudyPlanDetails", { planId: entry.id })} /> : null}
+              ? navigateTo(navigation, "SummaryDetails", { summaryId: entry.id })
+              : navigateTo(navigation, "StudyPlanDetails", { planId: entry.id })} /> : null}
             <AppButton variant="ghost" title="حذف النسخة المحلية" onPress={() => {
               void archive.remove(entry.kind, entry.id).then(refresh).catch(() => setError(true));
             }} />

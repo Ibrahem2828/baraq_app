@@ -12,6 +12,7 @@ import {
   AppText,
 } from "../../../components/ui";
 import { AppStackParamList } from "../../../navigation/types";
+import { replaceTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import {
   useAbandonQuizAttemptMutation,
@@ -180,13 +181,13 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
         payload: { answers: buildSubmitAnswers(attempt.quiz.questions, answersByQuestion) },
       });
 
-      navigation.replace("QuizResult", { attemptId });
+      replaceTo(navigation, "QuizResult", { attemptId });
     } catch (error) {
       // A repeated or raced submit is refused by the server; if the attempt is
       // in fact submitted, the student's place is the result, not an error.
       const refreshed = await attemptQuery.refetch();
       if (refreshed.data?.status === "submitted") {
-        navigation.replace("QuizResult", { attemptId });
+        replaceTo(navigation, "QuizResult", { attemptId });
         return;
       }
 
@@ -281,7 +282,7 @@ export const QuizSolveScreen = ({ navigation, route }: Props) => {
           </AppText>
           <AppButton
             fullWidth
-            onPress={() => navigation.replace("QuizResult", { attemptId })}
+            onPress={() => replaceTo(navigation, "QuizResult", { attemptId })}
             title="عرض النتيجة"
           />
         </AppCard>

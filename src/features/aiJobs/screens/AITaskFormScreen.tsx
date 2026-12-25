@@ -16,6 +16,7 @@ import {
 import { isCharacterAvailable } from "../../../config/featureFlags";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo, replaceTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useSourceCollectionQuery } from "../../sources/api/sourceCollectionsQueries";
@@ -122,7 +123,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         projectPublicId = project.public_id;
       }
       const job = await createMutation.mutateAsync(buildTaskPayload(character, values, { ...scope, projectPublicId }));
-      navigation.replace("AIJobProgress", { jobId: job.public_id, label: text.title });
+      replaceTo(navigation, "AIJobProgress", { jobId: job.public_id, label: text.title });
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "تعذر إنشاء الطلب. حاول مرة أخرى.");
     } finally {
@@ -179,7 +180,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
           actionLabel="ارفع ملفًا"
           description="فاحص يحتاج ملفًا جاهزًا ليبني منه الأسئلة. ارفع ملفًا، وبعد معالجته يمكنك إنشاء الاختبار."
           imageSource={assets.empty.noResults}
-          onAction={() => navigation.navigate("SourceUpload")}
+          onAction={() => navigateTo(navigation, "SourceUpload")}
           title="لا توجد ملفات جاهزة"
         />
       </AppShell>
@@ -218,7 +219,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
           <SubjectPicker
             error={shownErrors.subject}
             onChange={setSubjectId}
-            onPickSubjects={() => navigation.navigate("SubjectsSelection")}
+            onPickSubjects={() => navigateTo(navigation, "SubjectsSelection")}
             subjects={userSubjects}
             value={subjectId}
           />
@@ -275,10 +276,10 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         <AppButton fullWidth loading={busy} onPress={() => void submit()} title={text.action} />
 
         {character === "fahes" ? (
-          <AppButton fullWidth onPress={() => navigation.navigate("QuizCreate")} title="أو أنشئ اختبارًا يدويًا" variant="ghost" />
+          <AppButton fullWidth onPress={() => navigateTo(navigation, "QuizCreate")} title="أو أنشئ اختبارًا يدويًا" variant="ghost" />
         ) : null}
         {character === "khota" ? (
-          <AppButton fullWidth onPress={() => navigation.navigate("StudyPlanCreate")} title="أو أنشئ خطة يدويًا" variant="ghost" />
+          <AppButton fullWidth onPress={() => navigateTo(navigation, "StudyPlanCreate")} title="أو أنشئ خطة يدويًا" variant="ghost" />
         ) : null}
       </View>
     </AppShell>

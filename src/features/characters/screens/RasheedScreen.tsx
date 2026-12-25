@@ -23,6 +23,7 @@ import { spacing } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import { CharacterActionCard } from "../components/CharacterActionCard";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Rasheed">;
@@ -87,7 +88,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
               actionLabel={isProfileComplete ? "تعديل الملف الدراسي" : "أكمل ملفك الدراسي"}
               description="أضف مرحلتك الدراسية وهدفك لتظهر الخطط والاقتراحات بشكل أوضح."
               icon="person-circle-outline"
-              onPress={() => navigation.navigate("ProfileSetup")}
+              onPress={() => navigateTo(navigation, "ProfileSetup")}
               title="الملف الدراسي"
             />
           </FadeInView>
@@ -97,7 +98,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
               actionLabel="اختر موادك"
               description="اختيار المواد ينعكس مباشرة على الخطط والاختبارات المتاحة لك."
               icon="book-outline"
-              onPress={() => navigation.navigate("SubjectsSelection")}
+              onPress={() => navigateTo(navigation, "SubjectsSelection")}
               title="المواد"
             />
           </FadeInView>
@@ -107,7 +108,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
               actionLabel="الملف الشخصي"
               description="راجع بيانات حسابك وانتقل إلى الإعدادات عند الحاجة."
               icon="person-outline"
-              onPress={() => navigation.navigate("Profile")}
+              onPress={() => navigateTo(navigation, "Profile")}
               onSecondaryAction={() => navigateToTab(navigation, "Account")}
               secondaryActionLabel="الإعدادات"
               title="حسابك"
@@ -145,7 +146,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.primary" name="bulb-outline" size={16} />}
-            onPress={() => navigation.navigate("Recommendations")}
+            onPress={() => navigateTo(navigation, "Recommendations")}
             title="عرض الاقتراحات"
             variant="secondary"
           />

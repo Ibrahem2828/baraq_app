@@ -19,6 +19,7 @@ import {
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo, replaceTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
@@ -96,7 +97,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
       const subjectName = userSubjects.find((item) => item.subject.id === values.subject)?.subject.name;
       const { project } = await ensureProject.mutateAsync({ id: values.subject, name: subjectName });
       const quiz = await createQuizMutation.mutateAsync(buildPayload(values, project.public_id));
-      navigation.replace("QuizDetails", { quizId: quiz.id });
+      replaceTo(navigation, "QuizDetails", { quizId: quiz.id });
     } catch {
       // Mutation error is rendered below.
     }
@@ -131,7 +132,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
             actionLabel="اختيار المواد"
             description="اختر مادة أولًا لإنشاء اختبار."
             imageSource={assets.empty.subjects}
-            onAction={() => navigation.navigate("SubjectsSelection")}
+            onAction={() => navigateTo(navigation, "SubjectsSelection")}
             title="لا توجد مواد مختارة"
           />
           <AppButton fullWidth onPress={() => navigation.goBack()} title="العودة" variant="secondary" />
@@ -233,7 +234,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
             </AppText>
             <AppButton
               fullWidth
-              onPress={() => navigation.replace("AITaskForm", { character: "fahes" })}
+              onPress={() => replaceTo(navigation, "AITaskForm", { character: "fahes" })}
               title="إنشاء اختبار من ملفاتك"
               variant="secondary"
             />

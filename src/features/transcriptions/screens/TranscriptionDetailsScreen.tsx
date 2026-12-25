@@ -18,6 +18,7 @@ import {
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { useTranscriptionQuery } from "../api/transcriptionsQueries";
 
@@ -117,7 +118,7 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
             {sourceId ? (
               <AppButton
                 leftIcon={<AppIcon color="brand.primary" name="document-attach-outline" size={16} />}
-                onPress={() => navigation.navigate("SourceDetails", { sourceId })}
+                onPress={() => navigateTo(navigation, "SourceDetails", { sourceId })}
                 size="sm"
                 title="عرض المصدر"
                 variant="ghost"

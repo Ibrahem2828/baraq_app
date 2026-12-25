@@ -10,6 +10,7 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing, withOpacity } from "../../../theme";
 import { useSummariesQuery } from "../api/summariesQueries";
 import { plain, positive } from "../../conversation/content";
@@ -110,7 +111,7 @@ export const SummariesScreen = ({ navigation }: Props) => {
         renderItem={({ item, index }) => (
           <AnimatedCard
             delay={index * 60}
-            onPress={() => navigation.navigate("SummaryDetails", { summaryId: item.id })}
+            onPress={() => navigateTo(navigation, "SummaryDetails", { summaryId: item.id })}
             style={{ gap: spacing.sm }}
             variant="elevated"
           >

@@ -10,6 +10,7 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing, withOpacity } from "../../../theme";
 import { useTranscriptionsQuery } from "../api/transcriptionsQueries";
 import type { Transcription } from "../types";
@@ -109,7 +110,7 @@ export const TranscriptionsScreen = ({ navigation }: Props) => {
         renderItem={({ item, index }) => (
           <AnimatedCard
             delay={index * 60}
-            onPress={() => navigation.navigate("TranscriptionDetails", { transcriptionId: item.id })}
+            onPress={() => navigateTo(navigation, "TranscriptionDetails", { transcriptionId: item.id })}
             style={{ gap: spacing.sm }}
             variant="elevated"
           >

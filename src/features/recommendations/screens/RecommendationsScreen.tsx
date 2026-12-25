@@ -10,6 +10,7 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing, withOpacity } from "../../../theme";
 import { useMarkRecommendationReadMutation, useRecommendationsQuery } from "../api/recommendationsQueries";
 import type { Recommendation } from "../types";
@@ -112,7 +113,7 @@ export const RecommendationsScreen = ({ navigation }: Props) => {
             delay={index * 60}
             onPress={() => {
               if (!item.is_read) void markRead.mutate(item.id);
-              navigation.navigate("RecommendationDetails", { recommendationId: item.id });
+              navigateTo(navigation, "RecommendationDetails", { recommendationId: item.id });
             }}
             style={{ gap: spacing.sm }}
             variant={item.is_read ? "default" : "elevated"}

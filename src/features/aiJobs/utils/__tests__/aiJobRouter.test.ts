@@ -3,6 +3,25 @@ import type { NavigationProp } from "@react-navigation/native";
 import type { AppStackParamList } from "../../../../navigation/types";
 import { openAIJobResult, openAIResultReference } from "../aiJobRouter";
 
+const UNAVAILABLE = "هذه النتيجة غير متاحة في إصدار التطبيق الحالي.";
+
+type FlagKey = "fahes" | "rasheed" | "kholasa" | "sada" | "firstLecture" | "organizations";
+const mockFlags: Record<FlagKey, boolean> = {
+  fahes: false,
+  rasheed: false,
+  kholasa: true,
+  sada: false,
+  firstLecture: false,
+  organizations: false,
+};
+
+jest.mock("../../../../config/featureFlags", () => ({
+  get featureFlags() {
+    return mockFlags;
+  },
+  isCharacterAvailable: (key: string) => key === "khota" || mockFlags[key as keyof typeof mockFlags] === true,
+}));
+
 const createNavigation = () => {
   const navigate = jest.fn();
   const dispatch = jest.fn();
@@ -13,13 +32,22 @@ const createNavigation = () => {
   };
 };
 
+beforeEach(() => {
+  Object.assign(mockFlags, {
+    fahes: false,
+    rasheed: false,
+    kholasa: true,
+    sada: false,
+    firstLecture: false,
+    organizations: false,
+  });
+});
+
 describe("openAIResultReference", () => {
   it.each([
     ["summary", 14, "SummaryDetails", { summaryId: 14 }],
     ["study_plan", 11, "StudyPlanDetails", { planId: 11 }],
-    ["quiz", 12, "QuizDetails", { quizId: 12 }],
-    ["recommendation", 13, "RecommendationDetails", { recommendationId: 13 }],
-  ] as const)("opens %s results", (resultType, resultId, route, params) => {
+  ] as const)("opens always-on %s results", (resultType, resultId, route, params) => {
     const { navigate, navigation } = createNavigation();
 
     const result = openAIResultReference(navigation, { result_type: resultType, result_id: resultId });
@@ -29,12 +57,42 @@ describe("openAIResultReference", () => {
   });
 
   it.each([
+    ["quiz", 12, "QuizDetails", { quizId: 12 }],
+    ["recommendation", 13, "RecommendationDetails", { recommendationId: 13 }],
+    ["transcription", 14, "TranscriptionDetails", { transcriptionId: 14 }],
+  ] as const)("opens gated %s results when their feature is on", (resultType, resultId, route, params) => {
+    mockFlags[resultType === "quiz" ? "fahes" : resultType === "recommendation" ? "rasheed" : "sada"] = true;
+    const { navigate, navigation } = createNavigation();
+
+    const result = openAIResultReference(navigation, { result_type: resultType, result_id: resultId });
+
+    expect(result).toEqual({ opened: true });
+    expect(navigate).toHaveBeenCalledWith(route, params);
+  });
+
+  it.each(["quiz", "recommendation", "transcription"] as const)(
+    "does not navigate to a %s result whose feature is off",
+    (resultType) => {
+      const { navigate, dispatch, navigation } = createNavigation();
+
+      const result = openAIResultReference(navigation, { result_type: resultType, result_id: 14 });
+
+      expect(result).toEqual({ opened: false, message: UNAVAILABLE });
+      expect(navigate).not.toHaveBeenCalled();
+      expect(dispatch).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
     ["study_plan", 11, "StudyPlanDetails", { planId: 11 }],
     ["quiz", 12, "QuizDetails", { quizId: 12 }],
     ["recommendation", 13, "RecommendationDetails", { recommendationId: 13 }],
+    ["summary", 14, "SummaryDetails", { summaryId: 14 }],
   ] as const)(
     "replaces the progress screen with a %s result so Back does not return to the finished job",
     (resultType, resultId, route, params) => {
+      if (resultType === "quiz") mockFlags.fahes = true;
+      if (resultType === "recommendation") mockFlags.rasheed = true;
       const { navigate, dispatch, navigation } = createNavigation();
 
       const result = openAIResultReference(
@@ -49,13 +107,18 @@ describe("openAIResultReference", () => {
     },
   );
 
-  it("does not open transcription results in mobile V1", () => {
-    const { navigate, navigation } = createNavigation();
+  it("does not replace the current screen when the result's feature is off", () => {
+    const { navigate, dispatch, navigation } = createNavigation();
 
-    const result = openAIResultReference(navigation, { result_type: "transcription", result_id: 14 });
+    const result = openAIResultReference(
+      navigation,
+      { result_type: "quiz", result_id: 12 },
+      { replaceCurrent: true },
+    );
 
-    expect(result).toEqual({ opened: false, message: "هذه النتيجة غير متاحة في إصدار التطبيق الحالي." });
+    expect(result).toEqual({ opened: false, message: UNAVAILABLE });
     expect(navigate).not.toHaveBeenCalled();
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it("does not navigate when the backend omits a valid result reference", () => {

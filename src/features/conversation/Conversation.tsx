@@ -11,6 +11,8 @@ import { AppTextInput } from "../../components/forms";
 import { isCharacterAvailable } from "../../config/featureFlags";
 import { spacing } from "../../theme";
 import type { AppStackParamList } from "../../navigation/types";
+import { navigateToTab } from "../../navigation/navigateToTab";
+import { navigateTo } from "../../navigation/guardedNavigation";
 import { useAuthStore } from "../../store/authStore";
 import { getSessionGeneration } from "../../services/auth/sessionCleanup";
 import { useUserSubjectsQuery } from "../subjects/api/subjectsQueries";
@@ -28,7 +30,7 @@ type Target = {
   capabilities?: Partial<SourceCapabilities> | null;
 };
 type Props = {
-  navigation: Pick<NativeStackNavigationProp<AppStackParamList>, "navigate" | "push" | "isFocused">;
+  navigation: Pick<NativeStackNavigationProp<AppStackParamList>, "navigate" | "push" | "isFocused" | "dispatch">;
   initial?: Assistant;
   summaryId?: number;
   target?: Target;
@@ -103,7 +105,7 @@ export function Conversation({ navigation, target, summaryId, initial = "kholasa
       setUncertain(true);
       setDraft("");
       setPage(1);
-      navigation.navigate("AIJobProgress", { jobId: job.public_id });
+      navigateTo(navigation, "AIJobProgress", { jobId: job.public_id });
     } catch {
       if (current()) {
         setUncertain(true);
@@ -124,7 +126,7 @@ export function Conversation({ navigation, target, summaryId, initial = "kholasa
       </View> : null}
       <AppCard variant="default" style={{ gap: spacing.md }}>
         {!summary && summaryId && positive(summaryId) ? <AppButton variant="ghost" disabled={busy}
-          title="مراجعة الملخّص الأصلي" onPress={() => navigation.navigate("SummaryDetails", { summaryId })} /> : null}
+          title="مراجعة الملخّص الأصلي" onPress={() => navigateTo(navigation, "SummaryDetails", { summaryId })} /> : null}
         <AppText variant="title" weight="bold">{summary ? "سجلّ خلاصة" : "سجلّ خُطى"}</AppText>
         {query.isLoading ? <AppLoading label="جارٍ تحميل السجل…" /> :
           query.isError ? <AppText accessibilityRole="alert">تعذّر تحميل السجل.</AppText> :
@@ -135,7 +137,7 @@ export function Conversation({ navigation, target, summaryId, initial = "kholasa
               <AppText weight="semiBold">{summary ? "طلب تلخيص" : "طلب خطة دراسية"} · {row.collection ? "مجلد" : row.source ? "ملف" : "مادة"}</AppText>
               <AppText>{aiJobStatusLabel(row.status)}</AppText>
               <AppButton size="sm" variant="secondary" title={row.status === "completed" ? "عرض النتيجة والاستهلاك" : "تفاصيل الطلب"}
-                onPress={() => navigation.navigate("AIJobProgress", { jobId: row.public_id })} />
+                onPress={() => navigateTo(navigation, "AIJobProgress", { jobId: row.public_id })} />
             </View>
           ))}
         {page > 1 ? <AppButton variant="ghost" title="طلبات أحدث" onPress={() => setPage(page - 1)} /> : null}
@@ -153,9 +155,9 @@ export function Conversation({ navigation, target, summaryId, initial = "kholasa
         <AppButton variant="secondary" title="لديّ ١٥ دقيقة" disabled={busy}
           onPress={() => navigation.push("TodayTasks", { quick: true })} />
         <AppButton variant="secondary" title="أريد تعديل موعد أو حساب ضغط الامتحان" disabled={busy}
-          onPress={() => navigation.navigate("StudyPlans")} />
+          onPress={() => navigateToTab(navigation, "Plans")} />
         <AppButton variant="ghost" title="سأضع خطة يدوية" disabled={busy}
-          onPress={() => navigation.navigate("StudyPlanCreate")} />
+          onPress={() => navigateTo(navigation, "StudyPlanCreate")} />
       </AppCard> : null}
       <AppCard variant="elevated" style={{ gap: spacing.md }}>
         {!target ? <AppText>اختر ملفًا أو مجلدًا من المكتبة ثم افتح «استخدام مع الشخصيات» لكتابة طلبك.</AppText> :
@@ -178,8 +180,8 @@ export function Conversation({ navigation, target, summaryId, initial = "kholasa
             <AppButton testID="assistant-send" fullWidth loading={busy} disabled={offline || uncertain || page !== 1 || !query.isSuccess || query.isFetching || query.isError || active}
               title={summary ? "إرسال طلب التلخيص" : "توليد خطة بالذكاء الاصطناعي"} onPress={() => void send()} />
           </>}
-        <AppButton disabled={busy} title="اختيار مرفق من المكتبة" variant="secondary" onPress={() => navigation.navigate("Sources")} />
-        <AppButton disabled={busy} title="رفع ملف جديد" variant="ghost" onPress={() => navigation.navigate("SourceUpload")} />
+        <AppButton disabled={busy} title="اختيار مرفق من المكتبة" variant="secondary" onPress={() => navigateToTab(navigation, "Library")} />
+        <AppButton disabled={busy} title="رفع ملف جديد" variant="ghost" onPress={() => navigateTo(navigation, "SourceUpload")} />
       </AppCard>
     </View>
   );

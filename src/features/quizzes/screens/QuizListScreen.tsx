@@ -19,6 +19,7 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizzesQuery } from "../api/quizzesQueries";
@@ -71,7 +72,7 @@ export const QuizListScreen = ({ navigation }: Props) => {
         <AppButton
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
-          onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })}
+          onPress={() => navigateTo(navigation, "AITaskForm", { character: "fahes" })}
           title="إنشاء اختبار"
         />
 
@@ -112,7 +113,7 @@ export const QuizListScreen = ({ navigation }: Props) => {
             actionLabel="إنشاء اختبار"
             description="ابدأ باختبار بسيط لمادة واحدة ثم جرّب الحل والنتيجة."
             imageSource={assets.empty.quizzes}
-            onAction={() => navigation.navigate("AITaskForm", { character: "fahes" })}
+            onAction={() => navigateTo(navigation, "AITaskForm", { character: "fahes" })}
             title="لا توجد اختبارات بعد"
           />
         ) : (
@@ -125,7 +126,7 @@ export const QuizListScreen = ({ navigation }: Props) => {
             {quizzes.map((quiz, index) => (
               <FadeInView delay={index * 60} fromY={12} key={quiz.id}>
                 <QuizCard
-                  onPress={() => navigation.navigate("QuizDetails", { quizId: quiz.id })}
+                  onPress={() => navigateTo(navigation, "QuizDetails", { quizId: quiz.id })}
                   quiz={quiz}
                 />
               </FadeInView>

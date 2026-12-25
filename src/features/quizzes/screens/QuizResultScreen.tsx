@@ -17,6 +17,7 @@ import {
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { formatPercentage, parsePercentage } from "../../../utils/formatters";
 import { useQuizResultQuery } from "../api/quizzesQueries";
@@ -199,7 +200,7 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
                 </AppText>
                 <AppButton
                   fullWidth
-                  onPress={() => navigation.navigate("MistakesNotebook")}
+                  onPress={() => navigateTo(navigation, "MistakesNotebook")}
                   title="افتح دفتر أخطائي"
                   variant="secondary"
                 />
@@ -235,14 +236,14 @@ export const QuizResultScreen = ({ navigation, route }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="brand.primary" name="repeat-outline" size={18} />}
-            onPress={() => navigation.navigate("QuizDetails", { quizId: result.quiz.id })}
+            onPress={() => navigateTo(navigation, "QuizDetails", { quizId: result.quiz.id })}
             title="أعد هذا الاختبار"
             variant="secondary"
           />
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="brand.primary" name="add-circle-outline" size={18} />}
-            onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })}
+            onPress={() => navigateTo(navigation, "AITaskForm", { character: "fahes" })}
             title="إنشاء اختبار جديد"
             variant="secondary"
           />

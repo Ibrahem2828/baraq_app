@@ -14,6 +14,7 @@ import {
   useCoachMarkState,
 } from "../../../design";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { spacing } from "../../../theme";
 import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
@@ -231,7 +232,7 @@ export const SourceUploadScreen = ({ navigation, route }: Props) => {
 
         {unconfirmed ? (
           <>
-            <AppButton title="مراجعة المكتبة" variant="secondary" onPress={() => navigation.navigate("Sources")} />
+            <AppButton title="مراجعة المكتبة" variant="secondary" onPress={() => navigateToTab(navigation, "Library")} />
             <AppButton
               title="لم أجد الملف، السماح بمحاولة أخرى"
               variant="ghost"

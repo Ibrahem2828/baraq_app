@@ -10,6 +10,7 @@ import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Sada">;
@@ -54,7 +55,7 @@ export const SadaScreen = ({ navigation }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="chatbubble-ellipses-outline" size={16} />}
-            onPress={() => navigation.navigate("Transcriptions")}
+            onPress={() => navigateTo(navigation, "Transcriptions")}
             title="عرض التفريغات"
           />
         </AppCard>
