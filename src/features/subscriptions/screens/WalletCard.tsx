@@ -9,7 +9,7 @@ import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
 import { spacing } from "../../../theme";
-import { checkedWallet, validRef, type Wallet } from "../wallet";
+import { checkedWallet, currencyLabel, validRef, type Wallet } from "../wallet";
 import { SHAM_CASH_ACCOUNT, ShamCashTransfer } from "./ShamCashTransfer";
 
 const url = apiRoute("subscriptions/wallet/");
@@ -108,11 +108,11 @@ function Panel({ owner, session }: { owner: number; session: number }) {
         <AppText>الرصيد {w.balance} · المحجوز {w.reserved}</AppText>
         {page === 1 && !w.claimed ? <AppButton disabled={busy || query.isFetching}
           title={"استلام رصيد الترحيب · " + w.welcome} onPress={() => void submit(true)} /> : null}
-        {page === 1 && w.packages.length === 3 ? <>
+        {page === 1 && w.packages.length > 0 ? <>
           <AppText variant="title" weight="bold">شحن عبر شام كاش</AppText>
           <AppText weight="bold">١. اختر الباقة</AppText>
           {w.packages.map(o => <AppButton key={o.quote} disabled={busy}
-            title={o.tokens + " توكن · " + o.amount + " " + o.currency}
+            title={o.tokens + " توكن · " + o.amount + " " + currencyLabel(o.currency)}
             accessibilityState={{ selected: o.quote === quote }}
             variant={o.quote === quote ? "primary" : "secondary"}
             onPress={() => {
@@ -126,7 +126,7 @@ function Panel({ owner, session }: { owner: number; session: number }) {
             <AppText weight="bold">٢. طريقة الدفع · شام كاش</AppText>
             <AppText weight="bold">٣. حوّل المبلغ</AppText>
             {w.sham_cash_account === SHAM_CASH_ACCOUNT ? (
-              <ShamCashTransfer amount={offer.amount} currency={offer.currency} />
+              <ShamCashTransfer amount={offer.amount} currency={currencyLabel(offer.currency)} />
             ) : <AppText selectable>{w.instructions}</AppText>}
             <AppText weight="bold">٤. أرفق الإيصال وأدخل مرجع التحويل</AppText>
             <AppText variant="caption">أرفق صورة JPEG أو PNG حتى ٣ ميغابايت. يُضاف الرصيد بعد المراجعة.</AppText>
