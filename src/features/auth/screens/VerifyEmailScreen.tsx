@@ -159,7 +159,7 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
 
           {notice ? <AppText accessibilityLiveRegion="polite" color="semantic.success" variant="bodySmall">{notice}</AppText> : null}
 
-          <AppButton testID="verify-submit" disabled={busy} fullWidth loading={isLoading} onPress={onSubmit} title="تأكيد البريد الإلكتروني" />
+          <AppButton testID="verify-submit" disabled={busy} fullWidth loading={isLoading} onPress={onSubmit} title={isSms ? "تأكيد رقم الجوال" : "تأكيد البريد الإلكتروني"} />
           <AppButton
             testID="verify-resend"
             disabled={waiting || busy}

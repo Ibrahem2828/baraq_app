@@ -126,6 +126,12 @@ test("a reset link is submitted once while pending and rejection stays local", a
   expect(screen.queryByText("private detail")).toBeNull();
 });
 
+test("SMS verification labels the phone confirmation action", () => {
+  renderScreen(VerifyEmailScreen, { email, channel: "sms", phoneLastDigits: "4567", resendAfter: 45 });
+  expect(screen.getByText("تأكيد رقم الجوال")).toBeTruthy();
+  expect(screen.getByTestId("verify-resend")).toBeDisabled();
+});
+
 test("verification sends six normalized digits to the server and shows rejection", async () => {
   mockVerify.mockRejectedValueOnce({ code: "VALIDATION", message: "private detail" });
   renderScreen(VerifyEmailScreen, { email });
