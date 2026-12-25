@@ -21,5 +21,5 @@ export type AppStackParamList = {
   Recommendations: undefined; RecommendationDetails: { recommendationId: number }; Summaries: undefined; SummaryDetails: { summaryId: number; jobId?: string; rescue?: boolean }; Transcriptions: undefined; TranscriptionDetails: { transcriptionId: number };
   Exams: undefined; StudyReference: undefined; MistakesNotebook: undefined; MistakeCreate: undefined; ReviewToday: undefined;
   Subscription: undefined; Notifications: undefined; SupportTickets: undefined; SupportTicketCreate: undefined; SupportTicketDetails: { ticketId: number }; ChangePassword: undefined;
-  Profile: undefined; EditProfile: undefined; JoinOrganization: undefined; AccountDeletion: undefined; About: undefined; PrivacyPolicy: undefined; Terms: undefined;
+  Profile: undefined; EditProfile: undefined; JoinOrganization: undefined; About: undefined; PrivacyPolicy: undefined; Terms: undefined;
 };
