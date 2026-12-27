@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { Image, View } from "react-native";
 
@@ -64,7 +65,7 @@ export const LibraryCharacterActions = ({
                         size={12}
                       />
                     }
-                    label={capability.available ? "متاح" : "غير متاح"}
+                    label={capability.available ? ui("متاح") : ui("غير متاح")}
                     tone={capability.available ? "green" : "gold"}
                   />
                 </View>

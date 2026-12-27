@@ -1,6 +1,6 @@
 {
   "name": "baraq-app",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "main": "expo/AppEntry",
   "scripts": {
@@ -13,7 +13,7 @@
     "test": "jest --runInBand --detectOpenHandles",
     "lint": "eslint . --max-warnings=0",
     "release:validate": "node scripts/validate-release-config.mjs",
-    "test:release-config": "node --test scripts/test-release-config.mjs",
+    "test:release-config": "node scripts/test-release-config.mjs && node scripts/test-secret-scan.mjs",
     "security:scan": "node scripts/secret-scan.mjs",
     "audit:dependencies": "npm audit --audit-level=high",
     "release:check": "npm run test:release-config && npm run typecheck && npm test -- --runInBand --detectOpenHandles && npm run lint && npm run security:scan && npm run release:validate",
@@ -43,6 +43,7 @@
     "expo-document-picker": "~14.0.8",
     "expo-font": "~14.0.12",
     "expo-haptics": "^15.0.8",
+    "expo-notifications": "~0.32.17",
     "expo-secure-store": "~15.0.8",
     "expo-splash-screen": "~31.0.13",
     "expo-status-bar": "~3.0.9",
@@ -71,6 +72,11 @@
   },
   "overrides": {
     "postcss": "8.5.25",
-    "tar": "8.1.3"
+    "tar": "7.5.24",
+    "react-native-worklets": {
+      "semver": "7.8.6"
+    },
+    "glob@^13.0.0": "14.0.9",
+    "minimatch@^10.2.2": "11.0.20"
   }
 }

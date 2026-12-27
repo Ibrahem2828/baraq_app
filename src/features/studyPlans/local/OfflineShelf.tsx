@@ -1,9 +1,11 @@
+import { ui, uiLocale } from "../../../config/language";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, View } from "react-native";
 import { useIsFocused, useNavigation, type NavigationProp } from "@react-navigation/native";
 import { useNetInfo } from "@react-native-community/netinfo";
 import { AppButton, AppCard, AppText } from "../../../components/ui";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { useAuthStore } from "../../../store/authStore";
 import { spacing } from "../../../theme";
 import { StudyDeck } from "../../summaries/StudyDeck";
@@ -28,8 +30,8 @@ export function SaveOffline({ data }: { data: Saved }) {
     finally { busy.current = false; }
   };
   return <View style={{ gap: spacing.xs }}>
-    <AppButton title="حفظ للمراجعة دون اتصال" variant="secondary" onPress={() => void save()} />
-    <AppText variant="caption" accessibilityLiveRegion="polite">{state || "نسخة خاصة للحساب، تُستبدل عند الحفظ مجددًا."}</AppText>
+    <AppButton title={ui("حفظ للمراجعة دون اتصال")} variant="secondary" onPress={() => void save()} />
+    <AppText variant="caption" accessibilityLiveRegion="polite">{state || ui("نسخة خاصة للحساب، تُستبدل عند الحفظ مجددًا.")}</AppText>
   </View>;
 }
 
@@ -68,24 +70,24 @@ export function OfflineShelf() {
   }, [owner, focused, open, refresh, connected, invalidate]);
   if (!owner || !focused) return null;
   return <AppCard style={{ gap: spacing.md }}>
-    <AppButton variant="secondary" title={open ? "إغلاق المحفوظات" : "خططي وبطاقاتي دون اتصال"} onPress={() => toggle(!open)} />
+    <AppButton variant="secondary" title={open ? ui("إغلاق المحفوظات") : ui("خططي وبطاقاتي دون اتصال")} onPress={() => toggle(!open)} />
     {open ? <>
-      <AppText variant="caption">نسخ للقراءة فقط. افتح الأصل عند الاتصال لمراجعة التغييرات وحفظ النسخة الأحدث.</AppText>
-      {error ? <AppText accessibilityRole="alert">تعذّرت قراءة المحفوظات أو تعديلها.</AppText> :
-        !rows.length ? <AppText>لا توجد نسخ محلية صالحة.</AppText> : null}
+      <AppText variant="caption">{ui("نسخ للقراءة فقط. افتح الأصل عند الاتصال لمراجعة التغييرات وحفظ النسخة الأحدث.")}</AppText>
+      {error ? <AppText accessibilityRole="alert">{ui("تعذّرت قراءة المحفوظات أو تعديلها.")}</AppText> :
+        !rows.length ? <AppText>{ui("لا توجد نسخ محلية صالحة.")}</AppText> : null}
       {rows.map(entry => {
         const id = entry.kind + entry.id;
         return <View key={id} style={{ gap: spacing.sm }}>
-          <AppButton variant="ghost" title={(entry.kind === "plan" ? "خطة · " : "بطاقات · ") + entry.title}
+          <AppButton variant="ghost" title={(entry.kind === "plan" ? ui("خطة · ") : ui("بطاقات · ")) + entry.title}
             onPress={() => select(selected === id ? "" : id)} />
           {selected === id ? <>
-            <AppText variant="caption">{new Date(entry.saved).toLocaleString("ar")}</AppText>
+            <AppText variant="caption">{new Date(entry.saved).toLocaleString(uiLocale())}</AppText>
             {entry.kind === "cards" ? <StudyDeck cards={entry.cards} summaryId={entry.id} /> :
-              entry.tasks.map((task, i) => <AppText key={i}>{task.date} · {task.title} · {task.minutes} د {task.done ? "✓" : ""}</AppText>)}
-            {connected ? <AppButton title="فتح الأصل" onPress={() => entry.kind === "cards"
-              ? navigation.navigate("SummaryDetails", { summaryId: entry.id })
-              : navigation.navigate("StudyPlanDetails", { planId: entry.id })} /> : null}
-            <AppButton variant="ghost" title="حذف النسخة المحلية" onPress={() => {
+              entry.tasks.map((task, i) => <AppText key={i}>{task.date} · {task.title} · {task.minutes}{" "}{ui("د")}{" "}{task.done ? "✓" : ""}</AppText>)}
+            {connected ? <AppButton title={ui("فتح الأصل")} onPress={() => entry.kind === "cards"
+              ? navigateTo(navigation, "SummaryDetails", { summaryId: entry.id })
+              : navigateTo(navigation, "StudyPlanDetails", { planId: entry.id })} /> : null}
+            <AppButton variant="ghost" title={ui("حذف النسخة المحلية")} onPress={() => {
               void archive.remove(entry.kind, entry.id).then(refresh).catch(() => setError(true));
             }} />
           </> : null}

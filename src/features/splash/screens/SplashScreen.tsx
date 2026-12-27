@@ -1,49 +1,22 @@
+import { ui } from "../../../config/language";
 import React from "react";
-import { Image, ImageBackground, View } from "react-native";
-
+import { ActivityIndicator, Image, View } from "react-native";
 import { assets } from "../../../assets/assets";
-import { GemCluster } from "../../../components/brand";
-import { AppBadge, AppIcon, AppLoading, AppScreen, AppText } from "../../../components/ui";
-import { APP_BRAND } from "../../../config/constants";
-import { spacing } from "../../../theme";
+import { AppScreen, AppText } from "../../../components/ui";
+import { useAppTheme } from "../../../hooks/useAppTheme";
+import { radius, spacing } from "../../../theme";
 
-export const SplashScreen = () => (
-  <AppScreen backgroundColor="surface.background" padding={false}>
-    <ImageBackground
-      resizeMode="cover"
-      source={assets.backgrounds.splashLight}
-      style={{ flex: 1 }}
-    >
-      <View
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          paddingHorizontal: spacing["2xl"],
-          paddingVertical: spacing["4xl"],
-          gap: spacing["2xl"],
-        }}
-      >
-        <AppBadge
-          icon={<AppIcon color="brand.gold" name="sparkles-outline" size={13} />}
-          label="تهيئة برّاق"
-          tone="gold"
-        />
-        <View style={{ alignItems: "center", gap: spacing.lg }}>
-          <GemCluster size={116} />
-          <Image
-            resizeMode="contain"
-            source={assets.logos.primary}
-            style={{ width: 188, height: 104 }}
-          />
-        </View>
-        <View style={{ alignItems: "center", gap: spacing.sm }}>
-          <AppText align="center" variant="body">
-            نجهّز تجربة البداية ورفقاء {APP_BRAND.arabicName} لرحلة تعلم أكثر وضوحًا وهدوءًا.
-          </AppText>
-          <AppLoading label="جارٍ تجهيز الرفقاء..." size="small" />
-        </View>
+export const SplashScreen = () => {
+  const { colors } = useAppTheme();
+  return (
+    <AppScreen backgroundColor="surface.background">
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", gap: spacing.lg }}>
+        <AppText color="text.muted">{ui("رفيقك الدراسي الذكي")}</AppText>
+        <Image source={assets.logos.primary} resizeMode="contain" style={{ width: 124, height: 124, borderRadius: radius.xl, backgroundColor: colors.neutral.white }} />
+        <AppText align="center" variant="h2" weight="bold">{ui("دراستك، أوضح وأهدأ")}</AppText>
+        <AppText align="center" color="text.muted">{ui("نجهّز مساحتك الدراسية ورفقاء برّاق لمساعدتك.")}</AppText>
+        <ActivityIndicator accessibilityLabel={ui("جارٍ تجهيز مساحتك")} color={colors.brand.gold} />
       </View>
-    </ImageBackground>
-  </AppScreen>
-);
+    </AppScreen>
+  );
+};

@@ -7,6 +7,7 @@ import {
 } from "../features/auth/api/authApi";
 import { useLoginMutation, useRegisterMutation, useVerifyEmailOTPMutation } from "../features/auth/api/authQueries";
 import type { LoginRequest, RegisterRequest, StudentProfile, VerifyEmailOTPRequest } from "../features/auth/types";
+import { unregisterPushDevice } from "../features/notifications/services/pushDeviceService";
 import { bumpSessionGeneration, clearLocalSession, getSessionGeneration } from "../services/auth/sessionCleanup";
 import { normalizeApiError, type NormalizedApiError } from "../services/api/errorNormalizer";
 import { getAccessToken, getRefreshToken, getTokens, saveTokens } from "../services/api/tokenStorage";
@@ -119,6 +120,7 @@ export const useAuth = () => {
       setError(normalizeApiError(unknownError));
     } finally {
       try {
+        await unregisterPushDevice().catch(() => undefined);
         await clearLocalSession();
       } finally {
         resetProfileSetupPlaceholderBypass();

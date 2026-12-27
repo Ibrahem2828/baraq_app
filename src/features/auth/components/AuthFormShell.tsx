@@ -1,7 +1,8 @@
+import { ui } from "../../../config/language";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ImageBackground, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 
-import { assets } from "../../../assets/assets";
+
 import { BaraqLogoMark } from "../../../components/brand";
 import { FormFocusContext, type MeasureField } from "../../../components/forms/FormFocusContext";
 import { AppIcon, AppIconName, AppText } from "../../../components/ui";
@@ -63,11 +64,11 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
-      <ImageBackground imageStyle={{ opacity: 0.09 }} resizeMode="cover" source={assets.images.backgrounds.homeSoftGems} style={{ flex: 1 }}>
+      <View style={{ flex: 1 }}>
         <FormFocusContext.Provider value={onFieldFocus}>
           <ScrollView
             ref={scroll}
-            contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing["4xl"] + keyboardHeight, gap: spacing.xl }}
+            contentContainerStyle={{ flexGrow: 1, justifyContent: "center", width: "100%", maxWidth: 500, alignSelf: "center", paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing["4xl"] + keyboardHeight, gap: spacing.xl }}
             keyboardDismissMode={Platform.OS === "android" ? "none" : "on-drag"}
             keyboardShouldPersistTaps="handled"
             onContentSizeChange={() => {
@@ -91,10 +92,10 @@ export const AuthFormShell = ({ children, description, footer, icon, previewActi
             </View>
             {children}
             {footer}
-            {previewAction ? <Pressable onPress={previewAction}><AppText color="text.muted" variant="caption">فتح شاشة Design System Preview</AppText></Pressable> : null}
+            {previewAction ? <Pressable onPress={previewAction}><AppText color="text.muted" variant="caption">{ui("فتح شاشة Design System Preview")}</AppText></Pressable> : null}
           </ScrollView>
         </FormFocusContext.Provider>
-      </ImageBackground>
+      </View>
     </KeyboardAvoidingView>
   );
 };

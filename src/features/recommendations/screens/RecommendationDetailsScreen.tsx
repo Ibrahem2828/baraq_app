@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../config/language";
 import React, { useEffect } from "react";
 import { ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -72,10 +73,10 @@ export const RecommendationDetailsScreen = ({ route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={query.error?.message ?? "تعذر تحميل التوصية."}
+          description={query.error?.message ?? ui("تعذر تحميل التوصية.")}
           imageSource={assets.empty.apiError}
           onAction={() => void query.refetch()}
-          title="تعذر تحميل التوصية"
+          title={ui("تعذر تحميل التوصية")}
         />
       </AppShell>
     );
@@ -110,7 +111,7 @@ export const RecommendationDetailsScreen = ({ route }: Props) => {
                   size={12}
                 />
               }
-              label={isReady ? "جاهز" : "قيد المعالجة"}
+              label={isReady ? ui("جاهز") : ui("قيد المعالجة")}
               tone={isReady ? "green" : "gold"}
             />
           </View>
@@ -118,9 +119,7 @@ export const RecommendationDetailsScreen = ({ route }: Props) => {
           {item.subject ? (
             <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
               <AppIcon color="text.muted" name="school-outline" size={14} />
-              <AppText color="text.muted" variant="caption">
-                توصية مرتبطة بأداء إحدى موادك الدراسية
-              </AppText>
+              <AppText color="text.muted" variant="caption">{ui("توصية مرتبطة بأداء إحدى موادك الدراسية")}</AppText>
             </View>
           ) : null}
         </View>
@@ -128,7 +127,7 @@ export const RecommendationDetailsScreen = ({ route }: Props) => {
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           {isReady ? (
             <AppProgressBar
-              label={`التقييم العام · ${item.overall_score}%`}
+              label={uiFormat("التقييم العام · {0}%", item.overall_score)}
               progress={(item.overall_score ?? 0) / 100}
               tone="gold"
             />
@@ -137,8 +136,7 @@ export const RecommendationDetailsScreen = ({ route }: Props) => {
           {item.next_best_action ? (
             <View style={{ alignItems: "flex-start", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
               <AppIcon color="brand.primary" name="flash-outline" size={16} style={{ marginTop: 2 }} />
-              <AppText color="brand.primary" style={{ flex: 1 }} variant="bodySmall" weight="semiBold">
-                الخطوة التالية: {item.next_best_action}
+              <AppText color="brand.primary" style={{ flex: 1 }} variant="bodySmall" weight="semiBold">{ui("الخطوة التالية:")}{" "}{item.next_best_action}
               </AppText>
             </View>
           ) : null}
@@ -146,21 +144,21 @@ export const RecommendationDetailsScreen = ({ route }: Props) => {
 
         {item.strengths.length ? (
           <AppCard style={{ gap: spacing.sm }} variant="default">
-            <BaraqSectionHeader showThread={false} title="نقاط القوة" />
+            <BaraqSectionHeader showThread={false} title={ui("نقاط القوة")} />
             <TextList iconColor="semantic.success" iconName="checkmark-circle-outline" items={item.strengths} />
           </AppCard>
         ) : null}
 
         {item.weaknesses.length ? (
           <AppCard style={{ gap: spacing.sm }} variant="default">
-            <BaraqSectionHeader showThread={false} title="ما يحتاج إلى تحسين" />
+            <BaraqSectionHeader showThread={false} title={ui("ما يحتاج إلى تحسين")} />
             <TextList iconColor="semantic.error" iconName="alert-circle-outline" items={item.weaknesses} />
           </AppCard>
         ) : null}
 
         {item.recommendations.length ? (
           <AppCard style={{ gap: spacing.sm }} variant="default">
-            <BaraqSectionHeader showThread={false} title="التوصيات" />
+            <BaraqSectionHeader showThread={false} title={ui("التوصيات")} />
             <TextList iconColor="brand.gold" iconName="bulb-outline" items={item.recommendations} />
           </AppCard>
         ) : null}

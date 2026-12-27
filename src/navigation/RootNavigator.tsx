@@ -1,7 +1,9 @@
+import { ui } from "../config/language";
 import React from "react";
 import { NavigationContainer, type LinkingOptions } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { useLanguage } from "../store/language";
 import { OnboardingScreen } from "../features/onboarding/screens/OnboardingScreen";
 import { BootstrapErrorScreen } from "../features/splash/screens/BootstrapErrorScreen";
 import { SplashScreen } from "../features/splash/screens/SplashScreen";
@@ -54,10 +56,11 @@ export const RootNavigator = ({
   retryBootstrap,
   status,
 }: RootNavigatorProps) => {
+  const direction = useLanguage(state => state.language) === "ar" ? "rtl" : "ltr";
   const { navigationTheme } = useAppTheme();
 
   return (
-    <NavigationContainer linking={linking} theme={navigationTheme}>
+    <NavigationContainer direction={direction} linking={linking} theme={navigationTheme}>
       <Stack.Navigator screenOptions={{ animation: "fade", headerShown: false }}>
         {status === "loading" ? (
           <Stack.Screen component={SplashScreen} name="Splash" />
@@ -65,7 +68,7 @@ export const RootNavigator = ({
           <Stack.Screen name="Splash">
             {() => (
               <BootstrapErrorScreen
-                message={error?.message ?? "تعذر بدء التطبيق."}
+                message={error?.message ?? ui("تعذر بدء التطبيق.")}
                 onRetry={retryBootstrap}
               />
             )}

@@ -3,7 +3,7 @@ import { PressableProps, StyleProp, View, ViewStyle } from "react-native";
 
 import { PressableScale } from "../animated";
 import { useAppTheme } from "../../hooks/useAppTheme";
-import { radius, shadows, spacing } from "../../theme";
+import { radius, spacing } from "../../theme";
 
 type AppCardVariant = "default" | "elevated" | "outline" | "muted";
 
@@ -24,7 +24,7 @@ export const AppCard = ({
 }: AppCardProps) => {
   const { colors } = useAppTheme();
   const contentPadding =
-    typeof padding === "number" ? padding : padding ? spacing.xl : spacing.none;
+    typeof padding === "number" ? padding : padding ? spacing.lg : spacing.none;
 
   const variantStyles: Record<AppCardVariant, ViewStyle> = {
     default: {
@@ -33,10 +33,9 @@ export const AppCard = ({
       borderWidth: 1,
     },
     elevated: {
-      backgroundColor: colors.surface.elevated,
+      backgroundColor: colors.surface.card,
       borderColor: colors.surface.border,
       borderWidth: 1,
-      ...shadows.md,
     },
     outline: {
       backgroundColor: colors.surface.card,
@@ -51,7 +50,7 @@ export const AppCard = ({
   };
 
   const cardStyle: ViewStyle = {
-    borderRadius: radius.xl,
+    borderRadius: radius.lg,
     padding: contentPadding,
   };
 

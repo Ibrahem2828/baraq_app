@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -66,10 +67,10 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
   return (
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
-        badgeLabel="كلمة مرور جديدة"
-        description="اختر كلمة مرور قوية لا تقل عن 10 أحرف."
+        badgeLabel={ui("كلمة مرور جديدة")}
+        description={ui("اختر كلمة مرور قوية لا تقل عن 10 أحرف.")}
         icon="lock-closed-outline"
-        title="تعيين كلمة المرور"
+        title={ui("تعيين كلمة المرور")}
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           {completed ? (
@@ -86,11 +87,11 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
               >
                 <AppIcon color="semantic.success" name="checkmark-circle-outline" size={28} />
               </View>
-              <AppText accessibilityLiveRegion="polite" align="center" variant="body">تم تعيين كلمة المرور بنجاح.</AppText>
+              <AppText accessibilityLiveRegion="polite" align="center" variant="body">{ui("تم تعيين كلمة المرور بنجاح.")}</AppText>
               <AppButton
                 fullWidth
                 onPress={() => navigation.reset({ index: 0, routes: [{ name: "Login" }] })}
-                title="تسجيل الدخول"
+                title={ui("تسجيل الدخول")}
               />
             </View>
           ) : !hasValidLink ? (
@@ -106,14 +107,12 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
                 }}
               >
                 <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
-                <AppText accessibilityLiveRegion="polite" accessibilityRole="alert" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
-                  رابط إعادة التعيين غير صالح. اطلب رابطاً جديداً من شاشة تسجيل الدخول.
-                </AppText>
+                <AppText accessibilityLiveRegion="polite" accessibilityRole="alert" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">{ui("رابط إعادة التعيين غير صالح. اطلب رابطاً جديداً من شاشة تسجيل الدخول.")}</AppText>
               </View>
               <AppButton
                 fullWidth
                 onPress={() => navigation.reset({ index: 0, routes: [{ name: "ForgotPassword" }] })}
-                title="طلب رابط جديد"
+                title={ui("طلب رابط جديد")}
                 variant="secondary"
               />
             </View>
@@ -122,7 +121,7 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
               <AppPasswordInput
                 autoComplete="new-password"
                 disabled={mutation.isPending}
-                label="كلمة المرور الجديدة"
+                label={ui("كلمة المرور الجديدة")}
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                 onChangeText={(value) => { setLocalError(null); setPassword(value); }}
                 required
@@ -133,7 +132,7 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
                 disabled={mutation.isPending}
                 returnKeyType="done"
                 onSubmitEditing={() => void submit()}
-                label="تأكيد كلمة المرور"
+                label={ui("تأكيد كلمة المرور")}
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                 onChangeText={(value) => { setLocalError(null); setConfirmation(value); }}
                 required
@@ -144,7 +143,7 @@ export const ResetPasswordScreen = ({ navigation, route }: Props) => {
                 fullWidth
                 loading={mutation.isPending}
                 onPress={() => void submit()}
-                title="حفظ كلمة المرور"
+                title={ui("حفظ كلمة المرور")}
               />
               {localError ? (
                 <View

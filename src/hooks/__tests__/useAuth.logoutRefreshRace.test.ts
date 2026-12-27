@@ -54,6 +54,10 @@ jest.mock("../../features/aiJobs/storage/activeAIJobsStorage", () => ({
   clearActiveAIJobs: jest.fn(async () => undefined),
 }));
 
+jest.mock("../../features/notifications/services/pushDeviceService", () => ({
+  unregisterPushDevice: jest.fn(async () => undefined),
+}));
+
 jest.mock("../../services/queryClient", () => ({
   queryClient: { clear: jest.fn() },
 }));

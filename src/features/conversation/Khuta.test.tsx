@@ -4,7 +4,7 @@ import { Conversation } from "./Conversation";
 
 const mockCreate = jest.fn();
 const mockNavigate = jest.fn();
-jest.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: [], isSuccess: true }) }));
+jest.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: { rows: [], more: false }, isSuccess: true }) }));
 jest.mock("@react-navigation/native", () => ({ useIsFocused: () => true }));
 jest.mock("@react-native-community/netinfo", () => ({ useNetInfo: () => ({ isConnected: true }) }));
 jest.mock("../../store/authStore", () => ({
@@ -12,6 +12,9 @@ jest.mock("../../store/authStore", () => ({
 }));
 jest.mock("../../services/auth/sessionCleanup", () => ({ getSessionGeneration: () => 1 }));
 jest.mock("../../config/featureFlags", () => ({ isCharacterAvailable: () => true }));
+jest.mock("../../hooks/useAppTheme", () => ({
+  useAppTheme: () => ({ colors: { surface: { border: "#262C46" }, characters: { khota: "#E0725F" } } }),
+}));
 jest.mock("../../theme", () => ({ spacing: { sm: 4, md: 8, lg: 12 } }));
 jest.mock("../subjects/api/subjectsQueries", () => ({
   useUserSubjectsQuery: () => ({ data: { results: [{ subject: { id: 7, name: "علوم" } }] } }),
@@ -19,7 +22,7 @@ jest.mock("../subjects/api/subjectsQueries", () => ({
 jest.mock("../aiJobs/api/aiJobsQueries", () => ({
   useCreateAIJobMutation: () => ({ isPending: false, mutateAsync: mockCreate }),
 }));
-jest.mock("../aiJobs/api/aiJobsApi", () => ({ listAIJobs: jest.fn() }));
+jest.mock("../aiJobs/api/aiJobsApi", () => ({ listAIJobPage: jest.fn() }));
 jest.mock("../aiJobs/components/AIJobStatusCard", () => ({ aiJobStatusLabel: jest.fn() }));
 jest.mock("../../components/ui", () => {
   const rn = jest.requireActual("react-native");

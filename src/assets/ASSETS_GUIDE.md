@@ -64,9 +64,6 @@ This inventory reflects the assets currently found under `src/assets` and wired 
 
 ### Onboarding
 
-- `onboarding_smart_plan_khota.png`
-- `onboarding_quiz_fahes.png`
-- `onboarding_learning_companions.png`
 
 ### Empty States
 
@@ -89,9 +86,6 @@ This inventory reflects the assets currently found under `src/assets` and wired 
 
 ### Backgrounds
 
-- `bg_splash_light.png`
-- `bg_onboarding_gradient.png`
-- `bg_home_soft_gems.png`
 - `bg_quiz_soft_blue.png`
 - `bg_result_celebration.png`
 

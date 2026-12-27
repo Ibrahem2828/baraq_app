@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { Image, View } from "react-native";
 
@@ -20,7 +21,7 @@ export const CollectionHero = ({
       <View style={{ flex: 1, gap: spacing.sm }}>
         <AppBadge
           icon={<AppIcon color="brand.blue" name="folder-open-outline" size={13} />}
-          label="مكتبتي"
+          label={ui("مكتبتي")}
           tone="blue"
         />
         <AppText variant="h2" weight="bold">

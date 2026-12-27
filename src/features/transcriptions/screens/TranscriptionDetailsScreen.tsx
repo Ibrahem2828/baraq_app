@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../config/language";
 import React, { useMemo, useState } from "react";
 import { ScrollView, Share, View } from "react-native";
 import * as Clipboard from "expo-clipboard";
@@ -18,6 +19,7 @@ import {
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { useTranscriptionQuery } from "../api/transcriptionsQueries";
 
@@ -64,10 +66,10 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={query.error?.message ?? "تعذر تحميل التفريغ."}
+          description={query.error?.message ?? ui("تعذر تحميل التفريغ.")}
           imageSource={assets.empty.apiError}
           onAction={() => void query.refetch()}
-          title="تعذر تحميل التفريغ"
+          title={ui("تعذر تحميل التفريغ")}
         />
       </AppShell>
     );
@@ -108,7 +110,7 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
                   size={12}
                 />
               }
-              label={isReady ? "جاهز" : "قيد المعالجة"}
+              label={isReady ? ui("جاهز") : ui("قيد المعالجة")}
               tone={isReady ? "green" : "gold"}
             />
           </View>
@@ -117,16 +119,16 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
             {sourceId ? (
               <AppButton
                 leftIcon={<AppIcon color="brand.primary" name="document-attach-outline" size={16} />}
-                onPress={() => navigation.navigate("SourceDetails", { sourceId })}
+                onPress={() => navigateTo(navigation, "SourceDetails", { sourceId })}
                 size="sm"
-                title="عرض المصدر"
+                title={ui("عرض المصدر")}
                 variant="ghost"
               />
             ) : null}
             {transcription.duration_seconds ? (
               <AppBadge
                 icon={<AppIcon color="text.secondary" name="time-outline" size={12} />}
-                label={`${Math.round(transcription.duration_seconds)} ثانية`}
+                label={uiFormat("{0} ثانية", Math.round(transcription.duration_seconds))}
                 tone="neutral"
               />
             ) : null}
@@ -141,7 +143,7 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
 
           {isReady ? (
             <AppProgressBar
-              label={`دقة التفريغ · ${transcription.confidence_score}%`}
+              label={uiFormat("دقة التفريغ · {0}%", transcription.confidence_score)}
               progress={(transcription.confidence_score ?? 0) / 100}
               tone="purple"
             />
@@ -152,32 +154,30 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
           <AppButton
             leftIcon={<AppIcon color="text.secondary" name="copy-outline" size={16} />}
             onPress={() => void copy()}
-            title="نسخ"
+            title={ui("نسخ")}
             variant="secondary"
           />
           <AppButton
             leftIcon={<AppIcon color="text.secondary" name="share-social-outline" size={16} />}
             onPress={() => void share()}
-            title="مشاركة"
+            title={ui("مشاركة")}
             variant="ghost"
           />
         </View>
         {notice ? <AppText color="brand.primary" variant="caption">{notice}</AppText> : null}
 
         <AppTextInput
-          label="البحث في النص"
+          label={ui("البحث في النص")}
           leftElement={<AppIcon color="text.muted" name="search-outline" size={16} />}
           onChangeText={setSearch}
-          placeholder="اكتب كلمة أو عبارة"
+          placeholder={ui("اكتب كلمة أو عبارة")}
           value={search}
         />
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
           <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
-            <AppIcon color="brand.purple" name="mic-outline" size={16} />
-            <AppText variant="title" weight="bold">
-              النص الكامل
-            </AppText>
+            <AppIcon color="characters.sada" name="mic-outline" size={16} />
+            <AppText variant="title" weight="bold">{ui("النص الكامل")}</AppText>
           </View>
           <AppText selectable variant="body">
             {transcript}
@@ -186,7 +186,7 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
 
         {matchingSegments.length ? (
           <AppCard style={{ gap: spacing.sm }} variant="default">
-            <BaraqSectionHeader showThread={false} title="المقاطع" />
+            <BaraqSectionHeader showThread={false} title={ui("المقاطع")} />
             {matchingSegments.map((segment, index) => (
               <View
                 key={`${index}-${String(segment.start ?? "")}`}
@@ -195,7 +195,7 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
                 <AppIcon color="text.muted" name="pulse-outline" size={13} style={{ marginTop: 2 }} />
                 <View style={{ flex: 1, gap: spacing.xs }}>
                   <AppText color="text.muted" variant="caption">
-                    {segment.start !== undefined ? `${segment.start} ثانية` : ""}
+                    {segment.start !== undefined ? uiFormat("{0} ثانية", segment.start) : ""}
                   </AppText>
                   <AppText color="text.secondary" variant="bodySmall">
                     {String(segment.text ?? "")}
@@ -205,9 +205,7 @@ export const TranscriptionDetailsScreen = ({ navigation, route }: Props) => {
             ))}
           </AppCard>
         ) : search ? (
-          <AppText color="text.muted" variant="bodySmall">
-            لا توجد نتائج مطابقة.
-          </AppText>
+          <AppText color="text.muted" variant="bodySmall">{ui("لا توجد نتائج مطابقة.")}</AppText>
         ) : null}
       </ScrollView>
     </AppShell>

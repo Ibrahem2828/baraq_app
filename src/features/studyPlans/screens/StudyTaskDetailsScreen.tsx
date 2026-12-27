@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import { FocusSession } from "../local/Controls";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
@@ -101,7 +102,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
   if (taskQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل تفاصيل المهمة..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل تفاصيل المهمة...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -113,7 +114,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           description={taskQuery.error?.message}
           imageSource={assets.empty.apiError}
           onAction={() => void taskQuery.refetch()}
-          title="فشل تحميل تفاصيل المهمة"
+          title={ui("فشل تحميل تفاصيل المهمة")}
         />
       </AppShell>
     );
@@ -126,12 +127,13 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor={colors.characters.khota}
-          description="تحديث حالة المهمة ينعكس تلقائيًا على اليوم والأسبوع والخطة."
+          description={ui("تحديث حالة المهمة ينعكس تلقائيًا على اليوم والأسبوع والخطة.")}
           imageSource={assets.characters.khota.success}
-          name="خُطى"
-          role="تنظيم اليوم والخطط"
-          statusLabel="متاح"
-          title="تفاصيل المهمة"
+          name={ui("خُطى")}
+          role={ui("تنظيم اليوم والخطط")}
+          statusLabel={ui("متاح")}
+          statusTone="red"
+          title={ui("تفاصيل المهمة")}
         />
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
@@ -139,7 +141,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
             {task.title}
           </AppText>
           <AppText color="text.secondary" variant="bodySmall">
-            {task.description || "لا يوجد وصف إضافي لهذه المهمة."}
+            {task.description || ui("لا يوجد وصف إضافي لهذه المهمة.")}
           </AppText>
         </AppCard>
 
@@ -152,20 +154,17 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
           <View style={{ gap: spacing.sm }}>
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
               <AppIcon color="text.muted" name="calendar-outline" size={16} />
-              <AppText color="text.secondary" variant="bodySmall">
-                التاريخ: {formatDate(task.task_date)}
+              <AppText color="text.secondary" variant="bodySmall">{ui("التاريخ:")}{" "}{formatDate(task.task_date)}
               </AppText>
             </View>
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
               <AppIcon color="text.muted" name="time-outline" size={16} />
-              <AppText color="text.secondary" variant="bodySmall">
-                المدة التقديرية: {formatMinutes(task.estimated_minutes)}
+              <AppText color="text.secondary" variant="bodySmall">{ui("المدة التقديرية:")}{" "}{formatMinutes(task.estimated_minutes)}
               </AppText>
             </View>
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
               <AppIcon color="text.muted" name="checkmark-done-outline" size={16} />
-              <AppText color="text.secondary" variant="bodySmall">
-                أُنجزت في: {task.completed_at ? formatDate(task.completed_at) : "لم تكتمل بعد"}
+              <AppText color="text.secondary" variant="bodySmall">{ui("أُنجزت في:")}{" "}{task.completed_at ? formatDate(task.completed_at) : ui("لم تكتمل بعد")}
               </AppText>
             </View>
           </View>
@@ -176,7 +175,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
             compact
             description={feedback.message}
             imageSource={assets.success.taskCompleted}
-            title="تم تحديث المهمة"
+            title={ui("تم تحديث المهمة")}
           />
         ) : null}
 
@@ -185,7 +184,7 @@ export const StudyTaskDetailsScreen = ({ route }: Props) => {
             compact
             description={feedback.message}
             imageSource={assets.empty.apiError}
-            title="تعذر تحديث المهمة"
+            title={ui("تعذر تحديث المهمة")}
           />
         ) : null}
 

@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import { OfflineShelf } from "../../studyPlans/local/OfflineShelf";
 import React from "react";
 import { View } from "react-native";
@@ -15,6 +16,8 @@ import {
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { spacing } from "../../../theme";
 import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/studyPlansQueries";
 import { StudyPlanCard, TodaySummaryCard } from "../../studyPlans/components";
@@ -38,12 +41,13 @@ export const KhotaScreen = ({ navigation }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor={accentColor}
-          description="أنا خُطى، أساعدك في تنظيم يومك الدراسي."
+          description={ui("أنا خُطى، أساعدك في تنظيم يومك الدراسي.")}
           imageSource={assets.characters.khota.pointing}
-          name="خُطى"
-          role="تنظيم اليوم والخطط"
-          statusLabel="متاح"
-          title="ابدأ من يومك الدراسي"
+          name={ui("خُطى")}
+          role={ui("تنظيم اليوم والخطط")}
+          statusLabel={ui("متاح")}
+          statusTone="red"
+          title={ui("ابدأ من يومك الدراسي")}
         />
         <OfflineShelf />
         <Conversation navigation={navigation} initial="khota" />
@@ -52,70 +56,70 @@ export const KhotaScreen = ({ navigation }: Props) => {
           <FadeInView delay={0}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel="مهام اليوم"
-              description="عرض المهام المجدولة لليوم الحالي."
+              actionLabel={ui("مهام اليوم")}
+              description={ui("عرض المهام المجدولة لليوم الحالي.")}
               icon="today-outline"
-              onPress={() => navigation.navigate("TodayTasks")}
-              title="اليوم"
+              onPress={() => navigateTo(navigation, "TodayTasks")}
+              title={ui("اليوم")}
             />
           </FadeInView>
           <FadeInView delay={60}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel="خطة الأسبوع"
-              description="استعرض توزيع مهامك خلال هذا الأسبوع."
+              actionLabel={ui("خطة الأسبوع")}
+              description={ui("استعرض توزيع مهامك خلال هذا الأسبوع.")}
               icon="calendar-outline"
-              onPress={() => navigation.navigate("WeekPlan")}
-              title="الأسبوع"
+              onPress={() => navigateTo(navigation, "WeekPlan")}
+              title={ui("الأسبوع")}
             />
           </FadeInView>
           <FadeInView delay={120}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel="خططي الدراسية"
-              description="راجع خططك الحالية أو انتقل مباشرة إلى شاشة الإنشاء."
+              actionLabel={ui("خططي الدراسية")}
+              description={ui("راجع خططك الحالية أو انتقل مباشرة إلى شاشة الإنشاء.")}
               icon="list-outline"
-              onPress={() => navigation.navigate("StudyPlans")}
-              onSecondaryAction={() => navigation.navigate("StudyPlanCreate")}
-              secondaryActionLabel="إنشاء خطة"
-              title="الخطط"
+              onPress={() => navigateToTab(navigation, "Plans")}
+              onSecondaryAction={() => navigateTo(navigation, "StudyPlanCreate")}
+              secondaryActionLabel={ui("إنشاء خطة")}
+              title={ui("الخطط")}
             />
           </FadeInView>
           <FadeInView delay={180}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel="اختيار من مكتبتي"
-              description="حوّل مجلدًا دراسيًا كاملًا إلى خطة مذاكرة من شاشة المكتبة."
+              actionLabel={ui("اختيار من مكتبتي")}
+              description={ui("حوّل مجلدًا دراسيًا كاملًا إلى خطة مذاكرة من شاشة المكتبة.")}
               icon="folder-open-outline"
-              onPress={() => navigation.navigate("Sources")}
-              title="حوّل مجلدًا دراسيًا إلى خطة"
+              onPress={() => navigateToTab(navigation, "Library")}
+              title={ui("حوّل مجلدًا دراسيًا إلى خطة")}
             />
           </FadeInView>
         </View>
 
         <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader title="ملخص سريع" />
+          <BaraqSectionHeader title={ui("ملخص سريع")} />
 
           {todayPlanQuery.isLoading ? (
-            <AppLoading label="جاري تحميل ملخص اليوم..." />
+            <AppLoading label={ui("جاري تحميل ملخص اليوم...")} />
           ) : todayPlanQuery.isError ? (
             <AppErrorState
               compact
               description={todayPlanQuery.error.message}
               imageSource={assets.empty.apiError}
               onAction={() => void todayPlanQuery.refetch()}
-              title="تعذر تحميل خطة اليوم"
+              title={ui("تعذر تحميل خطة اليوم")}
             />
           ) : todayPlan && todayPlan.tasks.length > 0 ? (
             <TodaySummaryCard summary={todayPlan.summary} />
           ) : (
             <AppEmptyState
               compact
-              actionLabel="إنشاء خطة"
-              description="لا توجد مهام اليوم بعد. أنشئ خطة ليبدأ خُطى بترتيب يومك."
+              actionLabel={ui("إنشاء خطة")}
+              description={ui("لا توجد مهام اليوم بعد. أنشئ خطة ليبدأ خُطى بترتيب يومك.")}
               imageSource={assets.empty.todayTasks}
-              onAction={() => navigation.navigate("StudyPlanCreate")}
-              title="لا توجد مهام اليوم"
+              onAction={() => navigateTo(navigation, "StudyPlanCreate")}
+              title={ui("لا توجد مهام اليوم")}
             />
           )}
         </View>
@@ -124,31 +128,31 @@ export const KhotaScreen = ({ navigation }: Props) => {
           <BaraqSectionHeader
             action={
               <AppButton
-                onPress={() => navigation.navigate("StudyPlans")}
+                onPress={() => navigateToTab(navigation, "Plans")}
                 size="sm"
-                title="عرض الكل"
+                title={ui("عرض الكل")}
                 variant="ghost"
               />
             }
-            title="أحدث الخطط"
+            title={ui("أحدث الخطط")}
           />
 
           {studyPlansQuery.isLoading ? (
-            <AppLoading label="جاري تحميل الخطط..." />
+            <AppLoading label={ui("جاري تحميل الخطط...")} />
           ) : studyPlansQuery.isError ? (
             <AppErrorState
               compact
               description={studyPlansQuery.error.message}
               imageSource={assets.empty.apiError}
               onAction={() => void studyPlansQuery.refetch()}
-              title="تعذر تحميل الخطط"
+              title={ui("تعذر تحميل الخطط")}
             />
           ) : latestPlans.length > 0 ? (
             <View style={{ gap: spacing.md }}>
               {latestPlans.map((plan, index) => (
                 <FadeInView key={plan.id} delay={index * 60}>
                   <StudyPlanCard
-                    onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
+                    onPress={() => navigateTo(navigation, "StudyPlanDetails", { planId: plan.id })}
                     plan={plan}
                   />
                 </FadeInView>
@@ -157,11 +161,11 @@ export const KhotaScreen = ({ navigation }: Props) => {
           ) : (
             <AppEmptyState
               compact
-              actionLabel="إنشاء خطة"
-              description="ابدأ بخطة واحدة لمادة مختارة لتظهر هنا."
+              actionLabel={ui("إنشاء خطة")}
+              description={ui("ابدأ بخطة واحدة لمادة مختارة لتظهر هنا.")}
               imageSource={assets.empty.studyPlans}
-              onAction={() => navigation.navigate("StudyPlanCreate")}
-              title="لا توجد خطط دراسية بعد"
+              onAction={() => navigateTo(navigation, "StudyPlanCreate")}
+              title={ui("لا توجد خطط دراسية بعد")}
             />
           )}
         </View>

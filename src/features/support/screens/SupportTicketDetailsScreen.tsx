@@ -1,3 +1,4 @@
+import { ui, uiLocale } from "../../../config/language";
 import React, { useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -60,9 +61,9 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={ticketQuery.error?.message ?? "تعذر تحميل التذكرة."}
+          description={ticketQuery.error?.message ?? ui("تعذر تحميل التذكرة.")}
           onAction={() => void ticketQuery.refetch()}
-          title="تعذر تحميل التذكرة"
+          title={ui("تعذر تحميل التذكرة")}
         />
       </AppShell>
     );
@@ -130,7 +131,7 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
                   </View>
                   <AppText variant="body">{message.body}</AppText>
                   <AppText color="text.muted" variant="caption">
-                    {new Date(message.created_at).toLocaleString("ar")}
+                    {new Date(message.created_at).toLocaleString(uiLocale())}
                   </AppText>
                 </AppCard>
               </FadeInView>
@@ -139,14 +140,14 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
 
           {!closed ? (
             <View style={{ gap: spacing.md }}>
-              <AppTextInput label="ردك" multiline onChangeText={setBody} value={body} />
+              <AppTextInput label={ui("ردك")} multiline onChangeText={setBody} value={body} />
               <AppButton
                 disabled={addMessage.isPending}
                 fullWidth
                 leftIcon={<AppIcon color="text.inverse" name="send-outline" size={17} />}
                 loading={addMessage.isPending}
                 onPress={() => void submitMessage()}
-                title="إرسال الرد"
+                title={ui("إرسال الرد")}
               />
               <AppButton
                 disabled={closeTicket.isPending}
@@ -154,18 +155,18 @@ export const SupportTicketDetailsScreen = ({ route }: Props) => {
                 leftIcon={<AppIcon color="brand.primary" name="checkmark-done-outline" size={17} />}
                 loading={closeTicket.isPending}
                 onPress={confirmClose}
-                title="إغلاق التذكرة"
+                title={ui("إغلاق التذكرة")}
                 variant="ghost"
               />
             </View>
           ) : (
             <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
               <AppIcon color="text.muted" name="lock-closed-outline" size={14} />
-              <AppText color="text.muted" variant="bodySmall">هذه التذكرة مغلقة ولا يمكن إضافة ردود جديدة.</AppText>
+              <AppText color="text.muted" variant="bodySmall">{ui("هذه التذكرة مغلقة ولا يمكن إضافة ردود جديدة.")}</AppText>
             </View>
           )}
 
-          {localError ? <AppErrorState compact description={localError} title="تعذر إكمال الطلب" /> : null}
+          {localError ? <AppErrorState compact description={localError} title={ui("تعذر إكمال الطلب")} /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </AppShell>

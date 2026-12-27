@@ -50,6 +50,11 @@ jest.mock("../../services/auth/sessionCleanup", () => ({
   getSessionGeneration: () => mockGeneration,
 }));
 
+const mockUnregisterPushDevice = jest.fn();
+jest.mock("../../features/notifications/services/pushDeviceService", () => ({
+  unregisterPushDevice: (...args: unknown[]) => mockUnregisterPushDevice(...args),
+}));
+
 import { useAuth } from "../useAuth";
 
 const user = { id: 1, email: "student@example.com" } as never;
@@ -57,6 +62,7 @@ const user = { id: 1, email: "student@example.com" } as never;
 describe("useAuth", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUnregisterPushDevice.mockResolvedValue(undefined);
     useAuthStore.getState().clearAuth();
     useAppStore.setState({
       hasBypassedProfileSetupPlaceholder: false,
@@ -180,6 +186,22 @@ describe("useAuth", () => {
     });
 
     expect(mockLogoutApi).toHaveBeenCalledWith("r");
+    expect(mockUnregisterPushDevice).toHaveBeenCalledTimes(1);
+    expect(mockClearLocalSession).toHaveBeenCalledTimes(1);
+  });
+
+  it("still clears the local session when unregistering the push device fails", async () => {
+    useAuthStore.getState().setSession({ accessToken: "a", refreshToken: "r", user });
+    mockLogoutApi.mockResolvedValue(undefined);
+    mockUnregisterPushDevice.mockRejectedValueOnce(new Error("push offline"));
+
+    const { result } = renderHook(() => useAuth());
+
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(mockUnregisterPushDevice).toHaveBeenCalledTimes(1);
     expect(mockClearLocalSession).toHaveBeenCalledTimes(1);
   });
 

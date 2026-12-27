@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import dayjs from "dayjs";
@@ -95,7 +96,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
   if (userSubjectsQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل موادك المختارة..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل موادك المختارة...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -107,7 +108,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
           description={userSubjectsQuery.error.message}
           imageSource={assets.empty.apiError}
           onAction={() => void userSubjectsQuery.refetch()}
-          title="فشل تحميل المواد المختارة"
+          title={ui("فشل تحميل المواد المختارة")}
         />
       </AppShell>
     );
@@ -118,13 +119,13 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
       <AppShell backgroundColor="surface.background" scroll>
         <View style={{ gap: spacing.md, flex: 1, justifyContent: "center" }}>
           <AppEmptyState
-            actionLabel="اختيار المواد"
-            description="اختر مادة أولًا لإنشاء خطة دراسية."
+            actionLabel={ui("اختيار المواد")}
+            description={ui("اختر مادة أولًا لإنشاء خطة دراسية.")}
             imageSource={assets.empty.subjects}
             onAction={() => navigation.navigate("SubjectsSelection")}
-            title="لا توجد مواد مختارة"
+            title={ui("لا توجد مواد مختارة")}
           />
-          <AppButton fullWidth onPress={() => navigation.goBack()} title="العودة" variant="secondary" />
+          <AppButton fullWidth onPress={() => navigation.goBack()} title={ui("العودة")} variant="secondary" />
         </View>
       </AppShell>
     );
@@ -135,12 +136,13 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor={colors.characters.khota}
-          description="ابنِ خطة واضحة لمادة واحدة، مع مدة يومية ومستوى صعوبة مناسب."
+          description={ui("ابنِ خطة واضحة لمادة واحدة، مع مدة يومية ومستوى صعوبة مناسب.")}
           imageSource={assets.characters.khota.pointing}
-          name="خُطى"
-          role="تنظيم اليوم والخطط"
-          statusLabel="متاح"
-          title="إنشاء خطة دراسية"
+          name={ui("خُطى")}
+          role={ui("تنظيم اليوم والخطط")}
+          statusLabel={ui("متاح")}
+          statusTone="red"
+          title={ui("إنشاء خطة دراسية")}
         />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
@@ -150,9 +152,9 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
             render={() => (
               <AppSelectField
                 error={errors.subject?.message}
-                label="المادة"
+                label={ui("المادة")}
                 onPress={() => setIsSubjectPickerOpen((value) => !value)}
-                placeholder="اختر المادة"
+                placeholder={ui("اختر المادة")}
                 required
                 value={getSubjectLabel(selectedUserSubject)}
               />
@@ -170,13 +172,13 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
           <ControlledTextInput
             control={control}
             errors={errors}
-            label="عنوان الخطة"
+            label={ui("عنوان الخطة")}
             name="title"
-            placeholder="مثال: مراجعة الرياضيات قبل الاختبار"
+            placeholder={ui("مثال: مراجعة الرياضيات قبل الاختبار")}
             required
           />
-          <ControlledTextInput control={control} errors={errors} label="الوصف" multiline name="description" placeholder="اختياري" />
-          <ControlledTextInput control={control} errors={errors} label="الهدف" name="goal" placeholder="اختياري" />
+          <ControlledTextInput control={control} errors={errors} label={ui("الوصف")} multiline name="description" placeholder={ui("اختياري")} />
+          <ControlledTextInput control={control} errors={errors} label={ui("الهدف")} name="goal" placeholder={ui("اختياري")} />
 
           <PlanDateRange
             control={control}
@@ -189,7 +191,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
             control={control}
             errors={errors}
             keyboardType="number-pad"
-            label="الدراسة اليومية بالدقائق"
+            label={ui("الدراسة اليومية بالدقائق")}
             name="daily_study_minutes"
             placeholder="60"
             required
@@ -204,20 +206,18 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
           />
 
           <View style={{ gap: spacing.sm }}>
-            <AppText color="text.secondary" variant="bodySmall">
-              هذا النموذج للإنشاء اليدوي. لإنشاء خطة تلقائيًا من ملفاتك استخدم الذكاء الاصطناعي.
-            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">{ui("هذا النموذج للإنشاء اليدوي. لإنشاء خطة تلقائيًا من ملفاتك استخدم الذكاء الاصطناعي.")}</AppText>
             <AppButton
               fullWidth
               onPress={() => navigation.replace("AITaskForm", { character: "khota" })}
-              title="إنشاء خطة بالذكاء الاصطناعي"
+              title={ui("إنشاء خطة بالذكاء الاصطناعي")}
               variant="secondary"
             />
           </View>
 
           {ensureProject.error || createMutation.error ? (
             <AppText color="semantic.error" variant="bodySmall">
-              {(ensureProject.error ?? createMutation.error)?.message || "فشل إنشاء الخطة"}
+              {(ensureProject.error ?? createMutation.error)?.message || ui("فشل إنشاء الخطة")}
             </AppText>
           ) : null}
 
@@ -230,7 +230,7 @@ export const StudyPlanCreateScreen = ({ navigation }: Props) => {
             }
             loading={ensureProject.isPending || createMutation.isPending}
             onPress={onSubmit}
-            title="إنشاء الخطة"
+            title={ui("إنشاء الخطة")}
           />
         </AppCard>
       </View>

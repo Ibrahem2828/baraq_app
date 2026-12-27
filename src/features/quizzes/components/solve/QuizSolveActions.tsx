@@ -1,3 +1,4 @@
+import { ui } from "../../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -34,7 +35,7 @@ export const QuizSolveActions = ({
       leftIcon={<AppIcon color="text.secondary" name="chevron-forward" size={16} />}
       onPress={onPrevious}
       size="sm"
-      title="السابق"
+      title={ui("السابق")}
       variant="secondary"
     />
     {index < total - 1 ? (
@@ -43,7 +44,7 @@ export const QuizSolveActions = ({
         onPress={onNext}
         rightIcon={<AppIcon color="text.inverse" name="chevron-back" size={16} />}
         size="sm"
-        title="التالي"
+        title={ui("التالي")}
       />
     ) : (
       <AppButton
@@ -51,14 +52,14 @@ export const QuizSolveActions = ({
         onPress={onSubmit}
         rightIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={16} />}
         size="sm"
-        title="تسليم"
+        title={ui("تسليم")}
       />
     )}
     <AppButton
       loading={abandoning}
       onPress={onAbandon}
       size="sm"
-      title="ترك المحاولة"
+      title={ui("ترك المحاولة")}
       variant="ghost"
     />
   </View>

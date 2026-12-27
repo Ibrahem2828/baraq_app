@@ -15,7 +15,18 @@ export function retryDelay(seconds?: number) {
     && seconds <= Number.MAX_SAFE_INTEGER / 1000 ? Math.ceil(seconds) : 60;
 }
 
-export function verificationFeedback(error: Pick<AppError, "code">) {
+export function verificationFeedback(error: Pick<AppError, "code" | "backendCode">) {
+  // The server states why a code was refused; say so, because "expired" and
+  // "locked out" both need a new code while "mistyped" only needs a retry.
+  if (error.backendCode === "otp_expired") {
+    return "انتهت صلاحية الرمز. اطلب رمزًا جديدًا ثم أدخله.";
+  }
+  if (error.backendCode === "otp_too_many_attempts") {
+    return "تجاوزت عدد المحاولات المسموح بها. اطلب رمزًا جديدًا.";
+  }
+  if (error.backendCode === "otp_invalid") {
+    return "الرمز غير صحيح. راجع آخر رمز وصلك وأعد المحاولة.";
+  }
   if (error.code === "VALIDATION" || error.code === "UNAUTHORIZED") {
     return "الرمز غير صحيح أو انتهت صلاحيته. راجع آخر رمز أو اطلب رمزًا جديدًا.";
   }

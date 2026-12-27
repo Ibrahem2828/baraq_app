@@ -1,5 +1,7 @@
+import { ui } from "../../../config/language";
 import React, { useEffect, useMemo, useState } from "react";
-import { RefreshControl, View } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
@@ -28,11 +30,15 @@ import {
 } from "../components";
 import { useSourceCollectionsQuery } from "../api/sourceCollectionsQueries";
 import { useStudentSourcesQuery } from "../api/sourcesQueries";
-import type { SourceStatus, SourceType } from "../types";
+import type { SourceStatus, SourceType, StudentSource, StudentSourceCollection } from "../types";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 type SourceTypeFilter = "all" | SourceType;
 type SourceStatusFilter = "all" | SourceStatus;
+type LibraryRow =
+  | { kind: "collection"; value: StudentSourceCollection }
+  | { kind: "source"; value: StudentSource }
+  | { kind: "sources-header" };
 
 const sourceTypeFilters: { label: string; value: SourceTypeFilter }[] = [
   { label: "الكل", value: "all" },
@@ -81,6 +87,13 @@ export const SourcesScreen = ({ navigation }: Props) => {
   const isEmpty = collections.length === 0 && sources.length === 0;
   const hasFilters = Boolean(search.trim()) || sourceType !== "all" || status !== "all";
   const resultCount = sourcesQuery.data?.count ?? sources.length;
+  const insets = useSafeAreaInsets();
+  const showResults = !isLoading && !hasError && (!isEmpty || hasFilters);
+  const rows: LibraryRow[] = showResults ? [
+    ...collections.map((value): LibraryRow => ({ kind: "collection", value })),
+    { kind: "sources-header" },
+    ...sources.map((value): LibraryRow => ({ kind: "source", value })),
+  ] : [];
 
   const resetFilters = () => {
     setSearch("");
@@ -92,7 +105,13 @@ export const SourcesScreen = ({ navigation }: Props) => {
   return (
     <AppShell
       backgroundColor="surface.background"
-      contentContainerStyle={{ gap: spacing["2xl"] }}
+    >
+      <FlatList
+      testID="sources-list"
+      data={rows}
+      keyExtractor={(row) => row.kind === "sources-header" ? row.kind : `${row.kind}-${row.value.id}`}
+      contentContainerStyle={{ flexGrow: 1, gap: spacing.md, paddingBottom: spacing["2xl"] + insets.bottom }}
+      keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl
           onRefresh={() => {
@@ -102,8 +121,7 @@ export const SourcesScreen = ({ navigation }: Props) => {
           refreshing={collectionsQuery.isRefetching || sourcesQuery.isRefetching}
         />
       }
-      scroll
-    >
+      ListHeaderComponent={<View style={{ gap: spacing["2xl"] }}>
       <CollectionHero />
 
       <LibraryQuickActions
@@ -125,20 +143,20 @@ export const SourcesScreen = ({ navigation }: Props) => {
             void collectionsQuery.refetch();
             void sourcesQuery.refetch();
           }}
-          title="تعذر تحميل المكتبة"
+          title={ui("تعذر تحميل المكتبة")}
         />
       ) : isEmpty && !hasFilters ? (
         <AppEmptyState
-          actionLabel="إنشاء مجلد"
-          description="أنشئ مجلدًا باسم المادة أو المحاضرة، ثم ارفع ملفاتك داخله."
+          actionLabel={ui("إنشاء مجلد")}
+          description={ui("أنشئ مجلدًا باسم المادة أو المحاضرة، ثم ارفع ملفاتك داخله.")}
           imageSource={assets.empty.noResults}
           onAction={() => navigation.navigate("CollectionCreate")}
           onSecondaryAction={() => navigation.navigate("SourceUpload")}
-          secondaryActionLabel="رفع مصدر بدون مجلد"
-          title="ابدأ بتنظيم مصادر دراستك"
+          secondaryActionLabel={ui("رفع مصدر بدون مجلد")}
+          title={ui("ابدأ بتنظيم مصادر دراستك")}
         />
-      ) : (
-        <>
+      ) : null}
+      {showResults ? (
           <View style={{ gap: spacing.md }}>
             <BaraqSectionHeader
               action={
@@ -146,34 +164,35 @@ export const SourcesScreen = ({ navigation }: Props) => {
                   leftIcon={<AppIcon color="brand.primary" name="add-circle-outline" size={16} />}
                   onPress={() => navigation.navigate("CollectionCreate")}
                   size="sm"
-                  title="إنشاء مجلد"
+                  title={ui("إنشاء مجلد")}
                   variant="ghost"
                 />
               }
               showThread={false}
-              title="مجلداتي"
+              title={ui("مجلداتي")}
             />
 
             {collections.length === 0 ? (
               <AppEmptyState
                 compact
-                actionLabel="إنشاء مجلد"
-                description="المجلدات تجعل ملفات كل مادة أو مشروع في مكان واحد."
+                actionLabel={ui("إنشاء مجلد")}
+                description={ui("المجلدات تجعل ملفات كل مادة أو مشروع في مكان واحد.")}
                 onAction={() => navigation.navigate("CollectionCreate")}
-                title="لا توجد مجلدات بعد"
+                title={ui("لا توجد مجلدات بعد")}
               />
-            ) : (
-              collections.map((collection, index) => (
-                <FadeInView delay={index * 60} key={collection.id}>
-                  <CollectionCard
-                    collection={collection}
-                    onPress={() => navigation.navigate("CollectionDetails", { collectionId: collection.id })}
-                  />
-                </FadeInView>
-              ))
-            )}
+            ) : null}
           </View>
-
+      ) : null}
+      </View>}
+      renderItem={({ item, index }) => item.kind === "collection" ? (
+        <FadeInView delay={Math.min(index, 6) * 60}>
+          <CollectionCard collection={item.value} onPress={() => navigation.navigate("CollectionDetails", { collectionId: item.value.id })} />
+        </FadeInView>
+      ) : item.kind === "source" ? (
+        <FadeInView delay={Math.min(index, 6) * 60}>
+          <SourceCard source={item.value} onPress={() => navigation.navigate("SourceDetails", { sourceId: item.value.id })} />
+        </FadeInView>
+      ) : (
           <View style={{ gap: spacing.md }}>
             <BaraqSectionHeader
               action={
@@ -181,28 +200,28 @@ export const SourcesScreen = ({ navigation }: Props) => {
                   leftIcon={<AppIcon color="brand.primary" name="cloud-upload-outline" size={16} />}
                   onPress={() => navigation.navigate("SourceUpload")}
                   size="sm"
-                  title="رفع مصدر"
+                  title={ui("رفع مصدر")}
                   variant="ghost"
                 />
               }
               showThread={false}
-              title="المصادر"
+              title={ui("المصادر")}
             />
 
             <AppTextInput
-              accessibilityLabel="البحث في المصادر"
+              accessibilityLabel={ui("البحث في المصادر")}
               onChangeText={setSearch}
-              placeholder="ابحث باسم المصدر أو محتواه"
+              placeholder={ui("ابحث باسم المصدر أو محتواه")}
               value={search}
             />
 
             <View style={{ gap: spacing.xs }}>
-              <AppText color="text.secondary" variant="caption">نوع المصدر</AppText>
+              <AppText color="text.secondary" variant="caption">{ui("نوع المصدر")}</AppText>
               <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
                 {sourceTypeFilters.map((filter) => (
                   <AppChip
                     key={filter.value}
-                    label={filter.label}
+                    label={ui(filter.label)}
                     onPress={() => setSourceType(filter.value)}
                     selected={sourceType === filter.value}
                   />
@@ -211,12 +230,12 @@ export const SourcesScreen = ({ navigation }: Props) => {
             </View>
 
             <View style={{ gap: spacing.xs }}>
-              <AppText color="text.secondary" variant="caption">حالة المعالجة</AppText>
+              <AppText color="text.secondary" variant="caption">{ui("حالة المعالجة")}</AppText>
               <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
                 {sourceStatusFilters.map((filter) => (
                   <AppChip
                     key={filter.value}
-                    label={filter.label}
+                    label={ui(filter.label)}
                     onPress={() => setStatus(filter.value)}
                     selected={status === filter.value}
                   />
@@ -224,53 +243,41 @@ export const SourcesScreen = ({ navigation }: Props) => {
               </View>
             </View>
 
-            {sourcesQuery.isFetching && !sourcesQuery.isLoading ? <AppLoading label="جارٍ تحديث المصادر..." /> : null}
+            {sourcesQuery.isFetching && !sourcesQuery.isLoading ? <AppLoading label={ui("جارٍ تحديث المصادر...")} /> : null}
 
             {sources.length === 0 ? (
               <AppEmptyState
                 compact
-                actionLabel={hasFilters ? "مسح عوامل التصفية" : "رفع مصدر"}
-                description={hasFilters ? "لم نجد مصدرًا يطابق بحثك أو عوامل التصفية." : "ارفع مصدرًا لبدء استخدام الشخصيات الذكية."}
+                actionLabel={hasFilters ? ui("مسح عوامل التصفية") : ui("رفع مصدر")}
+                description={hasFilters ? ui("لم نجد مصدرًا يطابق بحثك أو عوامل التصفية.") : ui("ارفع مصدرًا لبدء استخدام الشخصيات الذكية.")}
                 onAction={hasFilters ? resetFilters : () => navigation.navigate("SourceUpload")}
-                title={hasFilters ? "لا توجد نتائج" : "لا توجد مصادر بعد"}
+                title={hasFilters ? ui("لا توجد نتائج") : ui("لا توجد مصادر بعد")}
               />
-            ) : (
-              sources.map((source, index) => (
-                <FadeInView delay={index * 60} key={source.id}>
-                  <SourceCard
-                    onPress={() => navigation.navigate("SourceDetails", { sourceId: source.id })}
-                    source={source}
-                  />
-                </FadeInView>
-              ))
-            )}
-
-            {resultCount > 10 ? (
+            ) : null}
+          </View>
+      )}
+      ListFooterComponent={showResults && resultCount > 10 ? (
               <View style={{ alignItems: "center", gap: spacing.sm }}>
-                <AppText color="text.secondary" variant="caption">
-                  صفحة {page} · {resultCount} مصدرًا
-                </AppText>
+                <AppText color="text.secondary" variant="caption">{ui("صفحة")}{" "}{page} · {resultCount}{" "}{ui("مصدرًا")}</AppText>
                 <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm }}>
                   <AppButton
                     disabled={!sourcesQuery.data?.previous || sourcesQuery.isFetching}
                     onPress={() => setPage((current) => Math.max(1, current - 1))}
                     size="sm"
-                    title="السابق"
+                    title={ui("السابق")}
                     variant="secondary"
                   />
                   <AppButton
                     disabled={!sourcesQuery.data?.next || sourcesQuery.isFetching}
                     onPress={() => setPage((current) => current + 1)}
                     size="sm"
-                    title="التالي"
+                    title={ui("التالي")}
                     variant="secondary"
                   />
                 </View>
               </View>
-            ) : null}
-          </View>
-        </>
-      )}
+      ) : null}
+      />
     </AppShell>
   );
 };

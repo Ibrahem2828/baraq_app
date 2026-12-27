@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -23,7 +24,7 @@ export const SourceUseScreen = ({ navigation, route }: Props) => {
   if (sourceQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جارٍ تحميل المصدر..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جارٍ تحميل المصدر...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -32,10 +33,10 @@ export const SourceUseScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={"تعذر تحميل هذا المصدر."}
+          description={ui("تعذر تحميل هذا المصدر.")}
           imageSource={assets.empty.apiError}
           onAction={() => sourceId ? void sourceQuery.refetch() : navigation.goBack()}
-          title="تعذر تحميل المصدر"
+          title={ui("تعذر تحميل المصدر")}
         />
       </AppShell>
     );
@@ -45,9 +46,7 @@ export const SourceUseScreen = ({ navigation, route }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <AppText variant="h2" weight="bold">
-            استخدم المصدر مع شخصية
-          </AppText>
+          <AppText variant="h2" weight="bold">{ui("استخدم المصدر مع شخصية")}</AppText>
           <AppText color="text.secondary" variant="body">
             {plain(source.title, 255)}
           </AppText>
@@ -57,13 +56,13 @@ export const SourceUseScreen = ({ navigation, route }: Props) => {
           </View>
         </AppCard>
 
-        {capabilitiesQuery.isLoading ? <AppLoading label="جارٍ جلب قدرات المصدر..." /> : null}
+        {capabilitiesQuery.isLoading ? <AppLoading label={ui("جارٍ جلب قدرات المصدر...")} /> : null}
         {capabilitiesQuery.isError ? (
           <AppErrorState
             compact
-            description="أعد الاتصال ثم حاول مجددًا."
+            description={ui("أعد الاتصال ثم حاول مجددًا.")}
             onAction={() => void capabilitiesQuery.refetch()}
-            title="تعذر جلب القدرات"
+            title={ui("تعذر جلب القدرات")}
           />
         ) : null}
 

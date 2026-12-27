@@ -22,6 +22,13 @@ module.exports = defineConfig([
             "CallExpression[callee.property.name=/^(navigate|replace|push)$/][arguments.0.value=/^(Home|Plans|Quizzes|Library|Account)$/]",
           message: "Use navigateToTab(navigation, tab) from src/navigation/navigateToTab.ts to reach a main tab.",
         },
+        {
+          // Gated routes are not mounted when their feature flag is off; the guarded helpers make
+          // that a typed no-op instead of a navigation to a missing screen.
+          selector:
+            "CallExpression[callee.property.name=/^(navigate|replace|push)$/][arguments.0.value=/^(QuizList|QuizCreate|QuizDetails|QuizSolve|QuizResult|Recommendations|RecommendationDetails|Sada|Transcriptions|TranscriptionDetails|JoinOrganization|FirstLecture|Rasheed|Fahes|Kholasa|Summaries|SummaryDetails)$/]",
+          message: "Use navigateTo/replaceTo from src/navigation/guardedNavigation.ts for gated routes.",
+        },
       ],
     },
   },

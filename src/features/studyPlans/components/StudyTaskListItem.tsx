@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -98,9 +99,7 @@ export const StudyTaskListItem = ({
       </View>
 
       {showPhaseSevenHint ? (
-        <AppText color="text.muted" variant="caption">
-          سيتم تفعيل إدارة المهام في المرحلة القادمة.
-        </AppText>
+        <AppText color="text.muted" variant="caption">{ui("سيتم تفعيل إدارة المهام في المرحلة القادمة.")}</AppText>
       ) : null}
 
       {actions}

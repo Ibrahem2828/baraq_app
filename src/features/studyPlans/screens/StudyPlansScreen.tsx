@@ -1,5 +1,7 @@
+import { ui } from "../../../config/language";
 import React, { useMemo, useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { FlatList, RefreshControl, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { assets } from "../../../assets/assets";
@@ -24,6 +26,7 @@ import { spacing } from "../../../theme";
 import { useStudyPlansQuery, useTodayPlanQuery } from "../api/studyPlansQueries";
 import { StudyPlanCard } from "../components";
 import type { StudyPlanStatus } from "../types";
+import { CompanionHeading } from "../../characters/components/CompanionRail";
 import { describeToday } from "../utils/todaySummary";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
@@ -57,23 +60,27 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
   const today = todayQuery.data?.summary;
   const plans = studyPlansQuery.data?.results ?? [];
   const hasFilters = Boolean(search.trim()) || status !== "all";
+  const insets = useSafeAreaInsets();
 
   return (
     <AppShell
       backgroundColor="surface.background"
-      refreshControl={
-        <RefreshControl onRefresh={() => void studyPlansQuery.refetch()} refreshing={studyPlansQuery.isRefetching} />
-      }
-      scroll
     >
-      <View style={{ gap: spacing["2xl"] }}>
-        {/* Today comes first: it is what the student acts on; the list is below. */}
+      <FlatList
+        testID="study-plans-list"
+        data={studyPlansQuery.isLoading || studyPlansQuery.isError ? [] : plans}
+        keyExtractor={(plan) => String(plan.id)}
+        contentContainerStyle={{ flexGrow: 1, gap: spacing.md, paddingBottom: spacing["2xl"] + insets.bottom }}
+        refreshControl={<RefreshControl onRefresh={() => void studyPlansQuery.refetch()} refreshing={studyPlansQuery.isRefetching} />}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={<View style={{ gap: spacing["2xl"], marginBottom: spacing.md }}>
+        <CompanionHeading character="khota" title={ui("خطط خُطى")} />
         <AppCard style={{ gap: spacing.sm }} variant="elevated">
           <AppListRow
             description={describeToday(today)}
             icon="today-outline"
             iconColor="brand.primary"
-            label="اليوم"
+            label={ui("اليوم")}
             onPress={() => navigation.navigate("TodayTasks")}
           />
           {today && today.total_tasks > 0 ? (
@@ -86,14 +93,14 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
             leftIcon={<AppIcon color="text.primary" name="calendar-outline" size={18} />}
             onPress={() => navigation.navigate("WeekPlan")}
             style={{ flex: 1 }}
-            title="الأسبوع"
+            title={ui("الأسبوع")}
             variant="secondary"
           />
           <AppButton
             leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
             onPress={() => navigation.navigate("AITaskForm", { character: "khota" })}
             style={{ flex: 1 }}
-            title="خطة جديدة"
+            title={ui("خطة جديدة")}
           />
         </View>
 
@@ -101,7 +108,7 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
           <AppTextInput
             leftElement={<AppIcon color="text.muted" name="search-outline" size={18} />}
             onChangeText={setSearch}
-            placeholder="ابحث بعنوان الخطة أو المادة"
+            placeholder={ui("ابحث بعنوان الخطة أو المادة")}
             value={search}
           />
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -109,7 +116,7 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
               {statusFilters.map((filter) => (
                 <AppChip
                   key={filter.value}
-                  label={filter.label}
+                  label={ui(filter.label)}
                   onPress={() => setStatus(filter.value)}
                   selected={status === filter.value}
                 />
@@ -118,43 +125,43 @@ export const StudyPlansScreen = ({ navigation }: Props) => {
           </ScrollView>
         </View>
 
-        {studyPlansQuery.isLoading ? (
-          <AppLoading label="جاري تحميل الخطط..." size="large" />
+        {plans.length > 0 && !studyPlansQuery.isLoading && !studyPlansQuery.isError ? (
+          <BaraqSectionHeader description={`${plans.length} ${ui("خطة")}`} showThread={false} title={ui("خططي")} />
+        ) : null}
+      </View>}
+      ListEmptyComponent={studyPlansQuery.isLoading ? (
+          <AppLoading label={ui("جاري تحميل الخطط...")} size="large" />
         ) : studyPlansQuery.isError ? (
           <AppErrorState
             description={studyPlansQuery.error.message}
             imageSource={assets.empty.apiError}
             onAction={() => void studyPlansQuery.refetch()}
-            title="فشل تحميل الخطط"
+            title={ui("فشل تحميل الخطط")}
           />
-        ) : plans.length === 0 ? (
+        ) : (
           <AppEmptyState
-            actionLabel={hasFilters ? undefined : "إنشاء خطة"}
+            actionLabel={hasFilters ? undefined : ui("إنشاء خطة")}
             description={
               hasFilters
-                ? "جرّب تعديل حالة الفلترة الحالية أو مسح البحث."
-                : "ابدأ بخطة خفيفة لمادة واحدة، ثم وسّعها لاحقًا."
+                ? ui("جرّب تعديل حالة الفلترة الحالية أو مسح البحث.")
+                : ui("ابدأ بخطة خفيفة لمادة واحدة، ثم وسّعها لاحقًا.")
             }
             imageSource={hasFilters ? assets.empty.noResults : assets.empty.studyPlans}
             onAction={hasFilters ? undefined : () => navigation.navigate("AITaskForm", { character: "khota" })}
-            secondaryActionLabel={hasFilters ? "مسح البحث" : undefined}
+            secondaryActionLabel={hasFilters ? ui("مسح البحث") : undefined}
             onSecondaryAction={hasFilters ? () => setSearch("") : undefined}
-            title={hasFilters ? "لا توجد نتائج مطابقة" : "لا توجد خطط دراسية بعد"}
+            title={hasFilters ? ui("لا توجد نتائج مطابقة") : ui("لا توجد خطط دراسية بعد")}
           />
-        ) : (
-          <View style={{ gap: spacing.md }}>
-            <BaraqSectionHeader description={`${plans.length} خطة`} showThread={false} title="خططي" />
-            {plans.map((plan, index) => (
-              <FadeInView delay={index * 60} key={plan.id}>
+        )}
+      renderItem={({ item: plan, index }) => (
+              <FadeInView delay={Math.min(index, 6) * 60}>
                 <StudyPlanCard
                   onPress={() => navigation.navigate("StudyPlanDetails", { planId: plan.id })}
                   plan={plan}
                 />
               </FadeInView>
-            ))}
-          </View>
-        )}
-      </View>
+      )}
+      />
     </AppShell>
   );
 };

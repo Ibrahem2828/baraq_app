@@ -6,6 +6,11 @@ import { QuizCreateScreen } from "../QuizCreateScreen";
 const mockCreate = jest.fn();
 const mockEnsure = jest.fn();
 
+// The create flow belongs to Fahes; its gated routes are only registered when that flag is on.
+jest.mock("../../../../config/featureFlags", () => ({
+  featureFlags: { fahes: true, rasheed: false, kholasa: true, sada: false, firstLecture: false, organizations: false },
+  isCharacterAvailable: (key: string) => key === "fahes" || key === "kholasa" || key === "khota",
+}));
 jest.mock("../../../../components/layout", () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -25,7 +30,7 @@ jest.mock("../../../projects/api/projectsQueries", () => ({
 }));
 jest.mock("../../../subjects/api/subjectsQueries", () => ({
   useUserSubjectsQuery: () => ({
-    data: { results: [{ subject: { id: 4, name: "الفيزياء", grade_level: "" } }] },
+    data: { results: [{ id: 40, subject: { id: 4, name: "الفيزياء", grade_level: "" } }] },
     isLoading: false,
     isError: false,
     refetch: jest.fn(),

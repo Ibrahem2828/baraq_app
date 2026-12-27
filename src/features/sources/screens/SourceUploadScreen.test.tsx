@@ -60,3 +60,5 @@ test("interrupted upload cannot navigate or silently submit again", async () => 
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("CollectionDetails", { collectionId: 3 }));
   expect(mockUpload).toHaveBeenCalledTimes(2);
 });
+
+jest.mock("../../subscriptions/api/subscriptionsQueries", () => ({ useMySubscriptionQuery: () => ({}) }));

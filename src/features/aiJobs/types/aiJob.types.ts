@@ -21,6 +21,10 @@ export type AIJobStatus =
   | "canceled";
 
 export type AIJob = {
+  project?: string | null;
+  prompt?: string;
+  answer?: string;
+  source_pages?: number[];
   public_id: string;
   character: AIJobCharacter;
   task_type: AIJobTaskType;
@@ -48,6 +52,7 @@ export type AIJob = {
 
 export type AIJobListItem = Pick<
   AIJob,
+  | "project" | "prompt" | "answer" | "source_pages"
   | "public_id"
   | "character"
   | "task_type"
@@ -86,15 +91,42 @@ export type AIJobCapabilities = {
   phase_two: AIJobCharacter[];
 };
 
+/** Stored feedback_type choices shared by the backend model, the AI service issue enum and both clients. */
+export type AIFeedbackType =
+  | "general"
+  | "incorrect"
+  | "not_grounded"
+  | "unclear"
+  | "too_easy"
+  | "too_hard"
+  | "too_long"
+  | "too_short"
+  | "other";
+
+/** A specific problem code a rating can carry (reason_codes entries). */
+export type AIFeedbackReason = Exclude<AIFeedbackType, "general">;
+
 export type SubmitAIJobFeedbackPayload = {
   rating: 1 | 2 | 3 | 4 | 5;
   is_helpful?: boolean | null;
-  feedback_type?: "general" | "incorrect" | "not_grounded" | "unclear" | "too_easy" | "too_hard" | "too_long" | "too_short" | "other";
+  feedback_type?: AIFeedbackType;
   reason_codes?: string[];
   comment?: string;
   corrected_output?: Record<string, unknown>;
   training_consent?: boolean;
   consent_version?: string;
+};
+
+/** The caller's own rating for one AI job, as returned by POST/GET /ai/jobs/{public_id}/feedback/. */
+export type AIJobFeedbackRecord = {
+  id: number;
+  rating: 1 | 2 | 3 | 4 | 5;
+  is_helpful: boolean | null;
+  feedback_type: AIFeedbackType;
+  reason_codes: string[];
+  comment: string;
+  created_at: string;
+  updated_at: string;
 };
 
 export const isTerminalAIJobStatus = (status: AIJobStatus): boolean =>

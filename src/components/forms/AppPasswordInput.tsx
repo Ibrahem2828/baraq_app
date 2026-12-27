@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React, { useState } from "react";
 import { Pressable } from "react-native";
 
@@ -19,7 +20,7 @@ export const AppPasswordInput = (props: AppPasswordInputProps) => {
       rightElement={
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={isVisible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          accessibilityLabel={isVisible ? ui("إخفاء كلمة المرور") : ui("إظهار كلمة المرور")}
           hitSlop={8}
           onPress={() => setIsVisible((current) => !current)}
           style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}

@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -11,12 +12,10 @@ type Props = {
 
 export const LibraryQuickActions = ({ onCreateCollection, onUploadSource }: Props) => (
   <AppCard style={{ gap: spacing.md }} variant="default">
-    <AppText variant="title" weight="bold">
-      الخطوة التالية
-    </AppText>
+    <AppText variant="title" weight="bold">{ui("الخطوة التالية")}</AppText>
     <View style={{ gap: spacing.sm }}>
-      <AppButton fullWidth onPress={onCreateCollection} title="إنشاء مجلد" />
-      <AppButton fullWidth onPress={onUploadSource} title="رفع مصدر" variant="secondary" />
+      <AppButton fullWidth onPress={onCreateCollection} title={ui("إنشاء مجلد")} />
+      <AppButton fullWidth onPress={onUploadSource} title={ui("رفع مصدر")} variant="secondary" />
     </View>
   </AppCard>
 );

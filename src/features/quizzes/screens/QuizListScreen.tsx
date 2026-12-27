@@ -1,3 +1,5 @@
+import { ui , uiFormat } from "../../../config/language";
+import { CompanionHeading } from "../../characters/components/CompanionRail";
 import React, { useState } from "react";
 import { RefreshControl, View } from "react-native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -17,10 +19,9 @@ import {
 import type { AppIconName } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
-import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useQuizzesQuery } from "../api/quizzesQueries";
 import { QuizCard } from "../components";
 import type { QuizType } from "../types";
@@ -37,7 +38,6 @@ const quizTypeFilters: { label: string; value: QuizTypeFilter; icon: AppIconName
 ];
 
 export const QuizListScreen = ({ navigation }: Props) => {
-  const { colors } = useAppTheme();
   const [quizType, setQuizType] = useState<QuizTypeFilter>("all");
 
   const quizzesQuery = useQuizzesQuery({
@@ -57,27 +57,17 @@ export const QuizListScreen = ({ navigation }: Props) => {
       scroll
     >
       <View style={{ gap: spacing["2xl"] }}>
-        <CharacterHeroCard
-          accentColor={colors.characters.fahes}
-          description="أنشئ اختبارًا جديدًا أو ابدأ من اختباراتك السابقة عبر فاحص."
-          imageSource={assets.characters.fahes.quiz}
-          name="فاحص"
-          role="الاختبارات والمراجعة"
-          statusLabel="متاح"
-          title="اختباراتك"
-        />
+        <CompanionHeading character="fahes" title={ui("اختبارات فاحص")} />
 
         <AppButton
           fullWidth
           leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
-          onPress={() => navigation.navigate("AITaskForm", { character: "fahes" })}
-          title="إنشاء اختبار"
+          onPress={() => navigateTo(navigation, "AITaskForm", { character: "fahes" })}
+          title={ui("إنشاء اختبار")}
         />
 
         <View style={{ gap: spacing.sm }}>
-          <AppText variant="title" weight="bold">
-            نوع الاختبار
-          </AppText>
+          <AppText variant="title" weight="bold">{ui("نوع الاختبار")}</AppText>
           <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
             {quizTypeFilters.map((filter) => (
               <AppChip
@@ -98,33 +88,33 @@ export const QuizListScreen = ({ navigation }: Props) => {
         </View>
 
         {quizzesQuery.isLoading ? (
-          <AppLoading label="جاري تحميل الاختبارات..." size="large" />
+          <AppLoading label={ui("جاري تحميل الاختبارات...")} size="large" />
         ) : quizzesQuery.isError ? (
           <AppErrorState
             description={quizzesQuery.error.message}
             imageSource={assets.empty.apiError}
             onAction={() => void quizzesQuery.refetch()}
-            title="فشل تحميل الاختبارات"
+            title={ui("فشل تحميل الاختبارات")}
           />
         ) : quizzes.length === 0 ? (
           <AppEmptyState
-            actionLabel="إنشاء اختبار"
-            description="ابدأ باختبار بسيط لمادة واحدة ثم جرّب الحل والنتيجة."
+            actionLabel={ui("إنشاء اختبار")}
+            description={ui("ابدأ باختبار بسيط لمادة واحدة ثم جرّب الحل والنتيجة.")}
             imageSource={assets.empty.quizzes}
-            onAction={() => navigation.navigate("AITaskForm", { character: "fahes" })}
-            title="لا توجد اختبارات بعد"
+            onAction={() => navigateTo(navigation, "AITaskForm", { character: "fahes" })}
+            title={ui("لا توجد اختبارات بعد")}
           />
         ) : (
           <View style={{ gap: spacing.md }}>
             <BaraqSectionHeader
-              description={`${quizzes.length} اختبار متاح`}
+              description={uiFormat("{0} اختبار متاح", quizzes.length)}
               showThread={false}
-              title="اختباراتي"
+              title={ui("اختباراتي")}
             />
             {quizzes.map((quiz, index) => (
               <FadeInView delay={index * 60} fromY={12} key={quiz.id}>
                 <QuizCard
-                  onPress={() => navigation.navigate("QuizDetails", { quizId: quiz.id })}
+                  onPress={() => navigateTo(navigation, "QuizDetails", { quizId: quiz.id })}
                   quiz={quiz}
                 />
               </FadeInView>

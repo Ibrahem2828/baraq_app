@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React from "react";
 import {
   KeyboardTypeOptions,
@@ -110,7 +111,7 @@ export const AppTextInput = ({
             revealField((callback) => fieldRef.current?.measureInWindow(callback));
             onFocus?.(event);
           }}
-          accessibilityHint={error ?? rest.accessibilityHint}
+          accessibilityHint={error ? ui(error) : rest.accessibilityHint}
           placeholder={placeholder}
           placeholderTextColor={colors.text.disabled}
           secureTextEntry={secureTextEntry}

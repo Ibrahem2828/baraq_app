@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import { SaveOffline, useRemoveDeniedCopy } from "../../studyPlans/local/OfflineShelf";
 import React, { useState } from "react";
 import { Alert, ScrollView, Share, View } from "react-native";
@@ -17,14 +18,16 @@ import {
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
-import { useQuery } from "@tanstack/react-query";
 import { getSessionGeneration } from "../../../services/auth/sessionCleanup";
 import { useAuthStore } from "../../../store/authStore";
-import { getAIJob, listAIJobs } from "../../aiJobs/api/aiJobsApi";
-import { linkedResult, positive, studyContent, uuid } from "../../conversation/content";
+import { AIJobFeedback } from "../../aiJobs/components";
+import { useResultJob } from "../../aiJobs/hooks/useResultJobId";
+import { positive, studyContent } from "../../conversation/content";
 import { useSourceCollectionSourcesQuery } from "../../sources/api/sourceCollectionsQueries";
 import { getCollectionSources } from "../../sources/utils/sourceFormatters";
+import { StudyAidNotice } from "../../studyAid/components/StudyAidNotice";
 import { StudyDeck } from "../StudyDeck";
 import { useSummaryQuery } from "../api/summariesQueries";
 
@@ -39,21 +42,12 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
   const valid = !!user && !!positive(summaryId) && query.isSuccess && positive(query.data?.id) === summaryId;
   const members = useSourceCollectionSourcesQuery(valid ? positive(query.data?.collection) : undefined);
   // The Summary resource can omit flashcards. Read a verified completed job, never create one.
-  const result = useQuery({
-    queryKey: ["summaries", "cards", user, generation, summaryId, jobId],
+  const result = useResultJob({
+    character: "kholasa",
+    resultType: "summary",
+    resultId: summaryId,
+    jobId,
     enabled: valid,
-    retry: false,
-    queryFn: async () => {
-      let id = jobId;
-      if (!id) {
-        const rows = await listAIJobs({ page: "1", page_size: "20", ordering: "-created_at" });
-        id = Array.isArray(rows) ? rows.find(job => linkedResult(job, summaryId))?.public_id : undefined;
-      }
-      if (!uuid(id) || generation !== getSessionGeneration()) return null;
-      const job = await getAIJob(id);
-      if (generation !== getSessionGeneration() || !linkedResult(job, summaryId) || job.public_id !== id) return null;
-      return { id, payload: job.result_payload };
-    },
   });
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -81,10 +75,10 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description="تعذّر التحقق من هذا الملخّص."
+          description={ui("تعذّر التحقق من هذا الملخّص.")}
           imageSource={assets.empty.apiError}
           onAction={() => user && positive(summaryId) ? void query.refetch() : navigation.goBack()}
-          title="تعذر تحميل الملخص"
+          title={ui("تعذر تحميل الملخص")}
         />
       </AppShell>
     );
@@ -109,64 +103,73 @@ export const SummaryDetailsScreen = ({ navigation, route }: Props) => {
     } },
   ]);
   const plan = () => {
-    if (source) navigation.navigate("SourceUse", { sourceId: source, assistant: "khota", summaryId });
-    else if (collection) navigation.navigate("CollectionUse", { collectionId: collection, assistant: "khota", summaryId });
-    else navigation.navigate("Khota");
+    if (source) navigateTo(navigation, "SourceUse", { sourceId: source, assistant: "khota", summaryId });
+    else if (collection) navigateTo(navigation, "CollectionUse", { collectionId: collection, assistant: "khota", summaryId });
+    else navigateTo(navigation, "Khota");
   };
   const link = (id: number, page?: number) => <AppButton variant="ghost" size="sm"
-    title={page ? "عرض المصدر · ص " + page : "عرض المصدر"}
-    onPress={() => navigation.navigate("SourceDetails", { sourceId: id })} />;
+    title={page ? "عرض المصدر · ص " + page : ui("عرض المصدر")}
+    onPress={() => navigateTo(navigation, "SourceDetails", { sourceId: id })} />;
   return (
     <AppShell backgroundColor="surface.background">
       <ScrollView contentContainerStyle={{ gap: spacing.lg }}>
         <AppText variant="h2" weight="bold">{title}</AppText>
+        <StudyAidNotice />
         {source ? link(source) : null}
-        {collection ? <AppButton title="عرض المجلد" variant="ghost"
-          onPress={() => navigation.navigate("CollectionDetails", { collectionId: collection })} /> : null}
+        {collection ? <AppButton title={ui("عرض المجلد")} variant="ghost"
+          onPress={() => navigateTo(navigation, "CollectionDetails", { collectionId: collection })} /> : null}
         {score !== null ? <AppProgressBar label={"جودة الملخّص · " + score + "%"} progress={score / 100} tone="blue" /> : null}
         <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <BaraqSectionHeader showThread={false} title="الملخّص الدراسي" />
-          <AppText selectable>{body || "لا يوجد نص ملخّص محفوظ."}</AppText>
+          <BaraqSectionHeader showThread={false} title={ui("الملخّص الدراسي")} />
+          <AppText selectable>{body || ui("لا يوجد نص ملخّص محفوظ.")}</AppText>
           {body ? <>
-            <AppButton title="نسخ" variant="secondary" onPress={() => void copy()} />
-            <AppButton title="مشاركة" variant="ghost" onPress={share} />
+            <AppButton title={ui("نسخ")} variant="secondary" onPress={() => void copy()} />
+            <AppButton title={ui("مشاركة")} variant="ghost" onPress={share} />
           </> : null}
           {notice ? <AppText accessibilityLiveRegion="polite">{notice}</AppText> : null}
         </AppCard>
         {points.length ? <AppCard style={{ gap: spacing.md }}>
-          <BaraqSectionHeader showThread={false} title="النقاط الأساسية" />
+          <BaraqSectionHeader showThread={false} title={ui("النقاط الأساسية")} />
           {points.map((point, i) => <View key={i} style={{ gap: spacing.xs }}>
             <AppText selectable>{point.text}</AppText>
             {point.linked ? link(point.linked, point.page) : null}
           </View>)}
         </AppCard> : null}
         {references.length ? <AppCard style={{ gap: spacing.md }}>
-          <BaraqSectionHeader showThread={false} title="مراجع الملخّص" />
+          <BaraqSectionHeader showThread={false} title={ui("مراجع الملخّص")} />
           {references.map((ref, i) => <View key={i}>
             <AppText>{ref.label}{ref.page ? " · ص " + ref.page : ""}</AppText>
             {ref.linked ? link(ref.linked) : null}
           </View>)}
         </AppCard> : null}
         {terms.length ? <AppCard style={{ gap: spacing.md }}>
-          <BaraqSectionHeader showThread={false} title="المصطلحات المهمة" />
+          <BaraqSectionHeader showThread={false} title={ui("المصطلحات المهمة")} />
           {terms.map((term, i) => <View key={i}>
             <AppText weight="bold" selectable>{term.label}</AppText>
             {term.detail ? <AppText selectable>{term.detail}</AppText> : null}
           </View>)}
         </AppCard> : null}
-        {result.isLoading ? <AppText>جارٍ جلب البطاقات المحفوظة…</AppText> :
+        {result.isLoading ? <AppText>{ui("جارٍ جلب البطاقات المحفوظة…")}</AppText> :
           <StudyDeck key={[user, generation, summaryId, rescue].join("/")} summaryId={summaryId}
             cards={cards} jobId={result.data?.id} rescue={rescue} />}
         {cards.length ? <SaveOffline data={{ kind: "cards", id: summaryId, title,
           cards: cards.map(({ front, back }) => ({ front, back })) }} /> : null}
-        {result.isError ? <AppButton title="إعادة تحميل البطاقات" onPress={() => void result.refetch()} /> : null}
-        {!jobId && result.isSuccess && !result.data ? <AppText>للبطاقات الأقدم، افتح النتيجة من سجلّ خلاصة.</AppText> : null}
+        {result.isError ? <AppButton title={ui("إعادة تحميل البطاقات")} onPress={() => void result.refetch()} /> : null}
+        {!jobId && result.isSuccess && !result.data ? <AppText>{ui("للبطاقات الأقدم، افتح النتيجة من سجلّ خلاصة.")}</AppText> : null}
         {questions.length ? <AppCard style={{ gap: spacing.sm }}>
-          <BaraqSectionHeader showThread={false} title="أسئلة للمراجعة الذاتية" />
+          <BaraqSectionHeader showThread={false} title={ui("أسئلة للمراجعة الذاتية")} />
           {questions.map((question, i) => <AppText key={i} selectable>{question}</AppText>)}
         </AppCard> : null}
+        {/* Rating sits where the student finishes reading, and only for a verified completed job. */}
+        {result.data?.id ? (
+          <AIJobFeedback
+            key={[user, generation, summaryId, result.data.id].join("/")}
+            kind="summary"
+            publicId={result.data.id}
+          />
+        ) : null}
         <AppButton leftIcon={<AppIcon name="calendar-outline" size={18} color="text.inverse" />}
-          title="متابعة الدراسة مع خُطى" onPress={plan} />
+          title={ui("متابعة الدراسة مع خُطى")} onPress={plan} />
       </ScrollView>
     </AppShell>
   );

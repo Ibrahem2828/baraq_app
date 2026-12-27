@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -18,12 +19,9 @@ export const TodaySummaryCard = ({ summary }: TodaySummaryCardProps) => {
   return (
     <AppCard style={{ gap: spacing.lg }} variant="elevated">
       <View style={{ gap: spacing.xs }}>
-        <AppText variant="title" weight="bold">
-          خطة اليوم
-        </AppText>
+        <AppText variant="title" weight="bold">{ui("خطة اليوم")}</AppText>
         <AppText color="text.secondary" variant="bodySmall">
-          {formatMinutes(summary.total_estimated_minutes)} دراسة مخططة اليوم
-        </AppText>
+          {formatMinutes(summary.total_estimated_minutes)}{" "}{ui("دراسة مخططة اليوم")}</AppText>
       </View>
 
       <AppProgressBar progress={progress} tone="green" />
@@ -42,9 +40,7 @@ export const TodaySummaryCard = ({ summary }: TodaySummaryCardProps) => {
               {summary.total_tasks}
             </AppText>
           </View>
-          <AppText color="text.secondary" variant="caption">
-            كل المهام
-          </AppText>
+          <AppText color="text.secondary" variant="caption">{ui("كل المهام")}</AppText>
         </View>
         <View style={{ minWidth: 84, gap: spacing.xs }}>
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
@@ -53,9 +49,7 @@ export const TodaySummaryCard = ({ summary }: TodaySummaryCardProps) => {
               {summary.completed_tasks}
             </AppText>
           </View>
-          <AppText color="text.secondary" variant="caption">
-            مكتملة
-          </AppText>
+          <AppText color="text.secondary" variant="caption">{ui("مكتملة")}</AppText>
         </View>
         <View style={{ minWidth: 84, gap: spacing.xs }}>
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
@@ -64,9 +58,7 @@ export const TodaySummaryCard = ({ summary }: TodaySummaryCardProps) => {
               {summary.pending_tasks}
             </AppText>
           </View>
-          <AppText color="text.secondary" variant="caption">
-            متبقية
-          </AppText>
+          <AppText color="text.secondary" variant="caption">{ui("متبقية")}</AppText>
         </View>
       </View>
     </AppCard>

@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -22,7 +23,7 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
   if (collectionQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جارٍ تحميل المجموعة..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جارٍ تحميل المجموعة...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -31,10 +32,10 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={"تعذر تحميل هذه المجموعة."}
+          description={ui("تعذر تحميل هذه المجموعة.")}
           imageSource={assets.empty.apiError}
           onAction={() => collectionId ? void collectionQuery.refetch() : navigation.goBack()}
-          title="تعذر تحميل المجموعة"
+          title={ui("تعذر تحميل المجموعة")}
         />
       </AppShell>
     );
@@ -44,9 +45,7 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <AppCard style={{ gap: spacing.sm }} variant="elevated">
-          <AppText variant="h2" weight="bold">
-            استخدم المجموعة مع شخصية
-          </AppText>
+          <AppText variant="h2" weight="bold">{ui("استخدم المجموعة مع شخصية")}</AppText>
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
             <AppIcon color="text.muted" name="folder-outline" size={15} />
             <AppText color="text.secondary" variant="body">
@@ -56,22 +55,21 @@ export const CollectionUseScreen = ({ navigation, route }: Props) => {
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
             <AppIcon color="text.muted" name="documents-outline" size={13} />
             <AppText color="text.muted" variant="caption">
-              {collection.source_count ?? 0} مصادر
-            </AppText>
+              {collection.source_count ?? 0}{" "}{ui("مصادر")}</AppText>
           </View>
         </AppCard>
 
-        {capabilitiesQuery.isLoading ? <AppLoading label="جارٍ جلب قدرات المجموعة..." /> : null}
+        {capabilitiesQuery.isLoading ? <AppLoading label={ui("جارٍ جلب قدرات المجموعة...")} /> : null}
         {capabilitiesQuery.isError ? (
           <AppErrorState
             compact
-            description="أعد الاتصال ثم حاول مجددًا."
+            description={ui("أعد الاتصال ثم حاول مجددًا.")}
             onAction={() => void capabilitiesQuery.refetch()}
-            title="تعذر جلب القدرات"
+            title={ui("تعذر جلب القدرات")}
           />
         ) : null}
 
-        <AppText variant="bodySmall" color="text.secondary">يستخدم الخادم حتى عشرة ملفات مؤهلة من هذا المجلد بترتيب معرّفاتها.</AppText>
+        <AppText variant="bodySmall" color="text.secondary">{ui("يستخدم الخادم حتى عشرة ملفات مؤهلة من هذا المجلد بترتيب معرّفاتها.")}</AppText>
         <Conversation
           key={collectionId}
           initial={route.params.assistant}

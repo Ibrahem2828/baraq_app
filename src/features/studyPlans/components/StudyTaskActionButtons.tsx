@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -38,7 +39,7 @@ export const StudyTaskActionButtons = ({
             loading={isCompleting}
             onPress={onComplete}
             size="sm"
-            title="إكمال"
+            title={ui("إكمال")}
             variant="primary"
           />
           <AppButton
@@ -48,7 +49,7 @@ export const StudyTaskActionButtons = ({
             loading={isSkipping}
             onPress={onSkip}
             size="sm"
-            title="تخطي"
+            title={ui("تخطي")}
             variant="secondary"
           />
         </>
@@ -60,7 +61,7 @@ export const StudyTaskActionButtons = ({
           loading={isReopening}
           onPress={onReopen}
           size="sm"
-          title="إعادة فتح"
+          title={ui("إعادة فتح")}
           variant="outline"
         />
       )}

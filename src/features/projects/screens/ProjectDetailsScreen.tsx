@@ -1,3 +1,4 @@
+import { ui, uiLocale } from "../../../config/language";
 import React from "react";
 import { Alert, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -17,6 +18,7 @@ import {
   useProjectQuery,
   useRestoreProjectMutation,
 } from "../api/projectsQueries";
+import { WorkspaceTools } from "../components/WorkspaceTools";
 import type { ProjectActivity } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "ProjectDetails">;
@@ -49,8 +51,8 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
 
   const confirmDelete = () => {
     Alert.alert(
-      "هل تريد حذف مساحة العمل هذه؟",
-      "لن يؤثر هذا على المصادر والخطط نفسها، فقط على تجميعها ضمن هذه المساحة.",
+      ui("هل تريد حذف مساحة العمل هذه؟"),
+      ui("لن يؤثر هذا على المصادر والخطط نفسها، فقط على تجميعها ضمن هذه المساحة."),
       [
         { text: "إلغاء", style: "cancel" },
         {
@@ -72,7 +74,7 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
   if (projectQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل مساحة العمل..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل مساحة العمل...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -81,10 +83,10 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={projectQuery.error?.message ?? "تعذر العثور على مساحة العمل."}
+          description={projectQuery.error?.message ?? ui("تعذر العثور على مساحة العمل.")}
           imageSource={assets.empty.apiError}
           onAction={() => void projectQuery.refetch()}
-          title="تعذر تحميل مساحة العمل"
+          title={ui("تعذر تحميل مساحة العمل")}
         />
       </AppShell>
     );
@@ -109,29 +111,24 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
               </AppText>
             ) : null}
             {isArchived ? (
-              <AppText color="text.muted" variant="caption">
-                هذه المساحة مؤرشفة حالياً
-              </AppText>
+              <AppText color="text.muted" variant="caption">{ui("هذه المساحة مؤرشفة حالياً")}</AppText>
             ) : null}
           </View>
         </AppCard>
 
+        {!isArchived && <WorkspaceTools navigation={navigation} project={project} />}
         <View style={{ flexDirection: getDirectionalRow(), gap: spacing.md }}>
           <AppCard style={{ flex: 1, alignItems: "center", gap: 2 }} variant="default">
             <AppText variant="h3" weight="bold">
               {project.source_count}
             </AppText>
-            <AppText color="text.muted" variant="caption">
-              مصدر
-            </AppText>
+            <AppText color="text.muted" variant="caption">{ui("مصدر")}</AppText>
           </AppCard>
           <AppCard style={{ flex: 1, alignItems: "center", gap: 2 }} variant="default">
             <AppText variant="h3" weight="bold">
               {project.ai_job_count}
             </AppText>
-            <AppText color="text.muted" variant="caption">
-              تفاعل ذكي
-            </AppText>
+            <AppText color="text.muted" variant="caption">{ui("تفاعل ذكي")}</AppText>
           </AppCard>
         </View>
 
@@ -139,8 +136,9 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="cloud-upload-outline" size={16} />}
-            onPress={() => navigation.navigate("SourceUpload")}
-            title="رفع مصدر"
+            disabled={isArchived}
+            onPress={() => navigation.navigate("SourceUpload", { projectId })}
+            title={ui("رفع مصدر")}
           />
           <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm }}>
             <View style={{ flex: 1 }}>
@@ -148,7 +146,7 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
                 fullWidth
                 leftIcon={<AppIcon color="brand.primary" name="create-outline" size={16} />}
                 onPress={() => navigation.navigate("ProjectEdit", { projectId })}
-                title="تعديل"
+                title={ui("تعديل")}
                 variant="ghost"
               />
             </View>
@@ -159,7 +157,7 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
                   leftIcon={<AppIcon color="text.inverse" name="refresh-outline" size={16} />}
                   loading={restoreMutation.isPending}
                   onPress={() => void restoreMutation.mutateAsync(projectId)}
-                  title="استعادة"
+                  title={ui("استعادة")}
                   variant="secondary"
                 />
               ) : (
@@ -168,7 +166,7 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
                   leftIcon={<AppIcon color="text.primary" name="archive-outline" size={16} />}
                   loading={archiveMutation.isPending}
                   onPress={() => void archiveMutation.mutateAsync(projectId)}
-                  title="أرشفة"
+                  title={ui("أرشفة")}
                   variant="secondary"
                 />
               )}
@@ -179,7 +177,7 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
             leftIcon={<AppIcon color="text.inverse" name="trash-outline" size={16} />}
             loading={deleteMutation.isPending}
             onPress={confirmDelete}
-            title="حذف مساحة العمل"
+            title={ui("حذف مساحة العمل")}
             variant="danger"
           />
         </View>
@@ -190,12 +188,12 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
             description={
               archiveMutation.error?.message ?? restoreMutation.error?.message ?? deleteMutation.error?.message
             }
-            title="تعذر تنفيذ العملية"
+            title={ui("تعذر تنفيذ العملية")}
           />
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader showThread={false} title="سجل النشاط" />
+          <BaraqSectionHeader showThread={false} title={ui("سجل النشاط")} />
           {activityQuery.isLoading ? (
             <View style={{ gap: spacing.sm }}>
               <BaraqSkeleton height={56} style={{ borderRadius: radius.lg }} />
@@ -206,19 +204,19 @@ export const ProjectDetailsScreen = ({ navigation, route }: Props) => {
               compact
               description={activityQuery.error.message}
               onAction={() => void activityQuery.refetch()}
-              title="تعذر تحميل سجل النشاط"
+              title={ui("تعذر تحميل سجل النشاط")}
             />
           ) : activities.length === 0 ? (
-            <AppEmptyState compact description="لم يُسجَّل أي نشاط بعد على هذه المساحة." title="لا يوجد نشاط" />
+            <AppEmptyState compact description={ui("لم يُسجَّل أي نشاط بعد على هذه المساحة.")} title={ui("لا يوجد نشاط")} />
           ) : (
             activities.map((activity, index) => (
               <FadeInView delay={index * 40} key={activity.id}>
                 <AppCard style={{ gap: 2 }} variant="default">
                   <AppText variant="bodySmall" weight="medium">
-                    {activityLabels[activity.event_type] ?? activity.event_type}
+                    {ui(activityLabels[activity.event_type] ?? activity.event_type)}
                   </AppText>
                   <AppText color="text.muted" variant="caption">
-                    {new Date(activity.created_at).toLocaleString("ar")}
+                    {new Date(activity.created_at).toLocaleString(uiLocale())}
                     {activity.actor_name ? ` · ${activity.actor_name}` : ""}
                   </AppText>
                 </AppCard>

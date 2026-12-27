@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -28,11 +29,11 @@ const StatItem = ({ icon, label, value }: { icon: AppIconName; label: string; va
 export const CollectionStats = ({ collection }: Props) => (
   <AppCard style={{ gap: spacing.md }} variant="muted">
     <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
-      <StatItem icon="documents-outline" label="عدد المصادر" value={String(collection.source_count ?? 0)} />
-      <StatItem icon="server-outline" label="الحجم الكلي" value={formatFileSize(collection.total_file_size)} />
+      <StatItem icon="documents-outline" label={ui("عدد المصادر")} value={String(collection.source_count ?? 0)} />
+      <StatItem icon="server-outline" label={ui("الحجم الكلي")} value={formatFileSize(collection.total_file_size)} />
       <StatItem
         icon="time-outline"
-        label="آخر تحديث"
+        label={ui("آخر تحديث")}
         value={formatSourceDate(collection.last_source_at ?? collection.updated_at)}
       />
     </View>

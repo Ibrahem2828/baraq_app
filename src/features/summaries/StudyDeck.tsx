@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
@@ -20,7 +21,7 @@ export function StudyDeck({ cards, summaryId, jobId, rescue }: Props) {
   const index = Math.min(position, Math.max(0, deck.length - 1));
   const card = deck[index];
   useEffect(() => { if (!focused) reveal(undefined); }, [focused]);
-  if (!cards.length) return <AppText>لا توجد بطاقات بإجابات محفوظة لهذا الملخّص.</AppText>;
+  if (!cards.length) return <AppText>{ui("لا توجد بطاقات بإجابات محفوظة لهذا الملخّص.")}</AppText>;
   const step = (direction: number) => { reveal(undefined); move(nextCard(index, deck.length, direction)); };
   const classify = (value: "known" | "difficult") => {
     mark({ ...card, summaryId, jobId, mark: value });
@@ -28,23 +29,23 @@ export function StudyDeck({ cards, summaryId, jobId, rescue }: Props) {
     else step(1);
   };
   return <AppCard variant="elevated" style={{ gap: spacing.md }}>
-    <AppText variant="title" weight="bold">بطاقات المراجعة</AppText>
-    <AppText>أعرفها {cards.filter(c => marked(c) === "known").length} · صعبة {difficult.length}</AppText>
-    <AppButton title={onlyHard ? "جميع البطاقات" : "إنقاذ الامتحان · الصعبة فقط"} variant="secondary"
+    <AppText variant="title" weight="bold">{ui("بطاقات المراجعة")}</AppText>
+    <AppText>{ui("أعرفها")}{" "}{cards.filter(c => marked(c) === "known").length}{" "}{ui("· صعبة")}{" "}{difficult.length}</AppText>
+    <AppButton title={onlyHard ? ui("جميع البطاقات") : ui("إنقاذ الامتحان · الصعبة فقط")} variant="secondary"
       onPress={() => { filter(!onlyHard); move(0); reveal(undefined); }} />
-    {!card ? <AppText>لا توجد بطاقات صعبة هنا.</AppText> : <>
+    {!card ? <AppText>{ui("لا توجد بطاقات صعبة هنا.")}</AppText> : <>
       <AppText color="text.secondary" accessibilityLiveRegion="polite">{index + 1} / {deck.length}</AppText>
       <AppText weight="semiBold" selectable>{card.front}</AppText>
       {focused && shown === card.front ? <>
         <AppText accessibilityLiveRegion="polite" selectable>{card.back}</AppText>
-        <AppButton title="أعرفها" onPress={() => classify("known")} />
-        <AppButton title="صعبة" variant="secondary" onPress={() => classify("difficult")} />
-      </> : <AppButton title="إظهار الإجابة" onPress={() => reveal(card.front)} />}
+        <AppButton title={ui("أعرفها")} onPress={() => classify("known")} />
+        <AppButton title={ui("صعبة")} variant="secondary" onPress={() => classify("difficult")} />
+      </> : <AppButton title={ui("إظهار الإجابة")} onPress={() => reveal(card.front)} />}
       {deck.length > 1 ? <View style={{ gap: spacing.xs }}>
-        <AppButton title="التالية" variant="secondary" onPress={() => step(1)} />
-        <AppButton title="السابقة" variant="ghost" onPress={() => step(-1)} />
+        <AppButton title={ui("التالية")} variant="secondary" onPress={() => step(1)} />
+        <AppButton title={ui("السابقة")} variant="ghost" onPress={() => step(-1)} />
       </View> : null}
     </>}
-    <AppText variant="caption" color="text.secondary">تُحفظ التصنيفات لهذه الجلسة فقط.</AppText>
+    <AppText variant="caption" color="text.secondary">{ui("تُحفظ التصنيفات لهذه الجلسة فقط.")}</AppText>
   </AppCard>;
 }

@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -46,7 +47,7 @@ export const ProjectEditScreen = ({ navigation, route }: Props) => {
     setLocalError(null);
 
     if (!title.trim()) {
-      setLocalError("اكتب عنوانًا واضحًا لمساحة العمل.");
+      setLocalError(ui("اكتب عنوانًا واضحًا لمساحة العمل."));
       return;
     }
 
@@ -64,7 +65,7 @@ export const ProjectEditScreen = ({ navigation, route }: Props) => {
   if (projectQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل مساحة العمل..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل مساحة العمل...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -73,9 +74,9 @@ export const ProjectEditScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={projectQuery.error?.message ?? "تعذر العثور على مساحة العمل."}
+          description={projectQuery.error?.message ?? ui("تعذر العثور على مساحة العمل.")}
           onAction={() => void projectQuery.refetch()}
-          title="تعذر تحميل مساحة العمل"
+          title={ui("تعذر تحميل مساحة العمل")}
         />
       </AppShell>
     );
@@ -84,21 +85,19 @@ export const ProjectEditScreen = ({ navigation, route }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <BaraqSectionHeader description="عدّل العنوان والهدف والشكل بدون تغيير محتوياتها." title="تعديل مساحة العمل" />
+        <BaraqSectionHeader description={ui("عدّل العنوان والهدف والشكل بدون تغيير محتوياتها.")} title={ui("تعديل مساحة العمل")} />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
-          <AppTextInput label="عنوان مساحة العمل" onChangeText={setTitle} required value={title} />
-          <AppTextInput label="الهدف (اختياري)" multiline onChangeText={setGoal} value={goal} />
+          <AppTextInput label={ui("عنوان مساحة العمل")} onChangeText={setTitle} required value={title} />
+          <AppTextInput label={ui("الهدف (اختياري)")} multiline onChangeText={setGoal} value={goal} />
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              اللون
-            </AppText>
+            <AppText variant="label" weight="medium">{ui("اللون")}</AppText>
             <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {colorPresets.map((item) => {
                 const isSelected = color === item;
                 return (
                   <PressableScale
-                    accessibilityLabel="اختيار لون مساحة العمل"
+                    accessibilityLabel={ui("اختيار لون مساحة العمل")}
                     accessibilityRole="button"
                     key={item}
                     onPress={() => setColor(item)}
@@ -123,9 +122,7 @@ export const ProjectEditScreen = ({ navigation, route }: Props) => {
             </View>
           </View>
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              الأيقونة
-            </AppText>
+            <AppText variant="label" weight="medium">{ui("الأيقونة")}</AppText>
             <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {iconPresets.map((item) => (
                 <AppButton
@@ -141,7 +138,7 @@ export const ProjectEditScreen = ({ navigation, route }: Props) => {
         </AppCard>
 
         {localError || updateMutation.isError ? (
-          <AppErrorState compact description={localError ?? updateMutation.error?.message} title="تعذر تعديل مساحة العمل" />
+          <AppErrorState compact description={localError ?? updateMutation.error?.message} title={ui("تعذر تعديل مساحة العمل")} />
         ) : null}
 
         <AppButton
@@ -149,7 +146,7 @@ export const ProjectEditScreen = ({ navigation, route }: Props) => {
           leftIcon={<AppIcon color="text.inverse" name="checkmark-circle-outline" size={18} />}
           loading={updateMutation.isPending}
           onPress={submit}
-          title="حفظ التعديل"
+          title={ui("حفظ التعديل")}
         />
       </View>
     </AppShell>

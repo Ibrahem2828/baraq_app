@@ -4,7 +4,7 @@ import { PressableProps, StyleProp, ViewStyle } from "react-native";
 import { PressableScale } from "../animated";
 import { getDirectionalRow } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
-import { radius, spacing } from "../../theme";
+import { controls, radius, spacing } from "../../theme";
 import { AppText } from "./AppText";
 
 type AppChipProps = Omit<PressableProps, "style"> & {
@@ -20,6 +20,8 @@ export const AppChip = ({
   leftIcon,
   rightIcon,
   selected = false,
+  disabled,
+  accessibilityState,
   style,
   ...rest
 }: AppChipProps) => {
@@ -28,6 +30,8 @@ export const AppChip = ({
   return (
     <PressableScale
       accessibilityRole="button"
+      accessibilityState={{ ...accessibilityState, selected, disabled: disabled ?? accessibilityState?.disabled }}
+      disabled={disabled}
       scaleTo={selected ? 0.99 : 0.985}
       {...rest}
       style={({ pressed }) => [
@@ -35,8 +39,10 @@ export const AppChip = ({
           alignSelf: "flex-start",
           flexDirection: getDirectionalRow(),
           alignItems: "center",
+          justifyContent: "center",
           gap: spacing.sm,
           borderRadius: radius.full,
+          minHeight: controls.target,
           paddingHorizontal: spacing.lg,
           paddingVertical: spacing.sm,
           borderWidth: 1,

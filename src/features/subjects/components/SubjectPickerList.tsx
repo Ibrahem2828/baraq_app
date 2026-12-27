@@ -25,7 +25,7 @@ export const SubjectPickerList = ({ onSelect, selectedId, subjects }: Props) => 
         return (
           <Pressable
             accessibilityRole="button"
-            key={userSubject.id}
+            key={userSubject.id ?? `subject-${userSubject.subject.id}`}
             onPress={() => onSelect(userSubject)}
             style={({ pressed }) => [
               {

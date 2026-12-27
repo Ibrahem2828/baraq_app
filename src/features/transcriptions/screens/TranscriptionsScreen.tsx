@@ -1,3 +1,5 @@
+import { ui, uiLocale } from "../../../config/language";
+import { CompanionHeading } from "../../characters/components/CompanionRail";
 import React from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -7,10 +9,10 @@ import { AnimatedCard } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
 import { AppBadge, AppEmptyState, AppErrorState, AppIcon, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
-import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
+import { BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
-import { spacing, withOpacity } from "../../../theme";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { spacing } from "../../../theme";
 import { useTranscriptionsQuery } from "../api/transcriptionsQueries";
 import type { Transcription } from "../types";
 
@@ -20,39 +22,18 @@ const TranscriptionStatusBadge = ({ transcription }: { transcription: Transcript
   transcription.confidence_score === null ? (
     <AppBadge
       icon={<AppIcon color="brand.gold" name="time-outline" size={12} />}
-      label="قيد المعالجة"
+      label={ui("قيد المعالجة")}
       tone="gold"
     />
   ) : (
     <AppBadge
       icon={<AppIcon color="semantic.success" name="checkmark-circle" size={12} />}
-      label="جاهز"
+      label={ui("جاهز")}
       tone="green"
     />
   );
 
-const ListHeader = () => {
-  const { colors } = useAppTheme();
-  return (
-    <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.sm, marginBottom: spacing.md }}>
-      <View
-        style={{
-          alignItems: "center",
-          backgroundColor: withOpacity(colors.brand.purple, 14),
-          borderRadius: 999,
-          height: 40,
-          justifyContent: "center",
-          width: 40,
-        }}
-      >
-        <AppIcon color="brand.purple" name="mic" size={20} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <BaraqSectionHeader description="تفريغ صوتي نصي لمصادرك الصوتية." showThread={false} title="صدى" />
-      </View>
-    </View>
-  );
-};
+const ListHeader = () => <CompanionHeading character="sada" title={ui("تفريغ صدى")} />;
 
 const TranscriptionsSkeletonList = () => (
   <View style={{ gap: spacing.md, padding: spacing.lg }}>
@@ -85,7 +66,7 @@ export const TranscriptionsScreen = ({ navigation }: Props) => {
           description={query.error.message}
           imageSource={assets.empty.apiError}
           onAction={() => void query.refetch()}
-          title="تعذر تحميل التفريغات"
+          title={ui("تعذر تحميل التفريغات")}
         />
       </AppShell>
     );
@@ -99,9 +80,9 @@ export const TranscriptionsScreen = ({ navigation }: Props) => {
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
           <AppEmptyState
-            description="أنشئ تفريغًا من مصدر صوتي مدعوم ليظهر هنا."
+            description={ui("أنشئ تفريغًا من مصدر صوتي مدعوم ليظهر هنا.")}
             imageSource={assets.empty.noResults}
-            title="لا توجد تفريغات"
+            title={ui("لا توجد تفريغات")}
           />
         }
         ListHeaderComponent={<ListHeader />}
@@ -109,7 +90,7 @@ export const TranscriptionsScreen = ({ navigation }: Props) => {
         renderItem={({ item, index }) => (
           <AnimatedCard
             delay={index * 60}
-            onPress={() => navigation.navigate("TranscriptionDetails", { transcriptionId: item.id })}
+            onPress={() => navigateTo(navigation, "TranscriptionDetails", { transcriptionId: item.id })}
             style={{ gap: spacing.sm }}
             variant="elevated"
           >
@@ -145,15 +126,14 @@ export const TranscriptionsScreen = ({ navigation }: Props) => {
                     size={13}
                   />
                   <AppText color="text.muted" variant="caption">
-                    {new Date(item.created_at).toLocaleDateString("ar")}
+                    {new Date(item.created_at).toLocaleDateString(uiLocale())}
                   </AppText>
                 </View>
                 {item.duration_seconds ? (
                   <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
                     <AppIcon color="text.muted" name="time-outline" size={13} />
                     <AppText color="text.muted" variant="caption">
-                      {Math.round(item.duration_seconds)} ثانية
-                    </AppText>
+                      {Math.round(item.duration_seconds)}{" "}{ui("ثانية")}</AppText>
                   </View>
                 ) : null}
               </View>

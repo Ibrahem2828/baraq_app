@@ -30,10 +30,11 @@ it("does not seed the attempt cache with the quiz snapshot", async () => {
   const wrapper = ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-  const { result } = renderHook(() => useStartQuizAttemptMutation(), { wrapper });
+  const { result, unmount } = renderHook(() => useStartQuizAttemptMutation(), { wrapper });
 
   await act(async () => {
     await result.current.mutateAsync({ quizId: 2 });
+    unmount();
   });
 
   // The solve screen reads attempt.quiz.questions; a snapshot here has no `quiz`

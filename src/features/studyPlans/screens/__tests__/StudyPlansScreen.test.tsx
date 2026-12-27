@@ -1,5 +1,7 @@
 import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { FlatList, StyleSheet } from "react-native";
 
 import { StudyPlansScreen } from "../StudyPlansScreen";
 
@@ -38,9 +40,14 @@ jest.mock("../../api/studyPlansQueries", () => ({
 }));
 
 const navigation = { navigate: jest.fn() };
+const renderScreen = () => render(
+  <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, right: 0, bottom: 20, left: 0 } }}>
+    <StudyPlansScreen navigation={navigation as never} />
+  </SafeAreaProvider>,
+);
 
 it("shows today's progress and the plans without a hero or a 'current search' line", () => {
-  const screen = render(<StudyPlansScreen navigation={navigation as never} />);
+  const screen = renderScreen();
 
   expect(screen.getByText("اليوم")).toBeTruthy();
   expect(screen.getByText(/1 من 2 مهام مكتملة/)).toBeTruthy();
@@ -51,9 +58,18 @@ it("shows today's progress and the plans without a hero or a 'current search' li
 });
 
 it("opens today's tasks from the first row", () => {
-  const screen = render(<StudyPlansScreen navigation={navigation as never} />);
+  const screen = renderScreen();
 
   fireEvent.press(screen.getByText("اليوم"));
 
   expect(navigation.navigate).toHaveBeenCalledWith("TodayTasks");
+});
+
+it("virtualizes plans with stable keys and bottom safe-area padding", () => {
+  const screen = renderScreen();
+  const list = screen.UNSAFE_getByType(FlatList);
+  expect(list.props.keyExtractor(list.props.data[0])).toBe("1");
+  expect(StyleSheet.flatten(list.props.contentContainerStyle).paddingBottom).toBeGreaterThanOrEqual(20);
+  fireEvent.press(screen.getByText("مراجعة الفيزياء"));
+  expect(navigation.navigate).toHaveBeenCalledWith("StudyPlanDetails", { planId: 1 });
 });

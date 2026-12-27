@@ -1,3 +1,4 @@
+import { ui } from "../../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -24,9 +25,7 @@ type Props = {
 
 export const DifficultyField = ({ error, onChange, value }: Props) => (
   <View style={{ gap: spacing.sm }}>
-    <AppText variant="label" weight="medium">
-      مستوى الصعوبة
-    </AppText>
+    <AppText variant="label" weight="medium">{ui("مستوى الصعوبة")}</AppText>
     <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
       {difficultyOptions.map((option) => (
         <AppChip

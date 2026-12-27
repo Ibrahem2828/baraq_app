@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import { useNetInfo } from "@react-native-community/netinfo";
@@ -23,6 +24,7 @@ import { AIJobErrorState, AIJobFeedback, AIJobProgressIndicator, AIJobStatusCard
 import { plain, positive, record, tokenLabel, uuid } from "../../conversation/content";
 import { isActiveAIJobStatus } from "../types";
 import { openAIJobResult } from "../utils/aiJobRouter";
+import { ratingKindForResultType } from "../utils/rating";
 
 type Props = NativeStackScreenProps<AppStackParamList, "AIJobProgress">;
 
@@ -48,15 +50,15 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
   const updating = useRef(false);
 
   if (jobQuery.isLoading && !job) {
-    return <AppShell backgroundColor="surface.background"><AppLoading label="جارٍ تحميل حالة المهمة..." size="large" style={{ flex: 1 }} /></AppShell>;
+    return <AppShell backgroundColor="surface.background"><AppLoading label={ui("جارٍ تحميل حالة المهمة...")} size="large" style={{ flex: 1 }} /></AppShell>;
   }
   if (jobQuery.isError || !job || !uuid(jobId) || job.public_id !== jobId) {
     return (
       <AppShell backgroundColor="surface.background">
         <View style={{ flex: 1, gap: spacing.md, justifyContent: "center" }}>
-          <AppText align="center" color="semantic.error" variant="title">تعذر تحميل المهمة</AppText>
-          <AppText align="center" color="text.secondary" variant="bodySmall">لم تعد المهمة متاحة.</AppText>
-          <AppButton fullWidth onPress={() => uuid(jobId) ? void jobQuery.refetch() : navigation.goBack()} title="إعادة المحاولة" />
+          <AppText align="center" color="semantic.error" variant="title">{ui("تعذر تحميل المهمة")}</AppText>
+          <AppText align="center" color="text.secondary" variant="bodySmall">{ui("لم تعد المهمة متاحة.")}</AppText>
+          <AppButton fullWidth onPress={() => uuid(jobId) ? void jobQuery.refetch() : navigation.goBack()} title={ui("إعادة المحاولة")} />
         </View>
       </AppShell>
     );
@@ -98,35 +100,37 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing.lg }}>
         <View style={{ position: "relative" }}>
-          <BaraqSectionHeader description="تتغير هذه الحالة من استجابة الخادم فقط." title="حالة المهمة الذكية" />
+          <BaraqSectionHeader description={ui("تتغير هذه الحالة من استجابة الخادم فقط.")} title={ui("حالة المهمة الذكية")} />
           <BaraqSuccessFlash eventId={job.status === "completed" ? job.updated_at : null} />
         </View>
         {isOffline ? <BaraqOfflineState /> : null}
         <AIJobStatusCard job={job} label={plain(label, 255)} />
         {message ? <AppCard style={{ gap: spacing.sm }} variant="muted">
-          <AppText weight="bold">طلبك</AppText><AppText selectable>{message}</AppText>
+          <AppText weight="bold">{ui("طلبك")}</AppText><AppText selectable>{message}</AppText>
         </AppCard> : null}
         {tokens ? <AppText color="text.secondary">{tokens}</AppText> : null}
-        {positive(job.source) ? <AppButton variant="ghost" title="عرض المصدر"
+        {positive(job.source) ? <AppButton variant="ghost" title={ui("عرض المصدر")}
           onPress={() => navigation.navigate("SourceDetails", { sourceId: job.source as number })} /> : null}
-        {positive(job.collection) ? <AppButton variant="ghost" title="عرض المجلد"
+        {positive(job.collection) ? <AppButton variant="ghost" title={ui("عرض المجلد")}
           onPress={() => navigation.navigate("CollectionDetails", { collectionId: job.collection as number })} /> : null}
         <AppCard style={{ gap: spacing.md }} variant="default">
           <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.sm }}>
-            <BaraqLiveIcon label="مؤشر حالة المهمة" state={iconStateFor(job.status)} />
+            <BaraqLiveIcon label={ui("مؤشر حالة المهمة")} state={iconStateFor(job.status)} />
             <View style={{ flex: 1, gap: spacing.xs }}>
-              <AppText variant="title" weight="bold">التقدم المباشر</AppText>
-              <AppText color="text.secondary" variant="caption">لا نعرض نسبة مئوية إلا إذا أرسلها الخادم.</AppText>
+              <AppText variant="title" weight="bold">{ui("التقدم المباشر")}</AppText>
+              <AppText color="text.secondary" variant="caption">{ui("لا نعرض نسبة مئوية إلا إذا أرسلها الخادم.")}</AppText>
             </View>
           </View>
           <BaraqGoldThread active={!isOffline && active} variant="progress" />
           <BaraqLiveProgressLine status={progressStatus} />
           <AIJobProgressIndicator status={job.status} />
-          {active ? <AppText color="text.muted" variant="caption">يتم التحديث تلقائيًا ما دام التطبيق في الواجهة والاتصال متاحًا.</AppText> : null}
+          {active ? <AppText color="text.muted" variant="caption">{ui("يتم التحديث تلقائيًا ما دام التطبيق في الواجهة والاتصال متاحًا.")}</AppText> : null}
         </AppCard>
         {job.status === "failed" ? <AIJobErrorState job={job} onRetry={retryFromSource} /> : null}
-        {job.status === "completed" && !job.result_id ? <AppText>لا يوجد مرجع نتيجة متاح لهذه المهمة.</AppText> : null}
-        {job.status === "completed" ? <AIJobFeedback publicId={job.public_id} /> : null}
+        {job.status === "completed" && !job.result_id ? <AppText>{ui("لا يوجد مرجع نتيجة متاح لهذه المهمة.")}</AppText> : null}
+        {job.status === "completed" ? (
+          <AIJobFeedback key={job.public_id} kind={ratingKindForResultType(job.result_type)} publicId={job.public_id} />
+        ) : null}
         {notice ? <BaraqToast message={notice} tone="error" /> : null}
         {active ? (
           <View style={{ gap: spacing.sm }}>
@@ -136,7 +140,7 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
               loading={refreshMutation.isPending}
               disabled={isOffline || cancelMutation.isPending}
               onPress={() => void update(false)}
-              title="تحديث حالة المهمة"
+              title={ui("تحديث حالة المهمة")}
               variant="secondary"
             />
             <AppButton
@@ -145,7 +149,7 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
               loading={cancelMutation.isPending}
               disabled={isOffline || refreshMutation.isPending}
               onPress={() => void update(true)}
-              title="إلغاء المهمة"
+              title={ui("إلغاء المهمة")}
               variant="ghost"
             />
           </View>
@@ -155,14 +159,14 @@ export const AIJobProgressScreen = ({ navigation, route }: Props) => {
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="open-outline" size={17} />}
             onPress={openResult}
-            title="فتح النتيجة"
+            title={ui("فتح النتيجة")}
           />
         ) : null}
         <AppButton
           fullWidth
           leftIcon={<AppIcon color="brand.primary" name="arrow-back-outline" size={17} />}
           onPress={() => navigation.goBack()}
-          title="العودة"
+          title={ui("العودة")}
           variant="ghost"
         />
       </View>

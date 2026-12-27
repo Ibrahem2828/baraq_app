@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useMemo, useState } from "react";
@@ -19,6 +20,7 @@ import {
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo, replaceTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
@@ -96,7 +98,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
       const subjectName = userSubjects.find((item) => item.subject.id === values.subject)?.subject.name;
       const { project } = await ensureProject.mutateAsync({ id: values.subject, name: subjectName });
       const quiz = await createQuizMutation.mutateAsync(buildPayload(values, project.public_id));
-      navigation.replace("QuizDetails", { quizId: quiz.id });
+      replaceTo(navigation, "QuizDetails", { quizId: quiz.id });
     } catch {
       // Mutation error is rendered below.
     }
@@ -105,7 +107,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
   if (userSubjectsQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل المواد..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل المواد...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -117,7 +119,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
           description={userSubjectsQuery.error.message}
           imageSource={assets.empty.apiError}
           onAction={() => void userSubjectsQuery.refetch()}
-          title="فشل تحميل المواد"
+          title={ui("فشل تحميل المواد")}
         />
       </AppShell>
     );
@@ -128,13 +130,13 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
       <AppShell backgroundColor="surface.background" scroll>
         <View style={{ gap: spacing.md, flex: 1, justifyContent: "center" }}>
           <AppEmptyState
-            actionLabel="اختيار المواد"
-            description="اختر مادة أولًا لإنشاء اختبار."
+            actionLabel={ui("اختيار المواد")}
+            description={ui("اختر مادة أولًا لإنشاء اختبار.")}
             imageSource={assets.empty.subjects}
-            onAction={() => navigation.navigate("SubjectsSelection")}
-            title="لا توجد مواد مختارة"
+            onAction={() => navigateTo(navigation, "SubjectsSelection")}
+            title={ui("لا توجد مواد مختارة")}
           />
-          <AppButton fullWidth onPress={() => navigation.goBack()} title="العودة" variant="secondary" />
+          <AppButton fullWidth onPress={() => navigation.goBack()} title={ui("العودة")} variant="secondary" />
         </View>
       </AppShell>
     );
@@ -145,16 +147,17 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor={colors.characters.fahes}
-          description="حدّد المادة ونوع الاختبار وعدد الأسئلة ثم دع فاحص يبني النسخة الأولى."
+          description={ui("حدّد المادة ونوع الاختبار وعدد الأسئلة ثم دع فاحص يبني النسخة الأولى.")}
           imageSource={assets.characters.fahes.quiz}
-          name="فاحص"
-          role="الاختبارات والمراجعة"
-          statusLabel="متاح"
-          title="إنشاء اختبار"
+          name={ui("فاحص")}
+          role={ui("الاختبارات والمراجعة")}
+          statusLabel={ui("متاح")}
+          statusTone="blue"
+          title={ui("إنشاء اختبار")}
         />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
-          <BaraqSectionHeader showThread={false} title="بيانات الاختبار" />
+          <BaraqSectionHeader showThread={false} title={ui("بيانات الاختبار")} />
 
           <Controller
             control={control}
@@ -162,9 +165,9 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
             render={() => (
               <AppSelectField
                 error={errors.subject?.message}
-                label="المادة"
+                label={ui("المادة")}
                 onPress={() => setIsSubjectPickerOpen((value) => !value)}
-                placeholder="اختر المادة"
+                placeholder={ui("اختر المادة")}
                 required
                 value={getSubjectLabel(selectedUserSubject)}
               />
@@ -185,18 +188,18 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
           <ControlledTextInput
             control={control}
             errors={errors}
-            label="عنوان الاختبار"
+            label={ui("عنوان الاختبار")}
             name="title"
-            placeholder="مثال: مراجعة قوانين نيوتن"
+            placeholder={ui("مثال: مراجعة قوانين نيوتن")}
             required
           />
-          <ControlledTextInput control={control} errors={errors} label="الوصف" multiline name="description" placeholder="اختياري" />
-          <ControlledTextInput control={control} errors={errors} label="الموضوع" name="topic" placeholder="اختياري" />
+          <ControlledTextInput control={control} errors={errors} label={ui("الوصف")} multiline name="description" placeholder={ui("اختياري")} />
+          <ControlledTextInput control={control} errors={errors} label={ui("الموضوع")} name="topic" placeholder={ui("اختياري")} />
           <ControlledTextInput
             control={control}
             errors={errors}
             keyboardType="number-pad"
-            label="عدد الأسئلة"
+            label={ui("عدد الأسئلة")}
             name="questions_count"
             placeholder="5"
             required
@@ -205,14 +208,14 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
             control={control}
             errors={errors}
             keyboardType="number-pad"
-            label="الوقت بالدقائق"
+            label={ui("الوقت بالدقائق")}
             name="time_limit_minutes"
-            placeholder="اختياري"
+            placeholder={ui("اختياري")}
           />
 
           <ChipChoiceField
             isSelected={(value) => selectedDifficulty === value}
-            label="مستوى الصعوبة"
+            label={ui("مستوى الصعوبة")}
             onPress={(value) =>
               setValue("difficulty_level", value, { shouldDirty: true, shouldValidate: true })
             }
@@ -221,33 +224,31 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
 
           <ChipChoiceField
             isSelected={(value) => selectedQuizType === value}
-            label="نوع الاختبار"
+            label={ui("نوع الاختبار")}
             onPress={(value) => setValue("quiz_type", value, { shouldDirty: true, shouldValidate: true })}
             options={quizTypeOptions}
           />
 
           <View style={{ gap: spacing.sm }}>
-            <AppText color="text.secondary" variant="bodySmall">
-              هذا النموذج للإنشاء اليدوي. لإنشاء اختبار تلقائيًا من ملفاتك استخدم الذكاء الاصطناعي.
-            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">{ui("هذا النموذج للإنشاء اليدوي. لإنشاء اختبار تلقائيًا من ملفاتك استخدم الذكاء الاصطناعي.")}</AppText>
             <AppButton
               fullWidth
-              onPress={() => navigation.replace("AITaskForm", { character: "fahes" })}
-              title="إنشاء اختبار من ملفاتك"
+              onPress={() => replaceTo(navigation, "AITaskForm", { character: "fahes" })}
+              title={ui("إنشاء اختبار من ملفاتك")}
               variant="secondary"
             />
           </View>
 
           <ChipChoiceField
             isSelected={(value) => selectedQuestionTypes.includes(value)}
-            label="أنواع الأسئلة"
+            label={ui("أنواع الأسئلة")}
             onPress={toggleQuestionType}
             options={questionTypeOptions}
           />
 
           {ensureProject.error || createQuizMutation.error ? (
             <AppText color="semantic.error" variant="bodySmall">
-              {(ensureProject.error ?? createQuizMutation.error)?.message || "فشل إنشاء الاختبار"}
+              {(ensureProject.error ?? createQuizMutation.error)?.message || ui("فشل إنشاء الاختبار")}
             </AppText>
           ) : null}
 
@@ -256,7 +257,7 @@ export const QuizCreateScreen = ({ navigation }: Props) => {
             leftIcon={<AppIcon color="text.inverse" name="sparkles-outline" size={18} />}
             loading={ensureProject.isPending || createQuizMutation.isPending}
             onPress={onSubmit}
-            title="إنشاء الاختبار"
+            title={ui("إنشاء الاختبار")}
           />
         </AppCard>
       </View>

@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../config/language";
 import React from "react";
 import { Image, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -27,6 +28,7 @@ import { useStudentSourcesQuery } from "../../sources/api/sourcesQueries";
 import { useSourceCollectionsQuery } from "../../sources/api/sourceCollectionsQueries";
 import { useStudentProfileQuery } from "../api/profileQueries";
 import { useAuth } from "../../../hooks/useAuth";
+import { isHealthFaculty, STUDENT_TYPE_LABELS, studyYearLabel } from "../utils/studentType";
 import { roleLabel } from "../utils/roleLabel";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 
@@ -77,7 +79,7 @@ export const ProfileScreen = ({ navigation }: Props) => {
   if (profileQuery.isLoading || userSubjectsQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل الملف الشخصي..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل الملف الشخصي...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -89,7 +91,7 @@ export const ProfileScreen = ({ navigation }: Props) => {
           description={profileQuery.error.message}
           imageSource={assets.empty.apiError}
           onAction={() => void profileQuery.refetch()}
-          title="فشل تحميل الملف الدراسي"
+          title={ui("فشل تحميل الملف الدراسي")}
         />
       </AppShell>
     );
@@ -112,17 +114,13 @@ export const ProfileScreen = ({ navigation }: Props) => {
               style={{ width: 88, height: 88 }}
             />
             <View style={{ flex: 1, gap: spacing.sm }}>
-              <AppText variant="h2" weight="bold">
-                الملف الشخصي
-              </AppText>
-              <AppText color="text.secondary" variant="body">
-                راجع بيانات حسابك وملفك الدراسي والمواد المختارة.
-              </AppText>
+              <AppText variant="h2" weight="bold">{ui("الملف الشخصي")}</AppText>
+              <AppText color="text.secondary" variant="body">{ui("راجع بيانات حسابك وملفك الدراسي والمواد المختارة.")}</AppText>
               <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
-                <AppBadge label={isProfileComplete ? "مكتمل" : "غير مكتمل"} tone={isProfileComplete ? "green" : "gold"} />
-                <AppBadge label={`${selectedSubjects.length} مواد`} tone="blue" />
-                <AppBadge label={`${sourcesQuery.isError ? 0 : sourcesCount} مصادر`} tone="purple" />
-                <AppBadge label={`${collectionsQuery.isError ? 0 : collectionsCount} مجلدات`} tone="green" />
+                <AppBadge label={isProfileComplete ? ui("مكتمل") : ui("غير مكتمل")} tone={isProfileComplete ? "green" : "gold"} />
+                <AppBadge label={uiFormat("{0} مواد", selectedSubjects.length)} tone="blue" />
+                <AppBadge label={uiFormat("{0} مصادر", sourcesQuery.isError ? 0 : sourcesCount)} tone="purple" />
+                <AppBadge label={uiFormat("{0} مجلدات", collectionsQuery.isError ? 0 : collectionsCount)} tone="green" />
               </View>
             </View>
           </View>
@@ -130,50 +128,59 @@ export const ProfileScreen = ({ navigation }: Props) => {
 
         <FadeInView delay={60}>
           <AppCard style={{ gap: spacing.md }} variant="elevated">
-            <BaraqSectionHeader showThread={false} title="بيانات الحساب" />
-            <ProfileDetailRow icon="person-outline" label="الاسم" value={user?.full_name || "-"} />
-            <ProfileDetailRow icon="mail-outline" label="البريد" value={user?.email || "-"} />
-            <ProfileDetailRow icon="call-outline" label="الهاتف" value={user?.phone_number || "غير مضاف"} />
+            <BaraqSectionHeader showThread={false} title={ui("بيانات الحساب")} />
+            <ProfileDetailRow icon="person-outline" label={ui("الاسم")} value={user?.full_name || "-"} />
+            <ProfileDetailRow icon="mail-outline" label={ui("البريد")} value={user?.email || "-"} />
+            <ProfileDetailRow icon="call-outline" label={ui("الهاتف")} value={user?.phone_number || ui("غير مضاف")} />
             {roleLabel(user?.role) ? (
-              <ProfileDetailRow icon="shield-outline" label="الدور" value={roleLabel(user?.role) ?? ""} />
+              <ProfileDetailRow icon="shield-outline" label={ui("الدور")} value={roleLabel(user?.role) ?? ""} />
             ) : null}
           </AppCard>
         </FadeInView>
 
         <FadeInView delay={120}>
           <AppCard style={{ gap: spacing.md }} variant="default">
-            <BaraqSectionHeader showThread={false} title="الملف الدراسي" />
+            <BaraqSectionHeader showThread={false} title={ui("الملف الدراسي")} />
             <ProfileDetailRow
               icon="school-outline"
-              label="المرحلة"
-              value={resolvedProfile?.education_stage_name || "غير محددة"}
+              label={ui("المرحلة")}
+              value={resolvedProfile?.education_stage_name || ui("غير محددة")}
             />
-            <ProfileDetailRow icon="layers-outline" label="الصف" value={resolvedProfile?.grade_level || "غير محدد"} />
+            {isHealthFaculty(resolvedProfile?.faculty) ? (
+              <>
+                <ProfileDetailRow icon="medkit-outline" label={ui("نوع الدراسة")} value={STUDENT_TYPE_LABELS[resolvedProfile.faculty]} />
+                <ProfileDetailRow
+                  icon="layers-outline"
+                  label={ui("السنة الدراسية")}
+                  value={typeof resolvedProfile.study_year === "number" ? studyYearLabel(resolvedProfile.study_year) : ui("غير محددة")}
+                />
+              </>
+            ) : (
+              <ProfileDetailRow icon="layers-outline" label={ui("الصف")} value={resolvedProfile?.grade_level || ui("غير محدد")} />
+            )}
             <ProfileDetailRow
               icon="ribbon-outline"
-              label="التخصص"
-              value={resolvedProfile?.specialization || "غير محدد"}
+              label={resolvedProfile?.independent_curriculum ? ui("المنهج أو المجال المستقل") : ui("التخصص")}
+              value={resolvedProfile?.independent_curriculum || resolvedProfile?.specialization || ui("غير محدد")}
             />
             <ProfileDetailRow
               icon="flag-outline"
-              label="الهدف الدراسي"
-              value={resolvedProfile?.study_goal || "غير محدد"}
+              label={ui("الهدف الدراسي")}
+              value={resolvedProfile?.study_goal || ui("غير محدد")}
             />
             <ProfileDetailRow
               icon="time-outline"
-              label="ساعات الدراسة اليومية"
-              value={String(resolvedProfile?.daily_study_hours ?? "غير محددة")}
+              label={ui("ساعات الدراسة اليومية")}
+              value={String(resolvedProfile?.daily_study_hours ?? ui("غير محددة"))}
             />
           </AppCard>
         </FadeInView>
 
         <FadeInView delay={180}>
           <AppCard style={{ gap: spacing.md }} variant="default">
-            <BaraqSectionHeader showThread={false} title="المواد المختارة" />
+            <BaraqSectionHeader showThread={false} title={ui("المواد المختارة")} />
             {selectedSubjects.length === 0 ? (
-              <AppText color="text.muted" variant="caption">
-                لا توجد مواد مختارة حاليًا.
-              </AppText>
+              <AppText color="text.muted" variant="caption">{ui("لا توجد مواد مختارة حاليًا.")}</AppText>
             ) : (
               <View style={{ gap: spacing.sm }}>
                 {selectedSubjects.map((item) => (
@@ -194,17 +201,17 @@ export const ProfileScreen = ({ navigation }: Props) => {
 
         <FadeInView delay={240}>
           <AppCard style={{ gap: spacing.md }} variant="default">
-            <BaraqSectionHeader showThread={false} title="مكتبتي الدراسية" />
+            <BaraqSectionHeader showThread={false} title={ui("مكتبتي الدراسية")} />
             <AppText color="text.secondary" variant="bodySmall">
               {sourcesQuery.isError
-                ? "تعذر تحميل عدد المصادر الآن."
-                : `لديك ${collectionsCount} مجلدات و${sourcesCount} مصادر محفوظة.`}
+                ? ui("تعذر تحميل عدد المصادر الآن.")
+                : uiFormat("لديك {0} مجلدات و{1} مصادر محفوظة.", collectionsCount, sourcesCount)}
             </AppText>
             <AppButton
               fullWidth
               leftIcon={<AppIcon color="brand.primary" name="library-outline" size={16} />}
               onPress={() => navigateToTab(navigation, "Library")}
-              title="فتح المكتبة"
+              title={ui("فتح المكتبة")}
               variant="secondary"
             />
           </AppCard>
@@ -213,23 +220,23 @@ export const ProfileScreen = ({ navigation }: Props) => {
         <AppCard style={{ gap: spacing.xs }} variant="elevated">
           <AppListRow
             icon="create-outline"
-            label="تعديل بيانات الحساب"
+            label={ui("تعديل بيانات الحساب")}
             onPress={() => navigation.navigate("EditProfile")}
           />
           <AppDivider inset={spacing.xs} />
           <AppListRow
             icon="school-outline"
-            label={isProfileComplete ? "تعديل الملف الدراسي" : "إكمال الملف الدراسي"}
+            label={isProfileComplete ? ui("تعديل الملف الدراسي") : ui("إكمال الملف الدراسي")}
             onPress={() => navigation.navigate("ProfileSetup")}
           />
           <AppDivider inset={spacing.xs} />
           <AppListRow
             icon="book-outline"
-            label="اختيار المواد"
+            label={ui("اختيار المواد")}
             onPress={() => navigation.navigate("SubjectsSelection")}
           />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="settings-outline" label="الإعدادات" onPress={() => navigateToTab(navigation, "Account")} />
+          <AppListRow icon="settings-outline" label={ui("الإعدادات")} onPress={() => navigateToTab(navigation, "Account")} />
         </AppCard>
       </View>
     </AppShell>

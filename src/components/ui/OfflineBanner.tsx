@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { useNetInfo } from "@react-native-community/netinfo";
@@ -19,7 +20,7 @@ export const OfflineBanner = () => {
       style={[styles.container, { backgroundColor: colors.text.primary, marginTop: insets.top }]}
       testID="offline-banner"
     >
-      <AppText color="text.inverse" variant="caption">أنت غير متصل بالإنترنت. ستُستأنف المهام عند عودة الشبكة.</AppText>
+      <AppText color="text.inverse" variant="caption">{ui("أنت غير متصل بالإنترنت. ستُستأنف المهام عند عودة الشبكة.")}</AppText>
     </View>
   );
 };

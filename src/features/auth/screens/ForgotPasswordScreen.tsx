@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -54,10 +55,10 @@ export const ForgotPasswordScreen = ({ navigation }: Props) => {
   return (
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
-        badgeLabel="استعادة الوصول"
-        description="سنرسل تعليمات الاستعادة إن كان البريد مرتبطًا بحساب. لا نكشف وجود الحساب حفاظًا على الخصوصية."
+        badgeLabel={ui("استعادة الوصول")}
+        description={ui("سنرسل تعليمات الاستعادة إن كان البريد مرتبطًا بحساب. لا نكشف وجود الحساب حفاظًا على الخصوصية.")}
         icon="key-outline"
-        title="استعادة كلمة المرور"
+        title={ui("استعادة كلمة المرور")}
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           {sent ? (
@@ -74,13 +75,11 @@ export const ForgotPasswordScreen = ({ navigation }: Props) => {
               >
                 <AppIcon color="semantic.success" name="checkmark-circle-outline" size={28} />
               </View>
-              <AppText accessibilityLiveRegion="polite" align="center" variant="body">
-                إذا كان الحساب موجودًا، أُرسلت تعليمات الاستعادة إلى بريدك.
-              </AppText>
+              <AppText accessibilityLiveRegion="polite" align="center" variant="body">{ui("إذا كان الحساب موجودًا، أُرسلت تعليمات الاستعادة إلى بريدك.")}</AppText>
               <AppButton
                 fullWidth
                 onPress={() => navigation.navigate("Login")}
-                title="العودة لتسجيل الدخول"
+                title={ui("العودة لتسجيل الدخول")}
               />
             </View>
           ) : (
@@ -95,7 +94,7 @@ export const ForgotPasswordScreen = ({ navigation }: Props) => {
                 onSubmitEditing={() => void submit()}
                 error={emailError}
                 keyboardType="email-address"
-                label="البريد الإلكتروني"
+                label={ui("البريد الإلكتروني")}
                 leftElement={<AppIcon color="text.secondary" name="mail-outline" size={18} />}
                 onChangeText={(value) => {
                   setEmail(value);
@@ -111,7 +110,7 @@ export const ForgotPasswordScreen = ({ navigation }: Props) => {
                 fullWidth
                 loading={resetMutation.isPending}
                 onPress={() => void submit()}
-                title="إرسال التعليمات"
+                title={ui("إرسال التعليمات")}
               />
               {visibleError ? (
                 <View
@@ -126,7 +125,7 @@ export const ForgotPasswordScreen = ({ navigation }: Props) => {
                 >
                   <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
                   <AppText accessibilityLiveRegion="polite" accessibilityRole="alert" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
-                    {visibleError}
+                    {ui(visibleError)}
                   </AppText>
                 </View>
               ) : null}

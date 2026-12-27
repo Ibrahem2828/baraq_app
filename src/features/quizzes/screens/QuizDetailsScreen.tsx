@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -18,6 +19,7 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { replaceTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { formatMinutes, formatPercentage } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
@@ -58,7 +60,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
   const startQuiz = async () => {
     try {
       const response = await startAttemptMutation.mutateAsync({ quizId });
-      navigation.replace("QuizSolve", {
+      replaceTo(navigation, "QuizSolve", {
         attemptId: response.attempt_id,
         quizId,
       });
@@ -70,7 +72,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
   if (quizQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل الاختبار..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل الاختبار...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -82,7 +84,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
           description={quizQuery.error?.message}
           imageSource={assets.empty.apiError}
           onAction={() => void quizQuery.refetch()}
-          title="فشل تحميل تفاصيل الاختبار"
+          title={ui("فشل تحميل تفاصيل الاختبار")}
         />
       </AppShell>
     );
@@ -98,12 +100,13 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor={colors.characters.fahes}
-          description="لن تظهر الإجابات الصحيحة قبل إنهاء المحاولة."
+          description={ui("لن تظهر الإجابات الصحيحة قبل إنهاء المحاولة.")}
           imageSource={assets.characters.fahes.thinking}
-          name="فاحص"
-          role="الاختبارات والمراجعة"
-          statusLabel="متاح"
-          title="استعد لاختبار جديد"
+          name={ui("فاحص")}
+          role={ui("الاختبارات والمراجعة")}
+          statusLabel={ui("متاح")}
+          statusTone="blue"
+          title={ui("استعد لاختبار جديد")}
         />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
@@ -125,7 +128,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
               {quiz.subject.name}
             </AppText>
             <AppText color="text.muted" variant="caption">
-              {quiz.topic || "بدون موضوع محدد"}
+              {quiz.topic || ui("بدون موضوع محدد")}
             </AppText>
           </View>
 
@@ -135,31 +138,27 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="default">
-          <BaraqSectionHeader showThread={false} title="تفاصيل الاختبار" />
+          <BaraqSectionHeader showThread={false} title={ui("تفاصيل الاختبار")} />
 
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
             <AppIcon color="text.secondary" name="help-circle-outline" size={16} />
-            <AppText color="text.secondary" variant="bodySmall">
-              عدد الأسئلة: {quiz.questions_count}
+            <AppText color="text.secondary" variant="bodySmall">{ui("عدد الأسئلة:")}{" "}{quiz.questions_count}
             </AppText>
           </View>
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
             <AppIcon color="text.secondary" name="time-outline" size={16} />
-            <AppText color="text.secondary" variant="bodySmall">
-              الوقت: {quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : "بدون وقت محدد"}
+            <AppText color="text.secondary" variant="bodySmall">{ui("الوقت:")}{" "}{quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : ui("بدون وقت محدد")}
             </AppText>
           </View>
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
             <AppIcon color="text.secondary" name="repeat-outline" size={16} />
-            <AppText color="text.secondary" variant="bodySmall">
-              عدد المحاولات السابقة: {quiz.attempts_count}
+            <AppText color="text.secondary" variant="bodySmall">{ui("عدد المحاولات السابقة:")}{" "}{quiz.attempts_count}
             </AppText>
           </View>
           {quiz.last_attempt ? (
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
               <AppIcon color="brand.gold" name="trophy-outline" size={16} />
-              <AppText color="text.secondary" variant="bodySmall">
-                آخر نتيجة: {formatPercentage(quiz.last_attempt.percentage)}
+              <AppText color="text.secondary" variant="bodySmall">{ui("آخر نتيجة:")}{" "}{formatPercentage(quiz.last_attempt.percentage)}
               </AppText>
             </View>
           ) : null}
@@ -167,7 +166,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
 
         {startAttemptMutation.error ? (
           <AppText color="semantic.error" variant="bodySmall">
-            {startAttemptMutation.error.message || "تعذر بدء الاختبار"}
+            {startAttemptMutation.error.message || ui("تعذر بدء الاختبار")}
           </AppText>
         ) : null}
 
@@ -183,7 +182,7 @@ export const QuizDetailsScreen = ({ navigation, route }: Props) => {
           leftIcon={<AppIcon color="text.inverse" name="play-outline" size={18} />}
           loading={startAttemptMutation.isPending}
           onPress={startQuiz}
-          title="ابدأ الاختبار"
+          title={ui("ابدأ الاختبار")}
         />
       </View>
     </AppShell>

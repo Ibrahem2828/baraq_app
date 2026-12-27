@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React from "react";
 import { PressableProps, StyleProp, View, ViewStyle } from "react-native";
 
@@ -81,9 +82,7 @@ export const AppSelectField = ({
           </AppText>
         </View>
         {rightElement ?? (
-          <AppText color="text.secondary" variant="caption" weight="medium">
-            اختيار
-          </AppText>
+          <AppText color="text.secondary" variant="caption" weight="medium">{ui("اختيار")}</AppText>
         )}
       </PressableScale>
 

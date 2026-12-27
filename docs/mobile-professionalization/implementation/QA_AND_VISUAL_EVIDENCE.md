@@ -319,3 +319,288 @@ Tab roots other than Home and Library, Plans, Quizzes, Account, AI jobs, themes 
 - **Before:** login label "كلمة" instead of "كلمة المرور" (`70`). **Only `letterSpacing` change:** still clipped (`71`). **Label and button layout change:** "كلمة المرور" whole on login (`72`); every label whole on registration including "تأكيد كلمة المرور" and "رقم الهاتف" (`73`).
 - Jest 70 suites / 289 tests, typecheck and lint clean. The new AppText tests check that letterSpacing is not set and that the weight lives in the font family; they do not check the on-device layout.
 - **Not re-checked on the device:** the quiz "ابدأ الاختبار" button, the Fahes form button, the header menu rows, badges, tab labels. F-55 stays open for content-sized text outside labels and buttons.
+
+## Run 15 — V1 scope gating (phase 1), 22 Dec 2026
+
+Build: commit `4429c67` on `feat/v1-phase1-20261222`, release variant, `x86_64` only,
+debug-signed (emulator check, not a distributable artifact). Emulator `baraq_test`,
+Android 15, 1080x2400, headless. API origin `https://api.baraqapp.com`.
+
+| Check | Result |
+|---|---|
+| `tsc --noEmit` | clean |
+| `eslint . --max-warnings=0` | clean |
+| Jest | 368 tests, 93 suites, all pass |
+| New: `src/navigation/__tests__/v1Scope.test.ts` | asserts every out-of-scope flag is off |
+| Gradle release build | BUILD SUCCESSFUL, 86 MB (x86_64 only, unminified debug-signed) |
+| Install and launch | installed, `MainActivity` resumed, no FATAL or ReactNativeJS error in logcat |
+| Login screen | renders correctly: Arabic RTL, no clipped labels — evidence 74 |
+
+**Verified at runtime:** the build produced from the phase-1 commit installs, starts and
+renders without error.
+
+**NOT verified at runtime, and why:** the tab bar, the قريباً strip, the balance counter and
+the absence of the gated routes all sit behind authentication. Checking them needs a student
+session, and this project does not create accounts on production to serve a test. They remain
+covered by the unit test above and by static review only.
+
+Two notes for whoever runs this next:
+
+- The shared `node_modules` is a junction, so `expo/AppEntry`'s relative `../../App` resolves
+  outside the project and Metro fails. The build worktree carries a local `index.js` entry
+  (uncommitted) to keep resolution inside it.
+- The native build and a running emulator together exhaust memory on this machine: clang dies
+  with `LLVM ERROR: out of memory`. Stop the emulator first, build with `--max-workers=2`, then
+  start it.
+
+### Run 15b — signed in, 22 Dec 2026
+
+The owner signed in on a windowed emulator; everything below was then driven
+through the UI against production (`https://api.baraqapp.com`), read-only apart
+from the account's own study profile, which the owner authorised.
+
+| Check | Result |
+|---|---|
+| Tab bar | five tabs: الرئيسية، خطتي، **خُلاصتي**، مكتبتي، حسابي — evidence 76 |
+| P1-04 خُلاصتي tab | opens, lists a real summary with its status — evidence 77 |
+| P1-06 balance counter | **absent**, as designed: the wallet is closed server-side, and a "0" would read as "you are out of credit" |
+| P1-07 قريباً strip | فاحص، رشيد، صدى, muted, not pressable — evidence 76 |
+| Quick start | ملخّص جديد، خطة جديدة، رفع ملف، مكتبتي — no quiz entry |
+| Header menu | التعلم (مهام اليوم، خطة الأسبوع، رفع مصدر) and الحساب — no quizzes, recommendations or organisations |
+| Deep links | `RootNavigator` maps only `reset-password`, so no gated screen is addressable by link |
+
+Two scope leaks the device run caught, both fixed in `66ee48b`:
+
+- **Settings still offered الانضمام لجهة تعليمية.** The route is unregistered in
+  the V1 build, so the row was a button that did nothing. Tapped on device to
+  confirm: the screen did not change. The row now sits behind the same flag as
+  the route.
+- **The profile setup screen was branded with Rasheed**, labelled متاح جزئيًا,
+  advertising a character this build hides — and its copy promised quizzes. It
+  now carries a plain header where Rasheed is disabled.
+
+This is the general lesson of the run: gating a route is half the job. The
+entry points that navigate to it have to go behind the same flag, or the
+student meets a dead control.
+
+### Blocker found: no new student can finish onboarding on production
+
+Not caused by this branch. The chain, each link verified:
+
+1. The grade field is mandatory — saving it empty is refused with أدخل الصف الدراسي.
+2. `SubjectsSelectionScreen.tsx:38` passes the student's free-text grade into the
+   subjects query.
+3. `apps/subjects/views.py:60` filters `grade_level__iexact=grade_level`.
+4. Of the eight active subjects in production, **seven have an empty
+   `grade_level`** and the eighth is `'اول'`.
+
+So any grade a student types — including the app's own placeholder example,
+الصف الثاني عشر — matches nothing, the subject list is empty, and بدء الاستخدام
+cannot proceed because it requires one subject. The account is stranded in
+onboarding. Typing `اول` was the only way through, and it surfaced exactly one
+subject, which is the proof.
+
+Cheapest fix: stop sending `grade_level` as a filter (the stage alone is enough).
+Alternatives: make the filter tolerant of blank values, or fill the grade on the
+subject records.
+
+### Run 16 — the onboarding fix, 22 Dec 2026
+
+Commit `76901e5`. `tsc` clean, `eslint` clean, **370 tests in 94 suites pass**,
+including a new one asserting the catalogue filters never carry a grade.
+
+**Measured against the live production data** (read-only Django shell, stage
+بكالوريا):
+
+| Filter | Subjects returned |
+|---|---|
+| stage only — what the client now sends | **8** |
+| stage + `الصف الثاني عشر` (the app's own placeholder example) | 0 |
+| stage + `الثاني الثانوي` | 0 |
+| stage + `Test Grade 12` | 0 |
+| stage + `اول` | 1 |
+
+That is the defect and its fix in one table: every grade a student would
+plausibly type returned nothing, and the stage alone returns the whole
+catalogue.
+
+**On-device verification of this commit: NOT DONE.** The emulator will no
+longer cold-start the app. A fresh install hangs on the splash screen, and the
+React instance is torn down in a loop — expo-updates fails to load its embedded
+update, and `App.tsx`'s `Updates.reloadAsync()` RTL flip compounds it. This is
+not the fix: **the known-good `qa-release-x86_64.apk` from 21 Dec hangs exactly
+the same way on a fresh install.** Run 15b only succeeded because the build was
+installed *over* an existing app that already carried the RTL flag and an
+expo-updates database.
+
+Two things follow, neither of them about this commit:
+
+- Cold start on a first install deserves its own investigation on a real
+  device. If it reproduces there, a student installing Baraq for the first time
+  sees a splash screen that never ends.
+- The comment at `App.tsx:22` claims the RTL reload "can never loop". It can:
+  `Updates.reloadAsync()` reloads the JS bundle without restarting the process,
+  so `I18nManager.isRTL` is still false when the new bundle evaluates.
+
+### Run 17 — the onboarding fix verified on device, 22 Dec 2026
+
+Commit `6eaf189`, release build, clean install on a **wiped** emulator (the
+device was factory-reset first, so nothing carried over from earlier runs).
+
+| Check | Result |
+|---|---|
+| Cold start, fresh install | reaches the login screen — evidence below |
+| Sign-in (owner, production account) | lands on Home |
+| اختيار المواد with the account's grade still `اول` | **all 8 subjects listed** — evidence 78, 79 |
+
+That last row is the proof. The account's grade is unchanged from Run 15b, and
+under the old code that exact grade returned **one** subject. It now returns the
+whole catalogue: التاريخ، الجغرافيا، الرياضيات - الجبر، الرياضيات - الهندسة،
+الفيزياء، الكيمياء، اللغة العربية، علم أحياء.
+
+### Root cause of the cold-start hang — a build recipe fault, not the product
+
+Run 16 reported the hang as unexplained. It is now explained, and the earlier
+worry that it might strand real students is **withdrawn**.
+
+From the device log:
+
+```
+Error: EXPO_PUBLIC_API_BASE_URL is not configured.
+  at normalizeApiBaseUrl
+```
+
+`EXPO_PUBLIC_API_BASE_URL` is defined only in `eas.json` build profiles. A local
+`gradlew assembleRelease` does not read `eas.json`, so Metro inlines an empty
+value and `src/config/env.ts:14` throws while the module is still loading. No
+screen has rendered yet.
+
+What turns a one-line fault into an endless splash is expo-updates: it catches
+the startup exception, tries to "recover" by fetching a new update, fails, tears
+the React instance down, and retries — forever. Nothing is shown to the user.
+
+**Controlled comparison, same wiped device, minutes apart:**
+
+| Build | ReactInstance teardowns | Outcome |
+|---|---|---|
+| published 1.1.1 (EAS) | **0** | starts, shows onboarding |
+| local `qa-release-x86_64.apk` (21 Dec) | **16** | endless splash |
+| this build, rebuilt with the variable set | 0 | starts, shows login |
+
+Two things to carry forward:
+
+- **Build recipe:** any local Gradle build of this app needs
+  `EXPO_PUBLIC_API_BASE_URL` set in the environment. Without it the APK looks
+  fine, installs fine, and never starts.
+- **Product resilience (worth its own ticket):** any JS startup throw becomes a
+  silent infinite splash, because the recovery loop neither gives up nor tells
+  the user. This time the cause was a bad build, but the next cause would hide
+  the same way. A bounded retry and an explicit error screen would make it
+  visible.
+
+### Run 18 — P1-08 size work, 23 Dec 2026
+
+Commit `7b02ad4`, signed release builds, clean build directory, verified on a
+wiped emulator.
+
+| Artifact | Size | Target 40-45 MB |
+|---|---|---|
+| published 1.1.1, three ABIs | 114.0 MB | - |
+| 1.2.0 arm64-v8a, artwork as shipped | 86.3 MB | not met |
+| **1.2.0 arm64-v8a, artwork resized** | **58.1 MB** | **not met (49% off 1.1.1)** |
+
+Signing certificate `3fc35383...ea72`, identical to the published release, so
+the artifact updates an installed 1.1.1 in place.
+
+#### WebP was tried and reverted
+
+Converting the artwork to WebP reached 39.6 MB, inside the target, and the
+APK contained all 60 files. **Nothing rendered.** expo-updates lists every
+embedded asset with its type in `assets/app.manifest` and resolves it as
+`android_res/drawable/<name>.<type>`; the manifest still said `png` after a
+clean build, so every lookup missed. Side by side on the same emulator:
+published 1.1.1 drew the logo, the character and the background; the WebP
+build drew none of them (evidence 82).
+
+A build can pass, sign correctly and hit its size target while being
+completely broken. Only looking at the screen caught it.
+
+#### What was done instead
+
+The format stays PNG, so asset resolution is untouched, and the pixel count
+comes down. Characters and empty states were stored at 1254x1254 and slide
+artwork at 941x1672, while a 1080-wide phone draws them at roughly 400-500 px.
+Capping the long side at 760 (1080 for full-bleed backgrounds) took the assets
+from 94.9 MB to 31.2 MB with no colour loss, indistinguishable at the size a
+phone actually draws. A 256-colour palette was measured too (92% off) and
+rejected: visible dithering on the characters' smooth surfaces.
+
+#### Why the target is still missed
+
+With the artwork at 28.6 MB, the remaining weight is no longer art:
+
+| Part | MB |
+|---|---|
+| res (art) | 28.6 |
+| dex (code) | 25.2 |
+| lib (native) | 16.1 |
+
+Reaching 40-45 MB now needs either lossy images, the route that just broke
+rendering, or R8 code shrinking, which is not enabled. R8 removes what it
+believes is unused, and React Native reaches for classes reflectively that the
+analysis cannot see, so it can break one screen without failing the build --
+the same silent failure mode that cost three build cycles here. It deserves
+its own pass with every route checked on a device, not a change made just
+before a release.
+
+#### Character colours, verified on device
+
+| Character | Colour | Badge on device |
+|---|---|---|
+| خُطى | red `#C92A35` | red (evidence 80) |
+| خلاصة | pink `#D6417F` | pink (evidence 81) |
+
+The kholasa slide had been wearing sada's purple, and addressed her in the
+masculine. Both came from the slide restating by hand what `CHARACTERS`
+already declares; the badge now reads the character's own colour, and tests
+hold the five characters to the colours they are known by.
+
+Checks: `tsc` clean, `eslint` clean, **95 suites / 373 tests pass**.
+
+### Run 19 — 1.2.0 published, 23 Dec 2026
+
+Built from `6de7b71` with all three ABIs, signed with the release key, and
+published to the self-hosted download page.
+
+| | Value |
+|---|---|
+| versionName / versionCode | 1.2.0 / 10200 |
+| ABIs | arm64-v8a, armeabi-v7a, x86_64 |
+| Size | 86.0 MB (published 1.1.1: 114.0 MB, 25% smaller) |
+| Signing cert | `3fc35383...ea72`, same as 1.1.1 |
+| SHA-256 | `69eb39f81792444047b6db829ea07493f29c9ee8e8a33564307ce0cf22ffb1f8` |
+
+Verified before publishing: installed published 1.1.1 on a wiped emulator,
+then updated in place to 1.2.0 (versionName went 1.1.1 -> 1.2.0 without an
+uninstall), launched it, and confirmed the artwork renders and khota's badge
+is red (evidence 83). Verified after publishing: downloaded the APK over the
+public URL and recomputed its SHA-256, which matched.
+
+#### Two defects the pre-publish check caught
+
+The android directory used for these builds is copied from the December QA
+worktree, and it does not read app.json. Two things that live in app.json had
+therefore never reached any APK built this way:
+
+- **Version.** `app/build.gradle` hardcodes the version, and it still said
+  versionCode 2 / 1.0.1. Published 1.1.1 is versionCode 10101, so Android
+  would have refused the install as a downgrade: the update would have failed
+  for every student, with no useful message. Set to 10200 / 1.2.0.
+- **Blocked permissions.** app.json blocks SYSTEM_ALERT_WINDOW and the two
+  legacy storage permissions, but the native manifest still declared all
+  three, so the hardening commit had never affected a shipped artifact. Added
+  `tools:node="remove"` for each; `aapt2 dump permissions` now reports none.
+
+Any future build from this directory needs both checked. `aapt2 dump badging`
+takes a second and is the only thing that catches the version one.
+

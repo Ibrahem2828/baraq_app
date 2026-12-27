@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React from "react";
 import { Image, StyleProp, View, ViewStyle } from "react-native";
 
@@ -52,7 +53,7 @@ export const BaraqLogoMark = ({
     >
       {assets.logos.icon || (useWordmarkImage && assets.logos.wordmark) ? (
         <Image
-          accessibilityLabel="شعار برّاق"
+          accessibilityLabel={ui("شعار برّاق")}
           resizeMode="contain"
           source={useWordmarkImage && assets.logos.wordmark ? assets.logos.wordmark : assets.logos.icon}
           style={{

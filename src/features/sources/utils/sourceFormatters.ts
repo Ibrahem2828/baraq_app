@@ -2,18 +2,19 @@ import dayjs from "dayjs";
 
 import type { SourceStatus, SourceType, StudentSource } from "../types";
 
-export const MAX_SOURCE_FILE_SIZE_BYTES = 25 * 1024 * 1024;
+export const MAX_SOURCE_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+
+export function sourceUploadLimit(value?: number | string | null) {
+  const planMB = Number(value);
+  return planMB && Number.isFinite(planMB) && planMB > 0
+    ? Math.min(planMB * 1024 * 1024, MAX_SOURCE_FILE_SIZE_BYTES)
+    : MAX_SOURCE_FILE_SIZE_BYTES;
+}
 
 export const supportedSourceExtensions = [
   "pdf",
   "txt",
-  "jpg",
-  "jpeg",
-  "png",
-  "webp",
-  "doc",
   "docx",
-  "ppt",
   "pptx",
   "mp3",
   "m4a",
@@ -66,7 +67,7 @@ export const isSupportedSourceFile = (fileName: string, mimeType?: string | null
     || (extension === "mp3" && mime === "audio/mp3");
 };
 
-export function sourceFileError(asset: { name: string; uri: string; size?: number | null; mimeType?: string | null }) {
+export function sourceFileError(asset: { name: string; uri: string; size?: number | null; mimeType?: string | null }, limitBytes = MAX_SOURCE_FILE_SIZE_BYTES) {
   if (!asset || typeof asset.name !== "string" || typeof asset.uri !== "string"
       || !/^(file|content):\/\/[^?#\s]/i.test(asset.uri) || /[\p{Cc}]/u.test(asset.uri))
     return "تعذّر قراءة الملف من الجهاز.";
@@ -77,7 +78,7 @@ export function sourceFileError(asset: { name: string; uri: string; size?: numbe
     return "اسم الملف أو امتداده لا يتوافق مع نوعه.";
   if (typeof asset.size !== "number" || !Number.isSafeInteger(asset.size) || asset.size <= 0)
     return "تعذّر التأكد من حجم الملف. اختر نسخة محلية غير فارغة.";
-  return asset.size > MAX_SOURCE_FILE_SIZE_BYTES ? "الحد الأقصى للملف 25 ميغابايت." : "";
+  return asset.size > limitBytes ? `الحد الأقصى للملف ${formatFileSize(limitBytes)}.` : "";
 }
 
 export const getSourceTypeFromFile = (

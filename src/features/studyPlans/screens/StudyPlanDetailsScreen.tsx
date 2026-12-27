@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../config/language";
 import { Planner } from "../local/Planner";
 import { SaveOffline } from "../local/OfflineShelf";
 import React, { useRef, useState } from "react";
@@ -23,10 +24,14 @@ import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
+import { navigateToTab } from "../../../navigation/navigateToTab";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { formatDateRange } from "../../../utils/dates";
 import { formatMinutes, formatPercentage, parsePercentage } from "../../../utils/formatters";
 import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
+import { useResultJobId } from "../../aiJobs/hooks/useResultJobId";
+import { AIJobFeedback } from "../../aiJobs/components";
 import {
   useCompleteStudyTaskMutation,
   useDeleteStudyPlanMutation,
@@ -70,7 +75,7 @@ const generationMeta: Record<
 
 export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   const { colors } = useAppTheme();
-  const { planId } = route.params;
+  const { planId, jobId } = route.params;
   const planQuery = useStudyPlanDetailQuery(planId);
   const deleteMutation = useDeleteStudyPlanMutation();
   const completeMutation = useCompleteStudyTaskMutation();
@@ -81,6 +86,14 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const plan = planQuery.data;
+  // Only an AI-generated plan has a job to rate; manual plans carry no rating card.
+  const ratingJobId = useResultJobId({
+    character: "khota",
+    resultType: "study_plan",
+    resultId: planId,
+    jobId,
+    enabled: plan?.generation_type === "ai",
+  });
 
   const runTaskAction = async (task: StudyTask, action: TaskActionType, successMessage: string) => {
     if (lock.current || moving || deleteMutation.isPending) return;
@@ -116,7 +129,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
     lock.current = true;
     try {
       await deleteMutation.mutateAsync(planId);
-      navigation.navigate("StudyPlans");
+      navigateToTab(navigation, "Plans");
     } catch {
       // Mutation error is rendered inline.
     } finally {
@@ -138,7 +151,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
   if (planQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل تفاصيل الخطة..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل تفاصيل الخطة...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -151,7 +164,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           description={planQuery.error?.message}
           imageSource={assets.empty.apiError}
           onAction={() => void planQuery.refetch()}
-          title="فشل تحميل تفاصيل الخطة"
+          title={ui("فشل تحميل تفاصيل الخطة")}
         />
       </AppShell>
     );
@@ -171,9 +184,10 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           accentColor={colors.characters.khota}
           description={formatDateRange(plan.start_date, plan.end_date)}
           imageSource={assets.characters.khota.success}
-          name="خُطى"
-          role="تنظيم اليوم والخطط"
-          statusLabel="متاح"
+          name={ui("خُطى")}
+          role={ui("تنظيم اليوم والخطط")}
+          statusLabel={ui("متاح")}
+          statusTone="red"
           title={plan.title}
         />
 
@@ -187,39 +201,36 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
             <AppIcon color="brand.primary" name="book-outline" size={18} />
             <AppText variant="title" weight="bold">
-              {plan.subject?.name ?? "بدون مادة"}
+              {plan.subject?.name ?? ui("بدون مادة")}
             </AppText>
           </View>
           <AppText color="text.secondary" variant="bodySmall">
-            {plan.description || "لا يوجد وصف إضافي لهذه الخطة."}
+            {plan.description || ui("لا يوجد وصف إضافي لهذه الخطة.")}
           </AppText>
 
           <AppProgressBar
-            label={`${plan.completed_tasks} / ${plan.total_tasks} مهام مكتملة (${formatPercentage(plan.completion_percentage)})`}
+            label={uiFormat("{0} / {1} مهام مكتملة ({2})", plan.completed_tasks, plan.total_tasks, formatPercentage(plan.completion_percentage))}
             progress={completion / 100}
             tone="green"
           />
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="default">
-          <BaraqSectionHeader showThread={false} title="تفاصيل الخطة" />
+          <BaraqSectionHeader showThread={false} title={ui("تفاصيل الخطة")} />
           <View style={{ gap: spacing.sm }}>
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
               <AppIcon color="text.muted" name="flag-outline" size={16} />
-              <AppText color="text.secondary" variant="bodySmall">
-                الهدف: {plan.goal || "غير محدد"}
+              <AppText color="text.secondary" variant="bodySmall">{ui("الهدف:")}{" "}{plan.goal || ui("غير محدد")}
               </AppText>
             </View>
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
               <AppIcon color="text.muted" name="time-outline" size={16} />
-              <AppText color="text.secondary" variant="bodySmall">
-                الدراسة اليومية: {formatMinutes(plan.daily_study_minutes)}
+              <AppText color="text.secondary" variant="bodySmall">{ui("الدراسة اليومية:")}{" "}{formatMinutes(plan.daily_study_minutes)}
               </AppText>
             </View>
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
               <AppIcon color="text.muted" name="list-outline" size={16} />
-              <AppText color="text.secondary" variant="bodySmall">
-                عدد المهام: {plan.total_tasks}
+              <AppText color="text.secondary" variant="bodySmall">{ui("عدد المهام:")}{" "}{plan.total_tasks}
               </AppText>
             </View>
           </View>
@@ -230,7 +241,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
             compact
             description={feedback.message}
             imageSource={assets.success.taskCompleted}
-            title="تم تحديث المهمة"
+            title={ui("تم تحديث المهمة")}
           />
         ) : null}
 
@@ -239,7 +250,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
             compact
             description={feedback.message}
             imageSource={assets.empty.apiError}
-            title="تعذر تحديث المهمة"
+            title={ui("تعذر تحديث المهمة")}
           />
         ) : null}
 
@@ -254,12 +265,12 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           {!moving && !pendingAction && !deleteMutation.isPending && !planQuery.isFetching ?
             <SaveOffline data={{ kind: "plan", id: plan.id, title: plan.title,
               tasks: plan.tasks.map(t => ({ date: t.task_date, title: t.title, minutes: t.estimated_minutes, done: t.status === "completed" })) }} /> : null}
-          <BaraqSectionHeader description={`${plan.tasks.length} مهمة`} showThread={false} title="مهام الخطة" />
+          <BaraqSectionHeader description={uiFormat("{0} مهمة", plan.tasks.length)} showThread={false} title={ui("مهام الخطة")} />
           {plan.tasks.length === 0 ? (
             <AppEmptyState
-              description="قد ينشئ الباك المهام بعد إنشاء الخطة أو تبقى الخطة بدون مهام حاليًا."
+              description={ui("قد ينشئ الباك المهام بعد إنشاء الخطة أو تبقى الخطة بدون مهام حاليًا.")}
               imageSource={assets.empty.studyPlans}
-              title="لا توجد مهام في هذه الخطة"
+              title={ui("لا توجد مهام في هذه الخطة")}
             />
           ) : (
             <View style={{ gap: spacing.md }}>
@@ -278,7 +289,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
                       />
                     }
                     onPress={() =>
-                      navigation.navigate("StudyTaskDetails", {
+                      navigateTo(navigation, "StudyTaskDetails", {
                         taskId: task.id,
                         planId,
                       })
@@ -291,9 +302,13 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
           )}
         </View>
 
+        {plan.generation_type === "ai" && ratingJobId ? (
+          <AIJobFeedback key={[plan.id, ratingJobId].join("/")} kind="plan" publicId={ratingJobId} />
+        ) : null}
+
         {deleteMutation.error ? (
           <AppText color="semantic.error" variant="bodySmall">
-            {deleteMutation.error.message || "فشل حذف الخطة"}
+            {deleteMutation.error.message || ui("فشل حذف الخطة")}
           </AppText>
         ) : null}
 
@@ -308,7 +323,7 @@ export const StudyPlanDetailsScreen = ({ navigation, route }: Props) => {
             loading={deleteMutation.isPending}
             disabled={moving || !!pendingAction}
             onPress={confirmDelete}
-            title="حذف الخطة"
+            title={ui("حذف الخطة")}
             variant="danger"
           />
         </View>

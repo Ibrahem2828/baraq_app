@@ -4,7 +4,8 @@ import { archive } from "../local/storage";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 
-import { normalizeApiError, NormalizedApiError } from "../../../services/api/errorNormalizer";
+import { apiCall } from "../../../services/api/apiCall";
+import { normalizeApiError, type NormalizedApiError } from "../../../services/api/errorNormalizer";
 import { formatApiDate } from "../../../utils/dates";
 import type { PaginatedResponse } from "../../../services/api/types";
 import type {
@@ -88,13 +89,7 @@ export const studyPlansQueryKeys = {
 export const useStudyPlansQuery = (filters?: StudyPlansParams) =>
   useQuery<PaginatedResponse<StudyPlanListItem>, NormalizedApiError>({
     queryKey: studyPlansQueryKeys.studyPlans(filters),
-    queryFn: async () => {
-      try {
-        return await getStudyPlansApi(filters);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getStudyPlansApi(filters)),
   });
 
 export const useCreateStudyPlanMutation = () => {
@@ -103,13 +98,7 @@ export const useCreateStudyPlanMutation = () => {
   return useMutation<StudyPlanDetail, NormalizedApiError, StudyPlanCreateRequest>({
     retry: false,
     networkMode: "always",
-    mutationFn: async (payload) => {
-      try {
-        return await createStudyPlanApi(payload);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (payload) => apiCall(() => createStudyPlanApi(payload)),
     onSuccess: (plan) => {
       queryClient.setQueryData(studyPlansQueryKeys.studyPlan(plan.id), plan);
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.studyPlansBase });
@@ -146,13 +135,7 @@ export const useUpdateStudyPlanMutation = () => {
   return useMutation<StudyPlanDetail, NormalizedApiError, UpdateStudyPlanVariables>({
     retry: false,
     networkMode: "always",
-    mutationFn: async ({ id, payload }) => {
-      try {
-        return await updateStudyPlanApi(id, payload);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ id, payload }) => apiCall(() => updateStudyPlanApi(id, payload)),
     onSuccess: (plan, variables) => {
       queryClient.setQueryData(studyPlansQueryKeys.studyPlan(plan.id), plan);
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.studyPlansBase });
@@ -168,13 +151,7 @@ export const useDeleteStudyPlanMutation = () => {
   return useMutation<void, NormalizedApiError, number>({
     retry: false,
     networkMode: "always",
-    mutationFn: async (id) => {
-      try {
-        await deleteStudyPlanApi(id);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: (id) => apiCall(() => deleteStudyPlanApi(id)),
     onSuccess: (_, id) => {
       void archive.remove("plan", id).catch(() => undefined);
       void queryClient.invalidateQueries({ queryKey: studyPlansQueryKeys.studyPlansBase });
@@ -188,50 +165,26 @@ export const useStudyPlanTasksQuery = (id: number, params?: StudyPlanTasksParams
   useQuery<PaginatedResponse<StudyTask>, NormalizedApiError>({
     enabled: Number.isFinite(id) && id > 0,
     queryKey: studyPlansQueryKeys.studyPlanTasks(id),
-    queryFn: async () => {
-      try {
-        return await getStudyPlanTasksApi(id, params);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getStudyPlanTasksApi(id, params)),
   });
 
 export const useTodayPlanQuery = () =>
   useQuery<TodayPlan, NormalizedApiError>({
     queryKey: studyPlansQueryKeys.todayPlanFor(formatApiDate(dayjs())),
-    queryFn: async () => {
-      try {
-        return await getTodayPlanApi();
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getTodayPlanApi()),
   });
 
 export const useWeekPlanQuery = (startDate?: string) =>
   useQuery<WeekPlan, NormalizedApiError>({
     queryKey: studyPlansQueryKeys.weekPlan(startDate),
-    queryFn: async () => {
-      try {
-        return await getWeekPlanApi(startDate);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getWeekPlanApi(startDate)),
   });
 
 export const useStudyTaskDetailQuery = (id: number) =>
   useQuery<StudyTask, NormalizedApiError>({
     enabled: Number.isFinite(id) && id > 0,
     queryKey: studyPlansQueryKeys.studyTask(id),
-    queryFn: async () => {
-      try {
-        return await getStudyTaskDetailApi(id);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    queryFn: () => apiCall(() => getStudyTaskDetailApi(id)),
   });
 
 export const useCompleteStudyTaskMutation = () => {
@@ -240,13 +193,7 @@ export const useCompleteStudyTaskMutation = () => {
   return useMutation<StudyTaskStatusResponse, NormalizedApiError, TaskMutationVariables>({
     retry: false,
     networkMode: "always",
-    mutationFn: async ({ taskId }) => {
-      try {
-        return await completeStudyTaskApi(taskId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ taskId }) => apiCall(() => completeStudyTaskApi(taskId)),
     onSuccess: async (_, variables) => {
       if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);
@@ -260,13 +207,7 @@ export const useSkipStudyTaskMutation = () => {
   return useMutation<StudyTaskStatusResponse, NormalizedApiError, TaskMutationVariables>({
     retry: false,
     networkMode: "always",
-    mutationFn: async ({ taskId }) => {
-      try {
-        return await skipStudyTaskApi(taskId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ taskId }) => apiCall(() => skipStudyTaskApi(taskId)),
     onSuccess: async (_, variables) => {
       if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);
@@ -280,13 +221,7 @@ export const useReopenStudyTaskMutation = () => {
   return useMutation<StudyTaskStatusResponse, NormalizedApiError, TaskMutationVariables>({
     retry: false,
     networkMode: "always",
-    mutationFn: async ({ taskId }) => {
-      try {
-        return await reopenStudyTaskApi(taskId);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ taskId }) => apiCall(() => reopenStudyTaskApi(taskId)),
     onSuccess: async (_, variables) => {
       if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);
@@ -300,13 +235,7 @@ export const useUpdateStudyTaskMutation = () => {
   return useMutation<StudyTask, NormalizedApiError, UpdateStudyTaskVariables>({
     retry: false,
     networkMode: "always",
-    mutationFn: async ({ taskId, payload }) => {
-      try {
-        return await updateStudyTaskApi(taskId, payload);
-      } catch (error) {
-        throw normalizeApiError(error);
-      }
-    },
+    mutationFn: ({ taskId, payload }) => apiCall(() => updateStudyTaskApi(taskId, payload)),
     onSuccess: async (_, variables) => {
       if (variables.planId) void archive.remove("plan", variables.planId).catch(() => undefined);
       await invalidateTaskRelatedQueries(queryClient, variables);

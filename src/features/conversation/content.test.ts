@@ -1,5 +1,5 @@
 import { claim, history, linkedResult, minutes, nextCard, plain, positive, studyContent, tokenLabel } from "./content";
-import { inferMimeType, MAX_SOURCE_FILE_SIZE_BYTES, sourceFileError } from "../sources/utils/sourceFormatters";
+import { inferMimeType, MAX_SOURCE_FILE_SIZE_BYTES, sourceFileError, sourceUploadLimit } from "../sources/utils/sourceFormatters";
 
 const job = { public_id: "11111111-1111-4111-b111-111111111111", source: 2, status: "completed",
   created_at: "2026-01-01T00:00:00Z", character: "kholasa", result_type: "summary", result_id: "5" };
@@ -42,14 +42,27 @@ test("ignores malformed content and does not infer missing token values", () => 
   expect(minutes("721")).toBeUndefined();
 });
 
-test.each(["pdf", "doc", "docx", "ppt", "pptx"])("validates %s uploads", ext => {
+test.each(["pdf", "txt", "docx", "pptx", "mp3", "m4a", "wav"])("validates %s uploads", ext => {
   const name = "ملف." + ext;
   const file = { name, size: MAX_SOURCE_FILE_SIZE_BYTES, uri: "file:///cache/file", mimeType: inferMimeType(name) };
   expect(sourceFileError(file)).toBe("");
+  expect(sourceFileError(file, file.size - 1)).toBeTruthy();
   for (const change of [{ size: 0 }, { size: null }, { size: file.size + 1 }, { name: "../bad.pdf" },
-    { name: "file.exe" }, { uri: "https://example.invalid" }, { mimeType: "image/svg+xml" }]) {
+    ...["exe", "doc", "ppt", "jpg", "png"].map(ext => ({ name: "file." + ext, mimeType: null })), { uri: "https://example.invalid" }, { mimeType: "image/svg+xml" }]) {
     expect(sourceFileError({ ...file, ...change })).toBeTruthy();
   }
+});
+
+test("enforces the 50 MiB backend ceiling and lower plan limits at the boundary", () => {
+  const mib = 1024 * 1024;
+  const file = { name: "file.pdf", uri: "file:///cache/file.pdf", mimeType: "application/pdf", size: 50 * mib };
+  expect(MAX_SOURCE_FILE_SIZE_BYTES).toBe(50 * mib);
+  expect(sourceUploadLimit()).toBe(50 * mib);
+  expect(sourceUploadLimit(100)).toBe(50 * mib);
+  expect(sourceFileError(file)).toBe("");
+  expect(sourceFileError({ ...file, size: 50 * mib + 1 })).toBeTruthy();
+  expect(sourceFileError({ ...file, size: 10 * mib }, sourceUploadLimit(10))).toBe("");
+  expect(sourceFileError({ ...file, size: 10 * mib + 1 }, sourceUploadLimit(10))).toBeTruthy();
 });
 
 test("a synchronous lock rejects duplicate taps and releases on interruption", async () => {

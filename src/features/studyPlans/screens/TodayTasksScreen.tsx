@@ -1,3 +1,5 @@
+import { ui , uiFormat } from "../../../config/language";
+import { CompanionHeading } from "../../characters/components/CompanionRail";
 import { shortTask } from "../local/schedule";
 import React, { useRef, useState } from "react";
 import { View } from "react-native";
@@ -8,11 +10,9 @@ import { AppShell } from "../../../components/layout";
 import { FadeInView } from "../../../components/animated";
 import { AppButton, AppText, AppEmptyState, AppErrorState, AppLoading, AppSuccessState } from "../../../components/ui";
 import { BaraqSectionHeader } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
-import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import {
   useCompleteStudyTaskMutation,
   useReopenStudyTaskMutation,
@@ -37,7 +37,6 @@ type FeedbackState = {
 } | null;
 
 export const TodayTasksScreen = ({ navigation, route }: Props) => {
-  const { colors } = useAppTheme();
   const todayPlanQuery = useTodayPlanQuery();
   const completeMutation = useCompleteStudyTaskMutation();
   const skipMutation = useSkipStudyTaskMutation();
@@ -85,7 +84,7 @@ export const TodayTasksScreen = ({ navigation, route }: Props) => {
   if (todayPlanQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل مهام اليوم..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل مهام اليوم...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -97,7 +96,7 @@ export const TodayTasksScreen = ({ navigation, route }: Props) => {
           description={todayPlanQuery.error.message}
           imageSource={assets.empty.apiError}
           onAction={() => void todayPlanQuery.refetch()}
-          title="فشل تحميل خطة اليوم"
+          title={ui("فشل تحميل خطة اليوم")}
         />
       </AppShell>
     );
@@ -109,11 +108,11 @@ export const TodayTasksScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppEmptyState
-          actionLabel="إنشاء خطة"
-          description="لا توجد مهام مجدولة لليوم حاليًا."
+          actionLabel={ui("إنشاء خطة")}
+          description={ui("لا توجد مهام مجدولة لليوم حاليًا.")}
           imageSource={assets.empty.todayTasks}
           onAction={() => navigation.navigate("StudyPlanCreate")}
-          title="مهام اليوم فارغة"
+          title={ui("مهام اليوم فارغة")}
         />
       </AppShell>
     );
@@ -126,18 +125,10 @@ export const TodayTasksScreen = ({ navigation, route }: Props) => {
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <CharacterHeroCard
-          accentColor={colors.characters.khota}
-          description="نفّذ مهامك اليومية وحدّث حالتها مباشرة من هنا."
-          imageSource={assets.characters.khota.happy}
-          name="خُطى"
-          role="تنظيم اليوم والخطط"
-          statusLabel="متاح"
-          title="مهام اليوم"
-        />
+        <CompanionHeading character="khota" title={ui("مهام اليوم")} />
 
-        <AppButton variant="secondary" title={quick ? "عرض كل المهام" : "لديّ ١٥ دقيقة"} onPress={() => filter(!quick)} />
-        {!visible.length ? <AppText>لا توجد مهام متبقية في حدود ١٥ دقيقة.</AppText> : null}
+        <AppButton variant="secondary" title={quick ? ui("عرض كل المهام") : ui("لديّ ١٥ دقيقة")} onPress={() => filter(!quick)} />
+        {!visible.length ? <AppText>{ui("لا توجد مهام متبقية في حدود ١٥ دقيقة.")}</AppText> : null}
         <TodaySummaryCard summary={todayPlan.summary} />
 
         {feedback?.type === "success" ? (
@@ -150,7 +141,7 @@ export const TodayTasksScreen = ({ navigation, route }: Props) => {
             }}
             description={feedback.message}
             imageSource={assets.success.taskCompleted}
-            title="تم تحديث المهمة"
+            title={ui("تم تحديث المهمة")}
           />
         ) : null}
 
@@ -159,12 +150,12 @@ export const TodayTasksScreen = ({ navigation, route }: Props) => {
             compact
             description={feedback.message}
             imageSource={assets.empty.apiError}
-            title="تعذر تحديث المهمة"
+            title={ui("تعذر تحديث المهمة")}
           />
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader description={`${visible.length} مهمة`} showThread={false} title="قائمة المهام" />
+          <BaraqSectionHeader description={uiFormat("{0} مهمة", visible.length)} showThread={false} title={ui("قائمة المهام")} />
           {visible.map((task, index) => (
             <FadeInView delay={index * 60} key={task.id}>
               <StudyTaskListItem

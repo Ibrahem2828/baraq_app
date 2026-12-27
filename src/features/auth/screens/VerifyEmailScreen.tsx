@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../config/language";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useEffect, useRef, useState } from "react";
@@ -32,8 +33,9 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
   const { isLoading, verifyEmail } = useAuth();
   const [runExclusive] = useState(createCodeGate);
   const resendMutation = useResendEmailOTPMutation();
-  const resendAt = useRef(Date.now() + 60000);
-  const [cooldown, setCooldown] = useState(60);
+  const initialWait = route.params.resendAfter ?? 60;
+  const resendAt = useRef(Date.now() + initialWait * 1000);
+  const [cooldown, setCooldown] = useState(initialWait);
   const waiting = cooldown > 0;
   const startWait = (seconds?: number) => {
     const delay = retryDelay(seconds);
@@ -43,6 +45,9 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const email = route.params.email.trim().toLowerCase();
+  const isSms = route.params.channel === "sms";
+  const phone = route.params.phoneLastDigits;
+  const destination = phone ? `رقمك المنتهي بـ \u2066${phone}\u2069` : "جوالك";
   const busy = isLoading || resendMutation.isPending;
   const {
     control,
@@ -80,12 +85,16 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
     setSubmitError(null);
     setNotice(null);
     try {
-      await resendMutation.mutateAsync({ email });
+      const pending = await resendMutation.mutateAsync({ email });
       resetField("code");
-      startWait();
-      setNotice("تم قبول طلب إعادة الإرسال. تحقّق من بريدك الإلكتروني.");
+      startWait(pending?.resend_after_seconds);
+      setNotice(isSms ? "تم طلب رمز جديد عبر SMS." : "تم قبول طلب إعادة الإرسال. تحقّق من بريدك الإلكتروني.");
     } catch (unknownError) {
       const normalized = normalizeApiError(unknownError);
+      if (normalized.backendCode === "otp_restart_required") {
+        navigation.replace("Register");
+        return;
+      }
       if (normalized.code === "RATE_LIMIT" || normalized.retryAfterSeconds) {
         startWait(normalized.retryAfterSeconds);
       }
@@ -96,17 +105,17 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
   return (
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
-        badgeLabel="تأكيد الحساب"
-        description={`أدخل رمز التحقق المكوّن من 6 أرقام لبريدك \u2066${email}\u2069.`}
+        badgeLabel={ui("تأكيد الحساب")}
+        description={isSms
+          ? uiFormat("أدخل رمز التحقق المكوّن من 6 أرقام المرسل عبر SMS إلى {0}.", destination)
+          : uiFormat("أدخل رمز التحقق المكوّن من 6 أرقام لبريدك ⁦{0}⁩.", email)}
         footer={
           <Pressable accessibilityRole="button" hitSlop={10} disabled={busy} onPress={() => navigation.reset({ index: 0, routes: [{ name: "Login" }] })}>
-            <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
-              العودة إلى تسجيل الدخول
-            </AppText>
+            <AppText color="brand.primary" variant="bodySmall" weight="semiBold">{ui("العودة إلى تسجيل الدخول")}</AppText>
           </Pressable>
         }
-        icon="mail-unread-outline"
-        title="تحقق من بريدك الإلكتروني"
+        icon={isSms ? "phone-portrait-outline" : "mail-unread-outline"}
+        title={isSms ? ui("تحقّق من رقم جوالك") : ui("تحقق من بريدك الإلكتروني")}
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller
@@ -116,6 +125,8 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
               <AppTextInput
                 error={errors.code?.message}
                 autoComplete="one-time-code"
+                textContentType="oneTimeCode"
+                accessibilityHint={ui("رمز تحقق مكوّن من 6 أرقام. يمكنك لصقه.")}
                 autoCorrect={false}
                 returnKeyType="done"
                 onSubmitEditing={() => void onSubmit()}
@@ -123,8 +134,8 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
                 inputDirection="ltr"
                 disabled={busy}
                 keyboardType="number-pad"
-                label="رمز التحقق"
-                leftElement={<AppIcon color="text.secondary" name="keypad-outline" size={18} />}
+                label={ui("رمز التحقق")}
+                inputStyle={{ textAlign: "center", fontSize: 20, letterSpacing: 8 }}
                 maxLength={6}
                 onBlur={onBlur}
                 onChangeText={(text) => {
@@ -141,20 +152,21 @@ export const VerifyEmailScreen = ({ navigation, route }: Props) => {
           {submitError ? (
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm, borderRadius: radius.lg, padding: spacing.md, backgroundColor: withOpacity(colors.semantic.error, 10) }}>
               <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
-              <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">{submitError}</AppText>
+              <AppText accessibilityRole="alert" accessibilityLiveRegion="polite" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">{ui(submitError)}</AppText>
             </View>
           ) : null}
 
-          {notice ? <AppText accessibilityLiveRegion="polite" color="semantic.success" variant="bodySmall">{notice}</AppText> : null}
+          {notice ? <AppText accessibilityLiveRegion="polite" color="semantic.success" variant="bodySmall">{ui(notice)}</AppText> : null}
 
-          <AppButton testID="verify-submit" disabled={busy} fullWidth loading={isLoading} onPress={onSubmit} title="تأكيد البريد الإلكتروني" />
+          {!isSms && <AppButton disabled={busy} variant="ghost" title={ui("تعديل البريد الإلكتروني")} onPress={() => navigation.replace("Register")} />}
+          <AppButton testID="verify-submit" disabled={busy} fullWidth loading={isLoading} onPress={onSubmit} title={isSms ? ui("تأكيد رقم الجوال") : ui("تأكيد البريد الإلكتروني")} />
           <AppButton
             testID="verify-resend"
             disabled={waiting || busy}
             fullWidth
             loading={resendMutation.isPending}
             onPress={onResend}
-            title={cooldown > 0 ? `إعادة الإرسال بعد ${cooldown} ثانية` : "إعادة إرسال الرمز"}
+            title={cooldown > 0 ? uiFormat("إعادة الإرسال بعد {0} ثانية", cooldown) : ui("إعادة إرسال الرمز")}
             variant="secondary"
           />
         </AppCard>

@@ -1,187 +1,79 @@
+import { ui, uiLocale } from "../../../config/language";
 import React from "react";
-import { View } from "react-native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Image, View } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
-import { assets } from "../../../assets/assets";
 import { AppShell } from "../../../components/layout";
-import { AppErrorState } from "../../../components/ui";
-import { isCharacterAvailable } from "../../../config/featureFlags";
-import { useAuth } from "../../../hooks/useAuth";
-import { navigateToTab } from "../../../navigation/navigateToTab";
-import { AppStackParamList } from "../../../navigation/types";
-import { spacing } from "../../../theme";
-import { useQuizAttemptsQuery, useQuizzesQuery } from "../../quizzes/api/quizzesQueries";
-import { useRecommendationsQuery } from "../../recommendations/api/recommendationsQueries";
-import { useStudyPlansQuery, useTodayPlanQuery } from "../../studyPlans/api/studyPlansQueries";
+import { AppButton, AppCard, AppErrorState, AppIcon, AppText } from "../../../components/ui";
+import { getDirectionalRow } from "../../../config/rtl";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
-import {
-  AdviceSection,
-  ContinueSection,
-  HomeHeader,
-  HomeSkeleton,
-  NewUserStart,
-  QuickStart,
-  SetupPrompt,
-  TodaySection,
-} from "../components";
+import { useAuth } from "../../../hooks/useAuth";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import type { AppStackParamList } from "../../../navigation/types";
+import { spacing } from "../../../theme";
+import { useProjectsQuery } from "../../projects/api/projectsQueries";
+import { HomeSkeleton, SetupPrompt } from "../components";
 import { useLatestActiveAIJob } from "../hooks/useLatestActiveAIJob";
-import { useTodayTaskActions } from "../hooks/useTodayTaskActions";
-import { firstNameOf, greetingFor, resolveHomeMode } from "../utils/homeState";
+import { firstNameOf } from "../utils/homeState";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
-const TODAY_TASK_LIMIT = 3;
-
-const kholasaAvailable = isCharacterAvailable("kholasa");
-const khotaAvailable = isCharacterAvailable("khota");
-const fahesAvailable = isCharacterAvailable("fahes");
-const rasheedAvailable = isCharacterAvailable("rasheed");
-
 export const HomeScreen = ({ navigation }: Props) => {
   const { studentProfile, user } = useAuth();
-  const userSubjectsQuery = useUserSubjectsQuery({ page_size: 100 });
-  const todayPlanQuery = useTodayPlanQuery();
-  const studyPlansQuery = useStudyPlansQuery({ page_size: 1, ordering: "-created_at" });
-  const quizzesQuery = useQuizzesQuery({ page_size: 1, ordering: "-created_at" });
-  const attemptsQuery = useQuizAttemptsQuery({ status: "in_progress", page_size: 1, ordering: "-started_at" });
-  const recommendationsQuery = useRecommendationsQuery();
-  const activeJob = useLatestActiveAIJob();
-  const taskActions = useTodayTaskActions();
-
-  const mode = resolveHomeMode(
-    {
-      isLoading: studyPlansQuery.isLoading,
-      isError: studyPlansQuery.isError,
-      count: studyPlansQuery.data?.count,
-    },
-    {
-      isLoading: quizzesQuery.isLoading,
-      isError: quizzesQuery.isError,
-      count: quizzesQuery.data?.count,
-    },
-  );
-
-  const todayPlan = todayPlanQuery.data;
-  const todayTasks = todayPlan?.tasks.slice(0, TODAY_TASK_LIMIT) ?? [];
-  const todayTotal = todayPlan?.summary.total_tasks ?? 0;
-  const inProgressAttempt = attemptsQuery.data?.results[0];
-  const latestAdvice = [...(recommendationsQuery.data?.results ?? [])].sort((a, b) =>
-    b.created_at.localeCompare(a.created_at),
-  )[0];
-  const subjectsCount = userSubjectsQuery.data?.count ?? userSubjectsQuery.data?.results.length ?? 0;
-  const hasNoSubjects =
-    !userSubjectsQuery.isLoading && !userSubjectsQuery.isError && subjectsCount === 0;
-  const hasIncompleteProfile = !studentProfile || studentProfile.is_setup_completed === false;
-  const name = firstNameOf(user?.full_name);
-
-  const attemptToContinue =
-    fahesAvailable && inProgressAttempt
-      ? {
-          title: inProgressAttempt.quiz.title,
-          onContinue: () =>
-            navigation.navigate("QuizSolve", {
-              attemptId: inProgressAttempt.id,
-              quizId: inProgressAttempt.quiz.id,
-            }),
-        }
-      : undefined;
-  const jobToContinue = activeJob
-    ? {
-        taskType: activeJob.task_type,
-        onOpen: () => navigation.navigate("AIJobProgress", { jobId: activeJob.public_id }),
-      }
-    : undefined;
-
-  const subtitle =
-    mode === "new"
-      ? "ابدأ برفع أول ملف دراسي، ونلخّصه ونبني منه خطتك."
-      : todayTotal > 0
-        ? `لديك ${todayTotal} من المهام اليوم.`
-        : "خطوة صغيرة اليوم تكفي.";
+  const subjects = useUserSubjectsQuery({ page_size: 1 });
+  const job = useLatestActiveAIJob();
+  const recent = useProjectsQuery({ status: "active", ordering: "-updated_at", page_size: 3 });
+  const projects = recent.data?.results;
+  const create = () => navigation.navigate("ProjectCreate");
+  const row = { flexDirection: getDirectionalRow(), alignItems: "center" as const, gap: spacing.sm };
 
   return (
-    <AppShell backgroundColor="surface.background" scroll>
-      <View style={{ gap: spacing.xl }}>
-        <HomeHeader greeting={greetingFor(name)} subtitle={subtitle} />
-
-        {hasIncompleteProfile || hasNoSubjects ? (
-          <SetupPrompt
-            missingSubjects={hasNoSubjects}
-            onPress={() => navigation.navigate(hasNoSubjects ? "SubjectsSelection" : "ProfileSetup")}
-          />
-        ) : null}
-
-        {mode === "loading" ? <HomeSkeleton cards={3} label="جاري تحميل الرئيسية..." /> : null}
-
-        {mode === "unknown" ? (
-          <AppErrorState
-            description="تعذر معرفة حالة خططك واختباراتك الآن. تحقق من الاتصال وحاول مرة أخرى."
-            imageSource={assets.empty.apiError}
-            onAction={() => {
-              void studyPlansQuery.refetch();
-              void quizzesQuery.refetch();
-            }}
-            title="تعذر تحميل الرئيسية"
-          />
-        ) : null}
-
-        {mode === "new" ? (
-          <NewUserStart
-            onUpload={() => navigation.navigate("SourceUpload")}
-            showAdvicePlaceholder={rasheedAvailable}
-          />
-        ) : null}
-
-        {mode === "returning" ? (
-          <>
-            <TodaySection
-              error={todayPlanQuery.isError ? todayPlanQuery.error : null}
-              feedback={taskActions.feedback}
-              isLoading={todayPlanQuery.isLoading}
-              isPending={taskActions.isPending}
-              onCreatePlan={() => navigation.navigate("Khota")}
-              onOpenAll={() => navigation.navigate("TodayTasks")}
-              onOpenTask={(task) =>
-                navigation.navigate("StudyTaskDetails", { taskId: task.id, planId: task.plan.id })
-              }
-              onRetry={() => void todayPlanQuery.refetch()}
-              onRun={(task, action, message) => void taskActions.run(task, action, message)}
-              tasks={todayTasks}
-            />
-
-            {attemptToContinue || jobToContinue ? (
-              <ContinueSection attempt={attemptToContinue} job={jobToContinue} />
-            ) : null}
-
-            {rasheedAvailable ? (
-              <AdviceSection
-                advice={
-                  latestAdvice
-                    ? { title: latestAdvice.title, nextAction: latestAdvice.next_best_action }
-                    : undefined
-                }
-                error={recommendationsQuery.isError ? recommendationsQuery.error : null}
-                isLoading={recommendationsQuery.isLoading}
-                onOpen={() =>
-                  latestAdvice &&
-                  navigation.navigate("RecommendationDetails", { recommendationId: latestAdvice.id })
-                }
-                onRetry={() => void recommendationsQuery.refetch()}
-              />
-            ) : null}
-
-            <QuickStart
-              fahes={fahesAvailable}
-              khota={khotaAvailable}
-              kholasa={kholasaAvailable}
-              onLibrary={() => navigateToTab(navigation, "Library")}
-              onPlan={() => navigation.navigate("Khota")}
-              onQuiz={() => navigation.navigate("AITaskForm", { character: "fahes" })}
-              onSummary={() => navigation.navigate("Kholasa")}
-              onUpload={() => navigation.navigate("SourceUpload")}
-            />
-          </>
-        ) : null}
+    <AppShell scroll>
+      <View style={{ gap: spacing["2xl"] }}>
+        <View style={{ gap: spacing.xs }}>
+          <AppText variant="h2" weight="bold">{ui("مرحبًا")} {firstNameOf(user?.full_name)}</AppText>
+          <AppText color="text.muted">{ui("هل أنت مستعد لجلسة دراسة هادئة ومنظمة اليوم؟")}</AppText>
+        </View>
+        {!studentProfile?.is_setup_completed ? (
+          <SetupPrompt missingSubjects={false} onPress={() => navigation.navigate("ProfileSetup")} />
+        ) : subjects.data?.count === 0 && (
+          <SetupPrompt missingSubjects onPress={() => navigation.navigate("SubjectsSelection")} />
+        )}
+        <AppCard style={{ gap: spacing.md }}>
+          <View style={row}>
+            <Image source={require("../../../assets/characters/kholasa/stitch.png")} style={{ width: 80, height: 88 }} resizeMode="contain" />
+            <View style={{ flex: 1, gap: spacing.xs }}>
+              <AppText variant="title" weight="bold" color="characters.kholasa">{ui("لخّص محاضراتك مع خُلاصة")}</AppText>
+              <AppText variant="bodySmall" color="text.muted">{ui("اختر مصدرًا دراسيًا للحصول على ملخّص منظّم يسهل مراجعته.")}</AppText>
+            </View>
+          </View>
+          <AppButton title={ui("جرّب التلخيص")} variant="outline" onPress={() => navigateTo(navigation, "Kholasa")} />
+        </AppCard>
+        {job && <AppButton title={ui("متابعة المهمة الجارية")} onPress={() => navigation.navigate("AIJobProgress", { jobId: job.public_id })} />}
+        {recent.isLoading ? <HomeSkeleton cards={2} label={ui("جارٍ تحميل المشاريع")} /> :
+          recent.isError ? <AppErrorState compact title={ui("تعذر تحميل المشاريع")} onAction={() => void recent.refetch()} /> :
+          projects?.length ? (
+            <View style={{ gap: spacing.md }}>
+              <View style={row}>
+                <AppText style={{ flex: 1 }} weight="bold" variant="title">{ui("مشاريعك الأخيرة")}</AppText>
+                <AppButton size="sm" title={ui("+ مشروع جديد")} onPress={create} />
+              </View>
+              {projects.map(project => (
+                <AppCard key={project.public_id} onPress={() => navigation.navigate("ProjectDetails", { projectId: project.public_id })} style={{ gap: spacing.xs }}>
+                  <AppText weight="semiBold">{project.title}</AppText>
+                  <AppText color="text.muted" variant="bodySmall">{project.goal || project.source_count + " مصادر"} · {new Date(project.updated_at).toLocaleDateString(uiLocale())}</AppText>
+                </AppCard>
+              ))}
+            </View>
+          ) : (
+            <AppCard style={{ gap: spacing.lg, alignItems: "center" }}>
+              <AppIcon name="book-outline" color="brand.gold" size={32} />
+              <AppText variant="title" weight="bold">{ui("أنشئ مشروعك الأول")}</AppText>
+              <AppText align="center" color="text.muted">{ui("اجمع ملفات مادتك أو محاضراتك في مساحة واحدة، ودع شخصيات برّاق تساعدك في التلخيص والتخطيط.")}</AppText>
+              <AppButton fullWidth title={ui("+ إنشاء مشروع جديد")} onPress={create} />
+            </AppCard>
+          )}
+        <AppButton variant="ghost" title={ui("كل المشاريع والأرشيف")} onPress={() => navigation.navigate("Projects")} />
       </View>
     </AppShell>
   );

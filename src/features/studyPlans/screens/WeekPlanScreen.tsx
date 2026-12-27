@@ -1,3 +1,5 @@
+import { ui , uiFormat } from "../../../config/language";
+import { CompanionHeading } from "../../characters/components/CompanionRail";
 import dayjs from "dayjs";
 import React, { useState } from "react";
 import { View } from "react-native";
@@ -19,12 +21,10 @@ import {
 } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
 import { spacing } from "../../../theme";
 import { formatApiDate, formatDateRange } from "../../../utils/dates";
 import { formatMinutes } from "../../../utils/formatters";
-import { CharacterHeroCard } from "../../characters/components/CharacterHeroCard";
 import { useWeekPlanQuery } from "../api/studyPlansQueries";
 import { shift } from "../local/schedule";
 import type { StudyTaskStatus } from "../types";
@@ -40,7 +40,7 @@ const taskStatusIconMeta: Record<StudyTaskStatus, { icon: React.ComponentProps<t
 };
 
 export const WeekPlanScreen = ({ navigation }: Props) => {
-  const { colors } = useAppTheme();
+  const [missed, setMissed] = useState(false);
   const [startDate, setStartDate] = useState<string | undefined>(undefined);
   const weekPlanQuery = useWeekPlanQuery(startDate);
 
@@ -55,15 +55,15 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
         leftIcon={<AppIcon color="text.primary" name="chevron-forward-outline" size={16} />}
         onPress={() => shiftWeek(-1)}
         size="sm"
-        title="الأسبوع السابق"
+        title={ui("الأسبوع السابق")}
         variant="secondary"
       />
-      <AppButton onPress={() => setStartDate(undefined)} size="sm" title="الأسبوع الحالي" />
+      <AppButton onPress={() => setStartDate(undefined)} size="sm" title={ui("الأسبوع الحالي")} />
       <AppButton
         onPress={() => shiftWeek(1)}
         rightIcon={<AppIcon color="text.primary" name="chevron-back-outline" size={16} />}
         size="sm"
-        title="الأسبوع التالي"
+        title={ui("الأسبوع التالي")}
         variant="secondary"
       />
     </View>
@@ -72,7 +72,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
   if (weekPlanQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل خطة الأسبوع..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل خطة الأسبوع...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -84,7 +84,7 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
           description={weekPlanQuery.error.message}
           imageSource={assets.empty.apiError}
           onAction={() => void weekPlanQuery.refetch()}
-          title="فشل تحميل خطة الأسبوع"
+          title={ui("فشل تحميل خطة الأسبوع")}
         />
       </AppShell>
     );
@@ -98,11 +98,11 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
         <View style={{ gap: spacing["2xl"] }}>
           {weekNavigation}
           <AppEmptyState
-            actionLabel="إنشاء خطة"
-            description="لا توجد مهام في هذا الأسبوع. يمكنك الانتقال إلى أسبوع آخر أو إنشاء خطة."
+            actionLabel={ui("إنشاء خطة")}
+            description={ui("لا توجد مهام في هذا الأسبوع. يمكنك الانتقال إلى أسبوع آخر أو إنشاء خطة.")}
             imageSource={assets.empty.weekPlan}
             onAction={() => navigation.navigate("AITaskForm", { character: "khota" })}
-            title="لا توجد مهام هذا الأسبوع"
+            title={ui("لا توجد مهام هذا الأسبوع")}
           />
         </View>
       </AppShell>
@@ -122,34 +122,33 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
   });
   const totalWeekTasks = days.reduce((sum, day) => sum + day.summary.total_tasks, 0);
   const completedWeekTasks = days.reduce((sum, day) => sum + day.summary.completed_tasks, 0);
+  const displayed = missed ? days.filter(day => day.date < formatApiDate(dayjs())).map(day => ({
+    ...day, tasks: day.tasks.filter(task => task.status === "pending" || task.status === "in_progress"),
+  })).filter(day => day.tasks.length > 0) : days;
   const weekProgress = totalWeekTasks > 0 ? completedWeekTasks / totalWeekTasks : 0;
 
   return (
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
-        <CharacterHeroCard
-          accentColor={colors.characters.khota}
-          description={formatDateRange(weekPlan.start_date, weekPlan.end_date)}
-          imageSource={assets.characters.khota.thinking}
-          name="خُطى"
-          role="تنظيم اليوم والخطط"
-          statusLabel="متاح"
-          title="خطة الأسبوع"
-        />
+        <CompanionHeading character="khota" title={ui("خطة الأسبوع")} />
+        <AppText color="text.muted">{formatDateRange(weekPlan.start_date, weekPlan.end_date)}</AppText>
 
         {weekNavigation}
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <BaraqSectionHeader showThread={false} title="ملخص الأسبوع" />
+          <BaraqSectionHeader showThread={false} title={ui("ملخص الأسبوع")} />
           <AppProgressBar
-            label={`${completedWeekTasks} / ${totalWeekTasks} مهام مكتملة خلال هذا الأسبوع`}
+            label={uiFormat("{0} / {1} مهام مكتملة خلال هذا الأسبوع", completedWeekTasks, totalWeekTasks)}
             progress={weekProgress}
             tone="blue"
           />
         </AppCard>
 
         <View style={{ gap: spacing.md }}>
-          {days.map((day, index) => (
+          <AppButton variant={missed ? "primary" : "secondary"}
+            title={missed ? ui("عرض الأسبوع كاملًا") : ui("المهام الفائتة هذا الأسبوع")} onPress={() => setMissed(!missed)} />
+          {missed && !displayed.length && <AppText>{ui("لا توجد مهام فائتة في هذا الأسبوع.")}</AppText>}
+          {displayed.map((day, index) => (
             <FadeInView delay={index * 60} key={day.date}>
               <AppCard style={{ gap: spacing.md }} variant="default">
                 <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
@@ -166,28 +165,24 @@ export const WeekPlanScreen = ({ navigation }: Props) => {
 
                 <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.md }}>
                   <AppText color="text.secondary" variant="bodySmall">
-                    {formatTaskCount(day.summary.total_tasks)}
+                    {missed ? "إجمالي اليوم · " + formatTaskCount(day.summary.total_tasks) : formatTaskCount(day.summary.total_tasks)}
                   </AppText>
                   <AppText color="text.secondary" variant="bodySmall">
-                    {day.summary.completed_tasks} مكتملة
-                  </AppText>
+                    {day.summary.completed_tasks}{" "}{ui("مكتملة")}</AppText>
                   <AppText color="text.secondary" variant="bodySmall">
-                    {day.summary.pending_tasks} متبقية
-                  </AppText>
+                    {day.summary.pending_tasks}{" "}{ui("متبقية")}</AppText>
                   <AppText color="text.secondary" variant="bodySmall">
                     {formatMinutes(day.summary.total_estimated_minutes)}
                   </AppText>
                 </View>
 
                 {day.tasks.length === 0 ? (
-                  <AppText color="text.muted" variant="caption">
-                    لا توجد مهام لهذا اليوم.
-                  </AppText>
+                  <AppText color="text.muted" variant="caption">{ui("لا توجد مهام لهذا اليوم.")}</AppText>
                 ) : (
                   <View>
                     {day.tasks.map((task) => (
                       <AppListRow
-                        description={`${task.plan.subject?.name ?? "بدون مادة"} • ${formatMinutes(task.estimated_minutes)}`}
+                        description={`${task.plan.subject?.name ?? ui("بدون مادة")} • ${formatMinutes(task.estimated_minutes)}`}
                         icon={(taskStatusIconMeta[task.status] ?? taskStatusIconMeta.pending).icon}
                         iconColor={(taskStatusIconMeta[task.status] ?? taskStatusIconMeta.pending).color}
                         key={task.id}

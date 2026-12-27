@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -12,7 +13,7 @@ export const BootstrapErrorScreen = ({ message, onRetry }: { message: string; on
       <View style={{ alignItems: "center" }}>
         <GemCluster size={72} />
       </View>
-      <AppErrorState description={message} onAction={onRetry} title="تعذر بدء التطبيق" />
+      <AppErrorState description={message} onAction={onRetry} title={ui("تعذر بدء التطبيق")} />
     </View>
   </AppShell>
 );

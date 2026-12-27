@@ -2,9 +2,21 @@ appId: com.baraq.app
 ---
 - launchApp:
     clearState: true
-- assertVisible: "نظّم دراستك"
-- tapOn: "التالي"
-- assertVisible: "تعلّم من مصادرك"
-- tapOn: "التالي"
-- assertVisible: "تابع تقدمك"
-- tapOn: "ابدأ الآن"
+- extendedWaitUntil:
+    visible: "جهّز مساحتك الدراسية"
+    timeout: 30000
+- assertVisible: "طالب جامعي"
+- scrollUntilVisible:
+    element:
+      text: "منهج مدرسي أو دراسة مستقلة"
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: "welcome-next"
+    direction: DOWN
+- tapOn:
+    id: "welcome-next"
+- extendedWaitUntil:
+    visible:
+      id: "login-email"
+    timeout: 30000

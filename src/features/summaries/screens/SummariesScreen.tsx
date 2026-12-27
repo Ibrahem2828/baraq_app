@@ -1,3 +1,5 @@
+import { ui, uiLocale } from "../../../config/language";
+import { CompanionHeading } from "../../characters/components/CompanionRail";
 import React from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -7,10 +9,10 @@ import { AnimatedCard } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
 import { AppBadge, AppEmptyState, AppErrorState, AppIcon, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
-import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
+import { BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
-import { spacing, withOpacity } from "../../../theme";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { spacing } from "../../../theme";
 import { useSummariesQuery } from "../api/summariesQueries";
 import { plain, positive } from "../../conversation/content";
 import type { Summary } from "../types";
@@ -21,39 +23,18 @@ const SummaryStatusBadge = ({ summary }: { summary: Summary }) =>
   !plain(summary.short_summary) && !plain(summary.detailed_summary) ? (
     <AppBadge
       icon={<AppIcon color="brand.gold" name="time-outline" size={12} />}
-      label="بدون نص"
+      label={ui("بدون نص")}
       tone="gold"
     />
   ) : (
     <AppBadge
       icon={<AppIcon color="semantic.success" name="checkmark-circle" size={12} />}
-      label="جاهز"
+      label={ui("جاهز")}
       tone="green"
     />
   );
 
-const ListHeader = () => {
-  const { colors } = useAppTheme();
-  return (
-    <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.sm, marginBottom: spacing.md }}>
-      <View
-        style={{
-          alignItems: "center",
-          backgroundColor: withOpacity(colors.brand.blue, 14),
-          borderRadius: 999,
-          height: 40,
-          justifyContent: "center",
-          width: 40,
-        }}
-      >
-        <AppIcon color="brand.blue" name="document-text" size={20} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <BaraqSectionHeader description="ملخصات ذكية لمصادرك الدراسية." showThread={false} title="خلاصة" />
-      </View>
-    </View>
-  );
-};
+const ListHeader = () => <CompanionHeading character="kholasa" title={ui("ملخصات خُلاصة")} />;
 
 const SummariesSkeletonList = () => (
   <View style={{ gap: spacing.md, padding: spacing.lg }}>
@@ -83,10 +64,10 @@ export const SummariesScreen = ({ navigation }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description="تعذّر تحميل الملخّصات."
+          description={ui("تعذّر تحميل الملخّصات.")}
           imageSource={assets.empty.apiError}
           onAction={() => void query.refetch()}
-          title="تعذر تحميل الملخصات"
+          title={ui("تعذر تحميل الملخصات")}
         />
       </AppShell>
     );
@@ -100,9 +81,9 @@ export const SummariesScreen = ({ navigation }: Props) => {
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
           <AppEmptyState
-            description="أنشئ ملخصًا من مصدر مدعوم ليظهر هنا."
+            description={ui("أنشئ ملخصًا من مصدر مدعوم ليظهر هنا.")}
             imageSource={assets.empty.noResults}
-            title="لا توجد ملخصات"
+            title={ui("لا توجد ملخصات")}
           />
         }
         ListHeaderComponent={<ListHeader />}
@@ -110,7 +91,7 @@ export const SummariesScreen = ({ navigation }: Props) => {
         renderItem={({ item, index }) => (
           <AnimatedCard
             delay={index * 60}
-            onPress={() => navigation.navigate("SummaryDetails", { summaryId: item.id })}
+            onPress={() => navigateTo(navigation, "SummaryDetails", { summaryId: item.id })}
             style={{ gap: spacing.sm }}
             variant="elevated"
           >
@@ -145,13 +126,12 @@ export const SummariesScreen = ({ navigation }: Props) => {
                   size={13}
                 />
                 <AppText color="text.muted" variant="caption">
-                  {new Date(plain(item.created_at, 60)).toLocaleDateString("ar")}
+                  {new Date(plain(item.created_at, 60)).toLocaleDateString(uiLocale())}
                 </AppText>
               </View>
               {Array.isArray(item.key_points) && item.key_points.length ? (
                 <AppText color="text.muted" variant="caption">
-                  {item.key_points.length} نقاط أساسية
-                </AppText>
+                  {item.key_points.length}{" "}{ui("نقاط أساسية")}</AppText>
               ) : null}
             </View>
           </AnimatedCard>

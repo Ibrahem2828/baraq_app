@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -21,7 +22,7 @@ type Props = NativeStackScreenProps<AppStackParamList, "CollectionCreate">;
 
 const iconPresets = ["م", "ك", "خ", "ب", "ع"];
 
-export const CollectionCreateScreen = ({ navigation }: Props) => {
+export const CollectionCreateScreen = ({ navigation, route }: Props) => {
   const { colors } = useAppTheme();
   const colorPresets = useMemo(
     () => [colors.brand.blue, colors.brand.green, colors.brand.red, colors.brand.purple, colors.brand.pink],
@@ -49,7 +50,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
     setLocalError(null);
 
     if (!name.trim()) {
-      setLocalError("اكتب اسمًا واضحًا للمجلد.");
+      setLocalError(ui("اكتب اسمًا واضحًا للمجلد."));
       return;
     }
 
@@ -57,13 +58,13 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
     saving.current = true;
     try {
       // The backend needs a project for every folder; find or create the student's project for this subject.
-      const { project } = await ensureProject.mutateAsync({
+      const projectId = route?.params?.projectId ?? (await ensureProject.mutateAsync({
         id: subjectId === null ? null : Number(subjectId),
         name: selectedSubjectName,
-      });
+      })).project.public_id;
       const collection = await createMutation.mutateAsync({
         name: name.trim(),
-        project: project.public_id,
+        project: projectId,
         description: description.trim() || undefined,
         subject: subjectId ?? undefined,
         color,
@@ -71,7 +72,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
       });
       if (getSessionGeneration() !== generation || !navigation.isFocused()) return;
       if (!positive(collection?.id)) {
-        setLocalError("تحقّق من المكتبة قبل تكرار الطلب.");
+        setLocalError(ui("تحقّق من المكتبة قبل تكرار الطلب."));
         return;
       }
       navigation.replace("CollectionDetails", { collectionId: collection.id });
@@ -86,29 +87,27 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing["2xl"] }}>
         <BaraqSectionHeader
-          description="استخدم المجلد لتنظيم مصادر مادة أو مشروع."
-          title="إنشاء مجلد دراسي"
+          description={ui("استخدم المجلد لتنظيم مصادر مادة أو مشروع.")}
+          title={ui("إنشاء مجلد دراسي")}
         />
 
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
-          <AppTextInput label="اسم المجلد" onChangeText={setName} placeholder="مثال: الرياضيات" required value={name} />
+          <AppTextInput label={ui("اسم المجلد")} onChangeText={setName} placeholder={ui("مثال: الرياضيات")} required value={name} />
           <AppTextInput
-            label="وصف اختياري"
+            label={ui("وصف اختياري")}
             multiline
             onChangeText={setDescription}
-            placeholder="ملاحظات قصيرة عن هذا المجلد"
+            placeholder={ui("ملاحظات قصيرة عن هذا المجلد")}
             value={description}
           />
 
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              المادة اختياريًا
-            </AppText>
+            <AppText variant="label" weight="medium">{ui("المادة اختياريًا")}</AppText>
             <AppButton
               fullWidth
               leftIcon={<AppIcon color={subjectId ? "text.primary" : "text.inverse"} name="close-circle-outline" size={16} />}
               onPress={() => setSubjectId(null)}
-              title={subjectId ? "إلغاء ربط المادة" : "بدون مادة"}
+              title={subjectId ? ui("إلغاء ربط المادة") : ui("بدون مادة")}
               variant={subjectId ? "secondary" : "primary"}
             />
             {subjects.map((item) => {
@@ -125,22 +124,19 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
               );
             })}
             {selectedSubjectName ? (
-              <AppText color="text.secondary" variant="caption">
-                المادة المختارة: {selectedSubjectName}
+              <AppText color="text.secondary" variant="caption">{ui("المادة المختارة:")}{" "}{selectedSubjectName}
               </AppText>
             ) : null}
           </View>
 
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              اللون
-            </AppText>
+            <AppText variant="label" weight="medium">{ui("اللون")}</AppText>
             <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {colorPresets.map((item) => {
                 const isSelected = color === item;
                 return (
                   <PressableScale
-                    accessibilityLabel="اختيار لون المجلد"
+                    accessibilityLabel={ui("اختيار لون المجلد")}
                     accessibilityRole="button"
                     key={item}
                     onPress={() => setColor(item)}
@@ -166,9 +162,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
           </View>
 
           <View style={{ gap: spacing.sm }}>
-            <AppText variant="label" weight="medium">
-              الأيقونة
-            </AppText>
+            <AppText variant="label" weight="medium">{ui("الأيقونة")}</AppText>
             <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {iconPresets.map((item) => (
                 <AppButton
@@ -187,7 +181,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
           <AppErrorState
             compact
             description={localError ?? ensureProject.error?.message ?? createMutation.error?.message}
-            title="تعذر إنشاء المجلد"
+            title={ui("تعذر إنشاء المجلد")}
           />
         ) : null}
 
@@ -196,7 +190,7 @@ export const CollectionCreateScreen = ({ navigation }: Props) => {
           leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={18} />}
           loading={ensureProject.isPending || createMutation.isPending}
           onPress={submit}
-          title="إنشاء المجلد"
+          title={ui("إنشاء المجلد")}
         />
       </View>
     </AppShell>

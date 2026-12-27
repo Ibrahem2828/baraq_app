@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../config/language";
 import React, { PropsWithChildren } from "react";
 import { View } from "react-native";
 
@@ -19,7 +20,7 @@ export const BaraqCoachMark = ({ children, description, onDismiss, title, visibl
         <AppCard style={{ gap: spacing.sm }} variant="muted">
           <AppText variant="title" weight="bold">{title}</AppText>
           <AppText color="text.secondary" variant="bodySmall">{description}</AppText>
-          <AppButton accessibilityLabel={`فهمت: ${title}`} onPress={onDismiss} size="sm" title="فهمت" variant="secondary" />
+          <AppButton accessibilityLabel={uiFormat("فهمت: {0}", title)} onPress={onDismiss} size="sm" title={ui("فهمت")} variant="secondary" />
         </AppCard>
       </View>
     ) : null}

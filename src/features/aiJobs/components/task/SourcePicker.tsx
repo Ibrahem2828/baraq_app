@@ -1,3 +1,4 @@
+import { ui } from "../../../../config/language";
 import React from "react";
 import { Pressable, View } from "react-native";
 
@@ -24,17 +25,15 @@ export const SourcePicker = ({ error, hint, locked, lockedFolderName, onToggle, 
   const { colors } = useAppTheme();
 
   return (
-    <FormSection hint={hint} title="الملفات">
+    <FormSection hint={hint} title={ui("الملفات")}>
       {locked ? (
         <AppCard variant="muted">
-          <AppText weight="semiBold">{lockedFolderName ?? "المجلد المختار"}</AppText>
+          <AppText weight="semiBold">{lockedFolderName ?? ui("المجلد المختار")}</AppText>
         </AppCard>
       ) : (
         <View style={{ gap: spacing.sm }}>
           {sources.length === 0 ? (
-            <AppText color="text.secondary" variant="bodySmall">
-              لا توجد ملفات جاهزة بعد.
-            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">{ui("لا توجد ملفات جاهزة بعد.")}</AppText>
           ) : null}
           {sources.map((item) => {
             const checked = selected.some((id) => String(id) === String(item.id));

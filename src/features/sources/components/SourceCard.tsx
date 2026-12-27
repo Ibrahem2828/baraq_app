@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -68,7 +69,7 @@ export const SourceCard = ({ onPress, source }: Props) => {
         onPress={onPress}
         rightIcon={<AppIcon color="text.primary" name="chevron-back" size={16} />}
         size="sm"
-        title="فتح المصدر"
+        title={ui("فتح المصدر")}
         variant="secondary"
       />
     </AppCard>

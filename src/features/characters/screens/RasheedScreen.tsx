@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -23,6 +24,7 @@ import { spacing } from "../../../theme";
 import { useUserSubjectsQuery } from "../../subjects/api/subjectsQueries";
 import { CharacterActionCard } from "../components/CharacterActionCard";
 import { CharacterHeroCard } from "../components/CharacterHeroCard";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Rasheed">;
@@ -47,12 +49,13 @@ export const RasheedScreen = ({ navigation }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor={accentColor}
-          description="أنا رشيد، أساعدك على فهم تقدمك الدراسي واختيار خطواتك التالية."
+          description={ui("أنا رشيد، أساعدك على فهم تقدمك الدراسي واختيار خطواتك التالية.")}
           imageSource={assets.characters.rasheed.advice}
-          name="رشيد"
-          role="الإرشاد وتحسين التجربة"
-          statusLabel="إرشاد وتوصيات"
-          title={`مرحبًا ${user?.full_name?.trim().split(/\s+/)[0] ?? "بك"}`}
+          name={ui("رشيد")}
+          role={ui("الإرشاد وتحسين التجربة")}
+          statusLabel={ui("إرشاد وتوصيات")}
+          statusTone="green"
+          title={uiFormat("مرحبًا {0}", user?.full_name?.trim().split(/\s+/)[0] ?? ui("بك"))}
         />
 
         <AppCard style={{ gap: spacing.md }} variant="muted">
@@ -65,17 +68,17 @@ export const RasheedScreen = ({ navigation }: Props) => {
                   size={14}
                 />
               }
-              label={isProfileComplete ? "الملف مكتمل" : "الملف غير مكتمل"}
+              label={isProfileComplete ? ui("الملف مكتمل") : ui("الملف غير مكتمل")}
               tone={isProfileComplete ? "green" : "gold"}
             />
             <AppBadge
               icon={<AppIcon color="brand.blue" name="book-outline" size={14} />}
-              label={`${subjectCount} مواد`}
+              label={uiFormat("{0} مواد", subjectCount)}
               tone="blue"
             />
           </View>
           <AppText color="text.secondary" variant="bodySmall">
-            {studentProfile?.education_stage_name || "يمكنك إكمال ملفك الدراسي متى شئت، بدون تعطيل استخدام التطبيق."}
+            {studentProfile?.education_stage_name || ui("يمكنك إكمال ملفك الدراسي متى شئت، بدون تعطيل استخدام التطبيق.")}
           </AppText>
         </AppCard>
 
@@ -83,75 +86,73 @@ export const RasheedScreen = ({ navigation }: Props) => {
           <FadeInView delay={0}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel={isProfileComplete ? "تعديل الملف الدراسي" : "أكمل ملفك الدراسي"}
-              description="أضف مرحلتك الدراسية وهدفك لتظهر الخطط والاقتراحات بشكل أوضح."
+              actionLabel={isProfileComplete ? ui("تعديل الملف الدراسي") : ui("أكمل ملفك الدراسي")}
+              description={ui("أضف مرحلتك الدراسية وهدفك لتظهر الخطط والاقتراحات بشكل أوضح.")}
               icon="person-circle-outline"
-              onPress={() => navigation.navigate("ProfileSetup")}
-              title="الملف الدراسي"
+              onPress={() => navigateTo(navigation, "ProfileSetup")}
+              title={ui("الملف الدراسي")}
             />
           </FadeInView>
           <FadeInView delay={60}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel="اختر موادك"
-              description="اختيار المواد ينعكس مباشرة على الخطط والاختبارات المتاحة لك."
+              actionLabel={ui("اختر موادك")}
+              description={ui("اختيار المواد ينعكس مباشرة على الخطط والاختبارات المتاحة لك.")}
               icon="book-outline"
-              onPress={() => navigation.navigate("SubjectsSelection")}
-              title="المواد"
+              onPress={() => navigateTo(navigation, "SubjectsSelection")}
+              title={ui("المواد")}
             />
           </FadeInView>
           <FadeInView delay={120}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel="الملف الشخصي"
-              description="راجع بيانات حسابك وانتقل إلى الإعدادات عند الحاجة."
+              actionLabel={ui("الملف الشخصي")}
+              description={ui("راجع بيانات حسابك وانتقل إلى الإعدادات عند الحاجة.")}
               icon="person-outline"
-              onPress={() => navigation.navigate("Profile")}
+              onPress={() => navigateTo(navigation, "Profile")}
               onSecondaryAction={() => navigateToTab(navigation, "Account")}
-              secondaryActionLabel="الإعدادات"
-              title="حسابك"
+              secondaryActionLabel={ui("الإعدادات")}
+              title={ui("حسابك")}
             />
           </FadeInView>
           <FadeInView delay={180}>
             <CharacterActionCard
               accentColor={accentColor}
-              actionLabel="فتح مكتبتي"
-              description="نظّم مصادر المادة في مجلد، ثم اطلب من رشيد توصيات تساعدك على التقدم."
+              actionLabel={ui("فتح مكتبتي")}
+              description={ui("نظّم مصادر المادة في مجلد، ثم اطلب من رشيد توصيات تساعدك على التقدم.")}
               icon="folder-open-outline"
               onPress={() => navigateToTab(navigation, "Library")}
-              title="نظّم مصادر مادة كاملة"
+              title={ui("نظّم مصادر مادة كاملة")}
             />
           </FadeInView>
         </View>
 
         {subjectsQuery.isLoading ? (
-          <AppLoading label="جاري تحميل المواد..." />
+          <AppLoading label={ui("جاري تحميل المواد...")} />
         ) : subjectsQuery.isError ? (
           <AppErrorState
             compact
             description={subjectsQuery.error.message}
             imageSource={assets.empty.apiError}
             onAction={() => void subjectsQuery.refetch()}
-            title="تعذر تحميل المواد"
+            title={ui("تعذر تحميل المواد")}
           />
         ) : null}
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <BaraqSectionHeader showThread={false} title="اقتراحات رشيد" />
-          <AppText color="text.secondary" variant="bodySmall">
-            اعرض الاقتراحات التي أنشأها الخادم لحسابك، ثم حدّد ما قرأته منها.
-          </AppText>
+          <BaraqSectionHeader showThread={false} title={ui("اقتراحات رشيد")} />
+          <AppText color="text.secondary" variant="bodySmall">{ui("اعرض الاقتراحات التي أنشأها الخادم لحسابك، ثم حدّد ما قرأته منها.")}</AppText>
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.primary" name="bulb-outline" size={16} />}
-            onPress={() => navigation.navigate("Recommendations")}
-            title="عرض الاقتراحات"
+            onPress={() => navigateTo(navigation, "Recommendations")}
+            title={ui("عرض الاقتراحات")}
             variant="secondary"
           />
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="default">
-          <BaraqSectionHeader showThread={false} title="نصائح رشيد" />
+          <BaraqSectionHeader showThread={false} title={ui("نصائح رشيد")} />
           <View style={{ gap: spacing.sm }}>
             {tips.map((tip) => (
               <View
@@ -169,7 +170,7 @@ export const RasheedScreen = ({ navigation }: Props) => {
             fullWidth
             onPress={() => navigateToTab(navigation, "Home")}
             size="sm"
-            title="العودة إلى الرئيسية"
+            title={ui("العودة إلى الرئيسية")}
             variant="secondary"
           />
         </AppCard>

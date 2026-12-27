@@ -4,13 +4,16 @@ appId: ${QA_APP_ID}
 - launchApp
 - extendedWaitUntil:
     visible:
-      text: "تخطي|مرحبًا بعودتك|تسجيل الدخول"
+      text: "جهّز مساحتك الدراسية|مرحبًا بعودتك|تسجيل الدخول"
     timeout: 30000
 - runFlow:
     when:
-      visible:
-        id: "welcome-skip"
+      visible: "جهّز مساحتك الدراسية"
     commands:
+      - scrollUntilVisible:
+          element:
+            id: "welcome-skip"
+          direction: DOWN
       - tapOn:
           id: "welcome-skip"
 - scrollUntilVisible:

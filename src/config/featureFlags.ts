@@ -7,10 +7,12 @@ export type FeatureFlagKey =
   | "openSourceFile"
   | "kholasa"
   | "sada"
+  | "fahes"
+  | "rasheed"
   | "monitoring";
 
-/** Student-facing roster for Baraq V1: Khulasa (summaries) and Khuta (study planning). Backend availability is separate. */
-export const MOBILE_V1_CHARACTER_KEYS = ["kholasa", "khota"] as const;
+/** Student-facing Stitch roster. Backend capabilities still govern each action. */
+export const MOBILE_V1_CHARACTER_KEYS = ["kholasa", "fahes", "khota", "sada", "rasheed"] as const;
 export type MobileCharacterKey = "rasheed" | "fahes" | "khota" | "kholasa" | "sada";
 
 export const isCharacterAvailable = (key: MobileCharacterKey): boolean =>
@@ -21,10 +23,10 @@ const previewOnly = APP_ENV !== "production";
 export const featureFlags: Readonly<Record<FeatureFlagKey, boolean>> = {
   editStudyPlan: previewOnly && enabled(process.env.EXPO_PUBLIC_FEATURE_EDIT_STUDY_PLAN),
   openSourceFile: enabled(process.env.EXPO_PUBLIC_FEATURE_OPEN_SOURCE_FILE),
-  // V1 exposes Khulasa and Khuta. The other assistants stay hidden in the
-  // student build; backend/admin capabilities remain unchanged.
   kholasa: isCharacterAvailable("kholasa"),
-  sada: false,
+  sada: isCharacterAvailable("sada"),
+  fahes: isCharacterAvailable("fahes"),
+  rasheed: isCharacterAvailable("rasheed"),
   monitoring: enabled(process.env.EXPO_PUBLIC_MONITORING_ENABLED),
 } as const;
 

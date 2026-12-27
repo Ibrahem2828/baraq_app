@@ -1,3 +1,4 @@
+import { ui } from "../../../../config/language";
 import React from "react";
 
 import { FormSection } from "../../../../components/forms";
@@ -14,14 +15,14 @@ type Props = {
 
 export const KhotaFields = ({ errors, onPatch, values }: Props) => (
   <>
-    <FormSection title="مدة الخطة">
+    <FormSection title={ui("مدة الخطة")}>
       <SingleChoiceChips
         onChange={(planDays) => onPatch({ planDays })}
         options={planLengths}
         value={values.planDays}
       />
     </FormSection>
-    <FormSection title="وقتك اليومي (دقيقة)">
+    <FormSection title={ui("وقتك اليومي (دقيقة)")}>
       <SingleChoiceChips
         onChange={(dailyMinutes) => onPatch({ dailyMinutes })}
         options={dailyChoices}
@@ -29,7 +30,7 @@ export const KhotaFields = ({ errors, onPatch, values }: Props) => (
       />
       <FieldError message={errors.dailyMinutes} />
     </FormSection>
-    <FormSection title="مدة الجلسة الواحدة (دقيقة)">
+    <FormSection title={ui("مدة الجلسة الواحدة (دقيقة)")}>
       <SingleChoiceChips
         onChange={(sessionMinutes) => onPatch({ sessionMinutes })}
         options={sessionChoices}

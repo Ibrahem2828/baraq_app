@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useRef, useState } from "react";
@@ -39,11 +40,13 @@ export const RegisterScreen = ({ navigation }: Props) => {
   useAuthKeyboardHeader(navigation);
   const { isLoading, register } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [accepted, accept] = useState(false);
   const submitting = useRef(false);
   const visibleError = submitError;
   const {
     control,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<RegisterFormValues>({
     defaultValues: {
@@ -58,18 +61,35 @@ export const RegisterScreen = ({ navigation }: Props) => {
 
   const onSubmit = handleSubmit(async (values) => {
     if (submitting.current) return;
+    if (!accepted) {
+      setSubmitError("يرجى الموافقة على الشروط وسياسة الخصوصية للمتابعة.");
+      return;
+    }
     submitting.current = true;
     setSubmitError(null);
     try {
       const email = values.email.trim().toLowerCase();
-      await register({
+      const pending = await register({
         ...values,
         email,
         phone_number: asciiDigits(values.phone_number ?? "") || undefined,
       });
-      navigation.replace("VerifyEmail", { email });
+      navigation.replace("VerifyEmail", {
+        email: pending.email,
+        channel: pending.verification_channel,
+        phoneLastDigits: pending.phone_last_digits,
+        resendAfter: pending.resend_after_seconds,
+      });
     } catch (error) {
       const normalized = normalizeApiError(error);
+      if (normalized.backendCode === "otp_phone_required") {
+        setError("phone_number", { message: "أدخل رقم جوال سوري صالح لاستلام رمز التحقق." });
+        return;
+      }
+      if (normalized.backendCode === "otp_resend_cooldown") {
+        setSubmitError("انتظر انتهاء مهلة إعادة الإرسال ثم أعد محاولة التسجيل.");
+        return;
+      }
       setSubmitError(authFeedback(normalized, "تعذّر إنشاء الحساب. راجع البيانات أو جرّب استعادة كلمة المرور."));
     } finally {
       submitting.current = false;
@@ -79,8 +99,8 @@ export const RegisterScreen = ({ navigation }: Props) => {
   return (
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
-        badgeLabel="حساب جديد"
-        description="أنشئ حسابك، ثم أكّد بريدك برمز التحقق."
+        badgeLabel={ui("حساب جديد")}
+        description={ui("أنشئ حسابك وأكّده برمز التحقق.")}
         footer={
           <View
             style={{
@@ -89,18 +109,14 @@ export const RegisterScreen = ({ navigation }: Props) => {
               gap: spacing.xs,
             }}
           >
-            <AppText color="text.secondary" variant="bodySmall">
-              لديك حساب بالفعل؟
-            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">{ui("لديك حساب بالفعل؟")}</AppText>
             <Pressable accessibilityRole="button" hitSlop={10} disabled={isLoading} onPress={() => navigation.navigate("Login")}>
-              <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
-                تسجيل الدخول
-              </AppText>
+              <AppText color="brand.primary" variant="bodySmall" weight="semiBold">{ui("تسجيل الدخول")}</AppText>
             </Pressable>
           </View>
         }
         icon="person-add-outline"
-        title="إنشاء حساب جديد"
+        title={ui("إنشاء حساب جديد")}
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller
@@ -111,11 +127,11 @@ export const RegisterScreen = ({ navigation }: Props) => {
                 autoComplete="name"
                 autoCapitalize="words"
                 error={errors.full_name?.message}
-                label="الاسم الكامل"
+                label={ui("الاسم الكامل")}
                 leftElement={<AppIcon color="text.secondary" name="person-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={(text) => { onChange(text); setSubmitError(null); }}
-                placeholder="الاسم كما سيظهر في حسابك"
+                placeholder={ui("الاسم كما سيظهر في حسابك")}
                 value={value}
               />
             )}
@@ -132,7 +148,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
                 testID="register-email"
                 error={errors.email?.message}
                 keyboardType="email-address"
-                label="البريد الإلكتروني"
+                label={ui("البريد الإلكتروني")}
                 leftElement={<AppIcon color="text.secondary" name="mail-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={(text) => { onChange(text); setSubmitError(null); }}
@@ -149,9 +165,9 @@ export const RegisterScreen = ({ navigation }: Props) => {
               <AppTextInput
                 autoComplete="tel"
                 error={errors.phone_number?.message}
-                helperText="اختياري."
+                helperText={ui("أدخل رقم جوال سوري لاستلام رمز SMS عند تفعيل هذه القناة.")}
                 keyboardType="phone-pad"
-                label="رقم الهاتف"
+                label={ui("رقم الهاتف")}
                 leftElement={<AppIcon color="text.secondary" name="call-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={(text) => { onChange(text); setSubmitError(null); }}
@@ -168,8 +184,8 @@ export const RegisterScreen = ({ navigation }: Props) => {
               <AppPasswordInput
                 autoComplete="new-password"
                 error={errors.password?.message}
-                helperText="10 أحرف على الأقل."
-                label="كلمة المرور"
+                helperText={ui("10 أحرف على الأقل.")}
+                label={ui("كلمة المرور")}
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={(text) => { onChange(text); setSubmitError(null); }}
@@ -189,7 +205,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
                 returnKeyType="done"
                 onSubmitEditing={() => void onSubmit()}
                 error={errors.password_confirm?.message}
-                label="تأكيد كلمة المرور"
+                label={ui("تأكيد كلمة المرور")}
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={(text) => { onChange(text); setSubmitError(null); }}
@@ -199,6 +215,16 @@ export const RegisterScreen = ({ navigation }: Props) => {
             )}
           />
 
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: accepted }}
+            disabled={isLoading} onPress={() => { accept(!accepted); setSubmitError(null); }}
+            style={{ minHeight: 44, flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.sm }}>
+            <AppIcon name={accepted ? "checkbox" : "square-outline"} color="brand.primary" size={24} />
+            <AppText style={{ flex: 1 }} variant="bodySmall">{ui("أوافق على الشروط وسياسة الخصوصية.")}</AppText>
+          </Pressable>
+          <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap" }}>
+            <AppButton size="sm" variant="ghost" title={ui("الشروط")} onPress={() => navigation.navigate("Terms")} />
+            <AppButton size="sm" variant="ghost" title={ui("سياسة الخصوصية")} onPress={() => navigation.navigate("PrivacyPolicy")} />
+          </View>
           {visibleError ? (
             <View
               style={{
@@ -212,7 +238,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
             >
               <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
               <AppText accessibilityLiveRegion="polite" accessibilityRole="alert" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
-                {visibleError}
+                {ui(visibleError)}
               </AppText>
             </View>
           ) : null}
@@ -222,7 +248,7 @@ export const RegisterScreen = ({ navigation }: Props) => {
             loading={isLoading}
             testID="register-submit"
             onPress={onSubmit}
-            title="إنشاء الحساب"
+            title={ui("إنشاء الحساب")}
           />
         </AppCard>
       </AuthFormShell>

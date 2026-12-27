@@ -25,4 +25,10 @@ describe("apiRoutes", () => {
     expect(apiRoutes.auth.verifyEmail).toBe("/api/v1/auth/verify-email/");
     expect(apiRoutes.auth.resendOtp).toBe("/api/v1/auth/resend-otp/");
   });
+
+  it("keeps wallet and checkout endpoints in the route registry", () => {
+    expect(apiRoutes.subscriptions.wallet).toBe("/api/v1/subscriptions/wallet/");
+    expect(apiRoutes.subscriptions.checkout).toBe("/api/v1/subscriptions/wallet/checkout/");
+    expect(apiRoutes.subscriptions.receipts).toBe("/api/v1/subscriptions/wallet/receipts/");
+  });
 });

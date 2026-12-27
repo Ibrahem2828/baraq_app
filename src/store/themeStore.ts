@@ -40,7 +40,7 @@ export const migrateThemeState = (persisted: unknown, version: number) => {
   }
 
   return {
-    preference: isThemeMode(state.mode) ? state.mode : "system",
+    preference: isThemeMode(state.mode) ? state.mode : "dark",
     motionEnabled: typeof state.motionEnabled === "boolean" ? state.motionEnabled : true,
   } as Pick<ThemeState, "preference" | "motionEnabled">;
 };
@@ -48,7 +48,7 @@ export const migrateThemeState = (persisted: unknown, version: number) => {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      preference: "system",
+      preference: "dark",
       motionEnabled: true,
       hasHydrated: false,
       setPreference: (preference) => set({ preference }),

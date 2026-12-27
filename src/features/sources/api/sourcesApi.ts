@@ -17,6 +17,7 @@ import type {
 } from "../types";
 
 export type StudentSourcesParams = {
+  project?: string;
   page?: number;
   page_size?: number;
   search?: string;
@@ -81,7 +82,7 @@ export const uploadStudentSource = async (
     headers: { "Content-Type": "multipart/form-data" },
     signal: options.signal,
     // Uploads can exceed the default 20 s request timeout on a slow mobile connection.
-    timeout: 0,
+    timeout: 180_000,
     onUploadProgress: options.onProgress
       ? (event) => {
           if (event.total && event.total > 0) {

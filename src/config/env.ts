@@ -21,12 +21,19 @@ export const normalizeApiBaseUrl = (rawValue: string, environment: AppEnvironmen
     throw new Error("EXPO_PUBLIC_API_BASE_URL must be an absolute URL.");
   }
 
-  if (environment === "production" && parsed.protocol !== "https:") {
-    throw new Error("Production API must use HTTPS.");
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error("API origin cannot include credentials, query or fragment.");
+  }
+  if (environment === "staging" && ["baraqapp.com", "www.baraqapp.com", "api.baraqapp.com",
+    "web.baraqapp.com", "dashboard.baraqapp.com"].includes(parsed.hostname.toLowerCase().replace(/\.$/, ""))) {
+    throw new Error("Production API is not allowed in staging.");
+  }
+  if (environment !== "development" && parsed.protocol !== "https:") {
+    throw new Error("Release and staging APIs must use HTTPS.");
   }
 
   if (
-    environment === "production" &&
+    environment !== "development" &&
     forbiddenProductionHosts.some(
       (host) => parsed.hostname === host || parsed.hostname.endsWith(`.${host}`),
     )

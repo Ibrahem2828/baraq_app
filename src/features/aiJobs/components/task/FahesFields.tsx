@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../../config/language";
 import React from "react";
 
 import { AppTextInput, ChipGroup, FormSection } from "../../../../components/forms";
@@ -21,17 +22,17 @@ type Props = {
 
 export const FahesFields = ({ errors, onPatch, onToggleQuestionType, values }: Props) => (
   <>
-    <FormSection title="عدد الأسئلة">
+    <FormSection title={ui("عدد الأسئلة")}>
       <AppTextInput
         error={errors.questionCount}
-        helperText={`بين ${TASK_LIMITS.questionCount.min} و${TASK_LIMITS.questionCount.max}`}
+        helperText={uiFormat("بين {0} و{1}", TASK_LIMITS.questionCount.min, TASK_LIMITS.questionCount.max)}
         keyboardType="number-pad"
         maxLength={2}
         onChangeText={(next) => onPatch({ questionCount: next })}
         value={values.questionCount}
       />
     </FormSection>
-    <FormSection title="نوع الأسئلة">
+    <FormSection title={ui("نوع الأسئلة")}>
       <ChipGroup>
         {questionTypeLabels.map((item) => {
           const on = values.questionTypes.includes(item.value);
@@ -50,7 +51,7 @@ export const FahesFields = ({ errors, onPatch, onToggleQuestionType, values }: P
       </ChipGroup>
       <FieldError message={errors.questionTypes} />
     </FormSection>
-    <FormSection title="مستوى الصعوبة">
+    <FormSection title={ui("مستوى الصعوبة")}>
       <SingleChoiceChips
         onChange={(difficulty) => onPatch({ difficulty })}
         options={difficultyChoices}
@@ -59,8 +60,8 @@ export const FahesFields = ({ errors, onPatch, onToggleQuestionType, values }: P
     </FormSection>
     <AppTextInput
       error={errors.topic}
-      helperText="اختياري. مثال: الفصل الثالث فقط"
-      label="موضوع محدد"
+      helperText={ui("اختياري. مثال: الفصل الثالث فقط")}
+      label={ui("موضوع محدد")}
       maxLength={TASK_LIMITS.topic}
       onChangeText={(next) => onPatch({ topic: next })}
       value={values.topic}

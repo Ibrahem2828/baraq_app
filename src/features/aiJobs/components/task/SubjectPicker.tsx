@@ -1,3 +1,4 @@
+import { ui } from "../../../../config/language";
 import React from "react";
 
 import { ChipGroup, FormSection } from "../../../../components/forms";
@@ -14,9 +15,9 @@ type Props = {
 };
 
 export const SubjectPicker = ({ error, onChange, onPickSubjects, subjects, value }: Props) => (
-  <FormSection title="المادة">
+  <FormSection title={ui("المادة")}>
     {subjects.length === 0 ? (
-      <AppButton onPress={onPickSubjects} title="اختر موادك أولًا" variant="secondary" />
+      <AppButton onPress={onPickSubjects} title={ui("اختر موادك أولًا")} variant="secondary" />
     ) : (
       <ChipGroup>
         {subjects.map((item) => (

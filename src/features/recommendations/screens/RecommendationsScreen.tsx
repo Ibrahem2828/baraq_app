@@ -1,3 +1,5 @@
+import { ui, uiLocale } from "../../../config/language";
+import { CompanionHeading } from "../../characters/components/CompanionRail";
 import React from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -7,10 +9,10 @@ import { AnimatedCard } from "../../../components/animated";
 import { AppShell } from "../../../components/layout";
 import { AppBadge, AppEmptyState, AppErrorState, AppIcon, AppText } from "../../../components/ui";
 import { getDirectionalRow } from "../../../config/rtl";
-import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
-import { useAppTheme } from "../../../hooks/useAppTheme";
+import { BaraqSkeleton } from "../../../design/components";
 import type { AppStackParamList } from "../../../navigation/types";
-import { spacing, withOpacity } from "../../../theme";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { spacing } from "../../../theme";
 import { useMarkRecommendationReadMutation, useRecommendationsQuery } from "../api/recommendationsQueries";
 import type { Recommendation } from "../types";
 
@@ -20,39 +22,18 @@ const RecommendationStatusBadge = ({ recommendation }: { recommendation: Recomme
   recommendation.overall_score === null ? (
     <AppBadge
       icon={<AppIcon color="brand.gold" name="time-outline" size={12} />}
-      label="قيد المعالجة"
+      label={ui("قيد المعالجة")}
       tone="gold"
     />
   ) : (
     <AppBadge
       icon={<AppIcon color="semantic.success" name="checkmark-circle" size={12} />}
-      label="جاهز"
+      label={ui("جاهز")}
       tone="green"
     />
   );
 
-const ListHeader = () => {
-  const { colors } = useAppTheme();
-  return (
-    <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.sm, marginBottom: spacing.md }}>
-      <View
-        style={{
-          alignItems: "center",
-          backgroundColor: withOpacity(colors.brand.gold, 16),
-          borderRadius: 999,
-          height: 40,
-          justifyContent: "center",
-          width: 40,
-        }}
-      >
-        <AppIcon color="brand.gold" name="sparkles" size={20} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <BaraqSectionHeader description="توصيات رشيد بناءً على أدائك الدراسي." showThread={false} title="رشيد" />
-      </View>
-    </View>
-  );
-};
+const ListHeader = () => <CompanionHeading character="rasheed" title={ui("توصيات رشيد")} />;
 
 const RecommendationsSkeletonList = () => (
   <View style={{ gap: spacing.md, padding: spacing.lg }}>
@@ -86,7 +67,7 @@ export const RecommendationsScreen = ({ navigation }: Props) => {
           description={query.error.message}
           imageSource={assets.empty.apiError}
           onAction={() => void query.refetch()}
-          title="تعذر تحميل التوصيات"
+          title={ui("تعذر تحميل التوصيات")}
         />
       </AppShell>
     );
@@ -100,9 +81,9 @@ export const RecommendationsScreen = ({ navigation }: Props) => {
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
           <AppEmptyState
-            description="ستظهر التوصيات التي يقترحها رشيد هنا."
+            description={ui("ستظهر التوصيات التي يقترحها رشيد هنا.")}
             imageSource={assets.empty.noResults}
-            title="لا توجد توصيات"
+            title={ui("لا توجد توصيات")}
           />
         }
         ListHeaderComponent={<ListHeader />}
@@ -112,7 +93,7 @@ export const RecommendationsScreen = ({ navigation }: Props) => {
             delay={index * 60}
             onPress={() => {
               if (!item.is_read) void markRead.mutate(item.id);
-              navigation.navigate("RecommendationDetails", { recommendationId: item.id });
+              navigateTo(navigation, "RecommendationDetails", { recommendationId: item.id });
             }}
             style={{ gap: spacing.sm }}
             variant={item.is_read ? "default" : "elevated"}
@@ -126,13 +107,13 @@ export const RecommendationsScreen = ({ navigation }: Props) => {
               }}
             >
               <View style={{ flex: 1, flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-                <AppIcon color="brand.gold" name="sparkles-outline" size={15} />
+                <AppIcon color="characters.rasheed" name="sparkles-outline" size={15} />
                 <AppText style={{ flex: 1 }} variant="title" weight="bold">
                   {item.title}
                 </AppText>
               </View>
               <View style={{ alignItems: "flex-end", gap: spacing.xs }}>
-                {!item.is_read ? <AppBadge label="جديد" tone="blue" /> : null}
+                {!item.is_read ? <AppBadge label={ui("جديد")} tone="blue" /> : null}
                 <RecommendationStatusBadge recommendation={item} />
               </View>
             </View>
@@ -142,7 +123,7 @@ export const RecommendationsScreen = ({ navigation }: Props) => {
             <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
               <AppIcon color="text.muted" name={item.subject ? "school-outline" : "calendar-outline"} size={13} />
               <AppText color="text.muted" variant="caption">
-                {new Date(item.created_at).toLocaleDateString("ar")}
+                {new Date(item.created_at).toLocaleDateString(uiLocale())}
               </AppText>
             </View>
           </AnimatedCard>

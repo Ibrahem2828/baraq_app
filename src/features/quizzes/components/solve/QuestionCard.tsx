@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -27,7 +28,7 @@ const ChoiceList = ({
 
       return (
         <BaraqSelectableCard
-          accessibilityLabel={`الخيار: ${choice.text}`}
+          accessibilityLabel={uiFormat("الخيار: {0}", choice.text)}
           key={choice.id}
           onPress={() => onChoice(choice.id)}
           selected={isSelected}
@@ -43,9 +44,7 @@ const ChoiceList = ({
       );
     })}
     {question.question_type === "true_false" && question.choices.length === 0 ? (
-      <AppText color="text.muted" variant="caption">
-        لا توجد خيارات جاهزة لهذا السؤال.
-      </AppText>
+      <AppText color="text.muted" variant="caption">{ui("لا توجد خيارات جاهزة لهذا السؤال.")}</AppText>
     ) : null}
   </View>
 );
@@ -54,10 +53,8 @@ export const QuestionCard = ({ answer, onChoice, onText, question }: Props) => (
   <AppCard style={{ gap: spacing.lg }} variant="elevated">
     <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}>
       <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
-        <AppIcon color="brand.blue" name="help-circle-outline" size={16} />
-        <AppText color="brand.blue" variant="label" weight="bold">
-          فاحص
-        </AppText>
+        <AppIcon color="characters.fahes" name="help-circle-outline" size={16} />
+        <AppText color="characters.fahes" variant="label" weight="bold">{ui("فاحص")}</AppText>
       </View>
       <View style={{ flex: 1 }}>
         <AppText variant="title" weight="bold">
@@ -70,7 +67,7 @@ export const QuestionCard = ({ answer, onChoice, onText, question }: Props) => (
       <AppTextInput
         multiline
         onChangeText={onText}
-        placeholder="اكتب إجابتك هنا"
+        placeholder={ui("اكتب إجابتك هنا")}
         value={answer.text_answer}
       />
     ) : (

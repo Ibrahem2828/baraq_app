@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -77,8 +78,7 @@ export const StudyPlanCard = ({ onPress, plan }: StudyPlanCardProps) => {
           }}
         >
           <AppText color="text.secondary" variant="bodySmall">
-            {plan.completed_tasks} / {plan.total_tasks} مهام
-          </AppText>
+            {plan.completed_tasks} / {plan.total_tasks}{" "}{ui("مهام")}</AppText>
           <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
             {formatPercentage(plan.completion_percentage)}
           </AppText>

@@ -1,16 +1,18 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { Alert, View } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { AppShell } from "../../../components/layout";
-import { AppCard, AppChip, AppDivider, AppListRow, AppText } from "../../../components/ui";
+import { AppCard, AppDivider, AppListRow, AppText } from "../../../components/ui";
 import { appBuildNumber, appVersion, formatAppVersion } from "../../../config/appInfo";
 import { getDirectionalRow } from "../../../config/rtl";
 import { experienceKeys, clearExperienceFlag } from "../../../services/storage/experienceStorage";
-import { themeModeOptions, useAppTheme } from "../../../hooks/useAppTheme";
+import { useAppTheme } from "../../../hooks/useAppTheme";
 import { useAuth } from "../../../hooks/useAuth";
 import type { AppStackParamList } from "../../../navigation/types";
 import { radius, spacing } from "../../../theme";
+import { navigateTo } from "../../../navigation/guardedNavigation";
 
 type Props = { navigation: NativeStackNavigationProp<AppStackParamList> };
 
@@ -23,13 +25,13 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 export const SettingsScreen = ({ navigation }: Props) => {
   const { logout, user } = useAuth();
-  const { preference, resolveColor, setPreference } = useAppTheme();
+  const { resolveColor } = useAppTheme();
   const initial = (user?.full_name ?? "").trim().charAt(0);
 
   const confirmLogout = () =>
-    Alert.alert("هل تريد تسجيل الخروج؟", "ستُحذف بيانات الجلسة من هذا الجهاز.", [
-      { text: "إلغاء", style: "cancel" },
-      { text: "تسجيل الخروج", style: "destructive", onPress: () => void logout() },
+    Alert.alert(ui("هل تريد تسجيل الخروج؟"), ui("ستُحذف بيانات الجلسة من هذا الجهاز."), [
+      { text: ui("إلغاء"), style: "cancel" },
+      { text: ui("تسجيل الخروج"), style: "destructive", onPress: () => void logout() },
     ]);
 
   const resetGuides = async () => {
@@ -44,7 +46,7 @@ export const SettingsScreen = ({ navigation }: Props) => {
     <AppShell backgroundColor="surface.background" scroll>
       <View style={{ gap: spacing.xl }}>
         <AppCard
-          onPress={() => navigation.navigate("Profile")}
+          onPress={() => navigateTo(navigation, "Profile")}
           style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.md }}
           variant="elevated"
         >
@@ -60,60 +62,42 @@ export const SettingsScreen = ({ navigation }: Props) => {
               width: 56,
             }}
           >
-            <AppText color="text.inverse" variant="h3" weight="bold">{initial || "؟"}</AppText>
+            <AppText color="text.inverse" variant="h3" weight="bold">{initial || ui("؟")}</AppText>
           </View>
           <View style={{ flex: 1, gap: spacing.xs }}>
-            <AppText variant="title" weight="bold">{user?.full_name || "حسابي"}</AppText>
+            <AppText variant="title" weight="bold">{user?.full_name || ui("حسابي")}</AppText>
             {user?.email ? <AppText color="text.secondary" style={{ writingDirection: "ltr" }} variant="bodySmall">{user.email}</AppText> : null}
-            <AppText color="brand.primary" variant="caption" weight="semiBold">عرض الملف الشخصي وتعديله</AppText>
+            <AppText color="brand.primary" variant="caption" weight="semiBold">{ui("الملف الأكاديمي")}</AppText>
           </View>
         </AppCard>
 
-        <Section title="الدراسة">
-          <AppListRow icon="book-outline" label="المواد الدراسية" onPress={() => navigation.navigate("SubjectsSelection")} />
+        <Section title={ui("الدراسة")}>
+          <AppListRow icon="book-outline" label={ui("المواد الدراسية")} onPress={() => navigateTo(navigation, "SubjectsSelection")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="ribbon-outline" label="الخطة والاستخدام" onPress={() => navigation.navigate("Subscription")} />
+          <AppListRow icon="ribbon-outline" label={ui("الاشتراك والتوكنز")} onPress={() => navigateTo(navigation, "Subscription")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="notifications-outline" label="الإشعارات" onPress={() => navigation.navigate("Notifications")} />
+          <AppListRow icon="notifications-outline" label={ui("الإشعارات")} onPress={() => navigateTo(navigation, "Notifications")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="briefcase-outline" label="مساحات العمل" onPress={() => navigation.navigate("Projects")} />
+          <AppListRow icon="briefcase-outline" label={ui("مشاريعي")} onPress={() => navigateTo(navigation, "Projects")} />
         </Section>
 
-        <Section title="المساعدة">
-          <AppListRow icon="chatbubbles-outline" label="الدعم الفني" onPress={() => navigation.navigate("SupportTickets")} />
-          <AppDivider inset={spacing.xs} />
-          <AppListRow icon="school-outline" label="الانضمام لجهة تعليمية" onPress={() => navigation.navigate("JoinOrganization")} />
+        <Section title={ui("المساعدة")}>
+          <AppListRow icon="chatbubbles-outline" label={ui("الدعم الفني")} onPress={() => navigateTo(navigation, "SupportTickets")} />
         </Section>
 
-        <Section title="التطبيق">
-          <AppText variant="body" weight="medium">المظهر</AppText>
-          <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm, paddingBottom: spacing.xs }}>
-            {themeModeOptions.map((option) => (
-              <AppChip
-                accessibilityLabel={`تفعيل المظهر ${option.label}`}
-                key={option.value}
-                label={option.label}
-                onPress={() => setPreference(option.value)}
-                selected={preference === option.value}
-              />
-            ))}
-          </View>
+        <Section title={ui("التفضيلات")}>
+          <AppListRow icon="notifications-outline" label={ui("تفضيلات الإشعارات")} onPress={() => navigateTo(navigation, "NotificationPreferences")} />
+          <AppListRow icon="language-outline" label={ui("اللغة والمظهر")} onPress={() => navigateTo(navigation, "Appearance")} />
+          <AppListRow icon="shield-checkmark-outline" label={ui("الخصوصية والأمان")} onPress={() => navigateTo(navigation, "Security")} />
+          <AppListRow icon="sparkles-outline" label={ui("مراجعة تعريف برّاق")} onPress={() => navigateTo(navigation, "OnboardingPreview")} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="sparkles-outline" label="مراجعة تعريف برّاق" onPress={() => navigation.navigate("OnboardingPreview")} />
+          <AppListRow icon="refresh-outline" label={ui("إعادة إظهار إرشادات المكتبة")} onPress={() => void resetGuides()} />
           <AppDivider inset={spacing.xs} />
-          <AppListRow icon="refresh-outline" label="إعادة إظهار إرشادات المكتبة" onPress={() => void resetGuides()} />
-          <AppDivider inset={spacing.xs} />
-          <AppListRow icon="shield-checkmark-outline" label="سياسة الخصوصية" onPress={() => navigation.navigate("PrivacyPolicy")} />
-          <AppDivider inset={spacing.xs} />
-          <AppListRow icon="document-text-outline" label="شروط الاستخدام" onPress={() => navigation.navigate("Terms")} />
-          <AppDivider inset={spacing.xs} />
-          <AppListRow icon="information-circle-outline" label="حول برّاق" onPress={() => navigation.navigate("About")} />
+          <AppListRow icon="information-circle-outline" label={ui("حول برّاق")} onPress={() => navigateTo(navigation, "About")} />
         </Section>
 
-        <Section title="الحساب">
-          <AppListRow icon="key-outline" label="تغيير كلمة المرور" onPress={() => navigation.navigate("ChangePassword")} />
-          <AppDivider inset={spacing.xs} />
-          <AppListRow icon="log-out-outline" label="تسجيل الخروج" onPress={confirmLogout} showChevron={false} tone="danger" />
+        <Section title={ui("الحساب")}>
+          <AppListRow icon="log-out-outline" label={ui("تسجيل الخروج")} onPress={confirmLogout} showChevron={false} tone="danger" />
         </Section>
 
         <AppText color="text.muted" style={{ textAlign: "center" }} variant="caption">

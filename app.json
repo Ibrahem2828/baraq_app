@@ -3,7 +3,7 @@
                  "name":  "Baraq",
                  "slug":  "baraq-app",
                  "description":  "Baraq | برّاق",
-                 "version":  "1.1.1",
+                 "version":  "1.2.0",
                  "orientation":  "portrait",
                  "userInterfaceStyle":  "automatic",
                  "scheme":  "baraq",
@@ -16,21 +16,27 @@
                                      "typedRoutes":  false
                                  },
                  "splash":  {
-                                "image":  "./src/assets/images/backgrounds/bg_splash_light.png",
+                                "image":  "./src/assets/logos/logo_baraq_icon.png",
                                 "resizeMode":  "contain",
-                                "backgroundColor":  "#F8FAFF"
+                                "backgroundColor":  "#0B0E1A"
                             },
                  "ios":  {
                              "bundleIdentifier":  "com.baraq.app",
                              "buildNumber":  "2"
                          },
                  "android":  {
+                                 "blockedPermissions":  [
+                                                           "android.permission.SYSTEM_ALERT_WINDOW",
+                                                           "android.permission.READ_EXTERNAL_STORAGE",
+                                                           "android.permission.WRITE_EXTERNAL_STORAGE"
+                                                       ],
                                  "package":  "com.baraq.app",
+                                 "googleServicesFile":  "./google-services.json",
                                  "adaptiveIcon":  {
                                                       "foregroundImage":  "./src/assets/icons/app_icon_adaptive_foreground.png",
                                                       "backgroundColor":  "#F8FAFF"
                                                   },
-                                 "versionCode":  10101,
+                                 "versionCode":  10200,
                                  "intentFilters":  [
                                                        {
                                                            "action":  "VIEW",
@@ -49,6 +55,7 @@
                  "plugins":  [
                                  "expo-secure-store",
                                  "expo-font",
+                                 "expo-notifications",
                                  [
                                      "expo-build-properties",
                                      {

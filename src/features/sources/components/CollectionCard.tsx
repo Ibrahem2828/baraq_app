@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -33,7 +34,7 @@ export const CollectionCard = ({ collection, onPress }: Props) => {
           }}
         >
           <AppText color={accent} variant="title" weight="bold">
-            {collection.icon || "م"}
+            {collection.icon || ui("م")}
           </AppText>
         </View>
         <View style={{ flex: 1, gap: spacing.xs }}>
@@ -60,8 +61,7 @@ export const CollectionCard = ({ collection, onPress }: Props) => {
         <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
           <AppIcon color="text.muted" name="documents-outline" size={13} />
           <AppText color="text.secondary" variant="caption">
-            {collection.source_count ?? 0} مصادر
-          </AppText>
+            {collection.source_count ?? 0}{" "}{ui("مصادر")}</AppText>
         </View>
         <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
           <AppIcon color="text.muted" name="server-outline" size={13} />
@@ -82,7 +82,7 @@ export const CollectionCard = ({ collection, onPress }: Props) => {
         onPress={onPress}
         rightIcon={<AppIcon color="text.primary" name="chevron-back" size={16} />}
         size="sm"
-        title="فتح"
+        title={ui("فتح")}
         variant="secondary"
       />
     </AppCard>

@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -16,6 +17,7 @@ import {
 import { isCharacterAvailable } from "../../../config/featureFlags";
 import { navigateToTab } from "../../../navigation/navigateToTab";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo, replaceTo } from "../../../navigation/guardedNavigation";
 import { spacing } from "../../../theme";
 import { useEnsureProjectMutation } from "../../projects/api/projectsQueries";
 import { useSourceCollectionQuery } from "../../sources/api/sourceCollectionsQueries";
@@ -122,7 +124,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         projectPublicId = project.public_id;
       }
       const job = await createMutation.mutateAsync(buildTaskPayload(character, values, { ...scope, projectPublicId }));
-      navigation.replace("AIJobProgress", { jobId: job.public_id, label: text.title });
+      replaceTo(navigation, "AIJobProgress", { jobId: job.public_id, label: text.title });
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "تعذر إنشاء الطلب. حاول مرة أخرى.");
     } finally {
@@ -137,11 +139,11 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background" scroll>
         <AppEmptyState
-          actionLabel="العودة إلى الرئيسية"
-          description="المساعدتان المتاحتان في هذا الإصدار هما خلاصة وخُطى."
+          actionLabel={ui("العودة إلى الرئيسية")}
+          description={ui("المساعدتان المتاحتان في هذا الإصدار هما خلاصة وخُطى.")}
           imageSource={assets.empty.noResults}
           onAction={() => navigateToTab(navigation, "Home")}
-          title="هذه المساعدة غير متاحة"
+          title={ui("هذه المساعدة غير متاحة")}
         />
       </AppShell>
     );
@@ -150,7 +152,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
   if (subjectsQuery.isLoading || sourcesQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جارٍ التحضير..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جارٍ التحضير...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -159,13 +161,13 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={(subjectsQuery.error ?? sourcesQuery.error)?.message ?? "تعذر التحميل."}
+          description={(subjectsQuery.error ?? sourcesQuery.error)?.message ?? ui("تعذر التحميل.")}
           imageSource={assets.empty.apiError}
           onAction={() => {
             void subjectsQuery.refetch();
             void sourcesQuery.refetch();
           }}
-          title="تعذر تحميل البيانات"
+          title={ui("تعذر تحميل البيانات")}
         />
       </AppShell>
     );
@@ -176,11 +178,11 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background" scroll>
         <AppEmptyState
-          actionLabel="ارفع ملفًا"
-          description="فاحص يحتاج ملفًا جاهزًا ليبني منه الأسئلة. ارفع ملفًا، وبعد معالجته يمكنك إنشاء الاختبار."
+          actionLabel={ui("ارفع ملفًا")}
+          description={ui("فاحص يحتاج ملفًا جاهزًا ليبني منه الأسئلة. ارفع ملفًا، وبعد معالجته يمكنك إنشاء الاختبار.")}
           imageSource={assets.empty.noResults}
-          onAction={() => navigation.navigate("SourceUpload")}
-          title="لا توجد ملفات جاهزة"
+          onAction={() => navigateTo(navigation, "SourceUpload")}
+          title={ui("لا توجد ملفات جاهزة")}
         />
       </AppShell>
     );
@@ -201,10 +203,10 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
             error={shownErrors.scope}
             hint={
               lockedFolder
-                ? "سنستخدم كل ملفات هذا المجلد."
+                ? ui("سنستخدم كل ملفات هذا المجلد.")
                 : character === "fahes"
-                  ? "اختر ملفًا أو أكثر. الأسئلة تُبنى منها فقط."
-                  : "اختياري. بدون ملفات نبني الخطة على مادتك فقط."
+                  ? ui("اختر ملفًا أو أكثر. الأسئلة تُبنى منها فقط.")
+                  : ui("اختياري. بدون ملفات نبني الخطة على مادتك فقط.")
             }
             locked={lockedFolder}
             lockedFolderName={folderQuery.data?.name}
@@ -218,7 +220,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
           <SubjectPicker
             error={shownErrors.subject}
             onChange={setSubjectId}
-            onPickSubjects={() => navigation.navigate("SubjectsSelection")}
+            onPickSubjects={() => navigateTo(navigation, "SubjectsSelection")}
             subjects={userSubjects}
             value={subjectId}
           />
@@ -240,8 +242,8 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         {character === "rasheed" ? (
           <AppTextInput
             error={shownErrors.learnerGoal}
-            helperText="اختياري. مثال: أريد رفع درجتي في الفيزياء"
-            label="هدفك"
+            helperText={ui("اختياري. مثال: أريد رفع درجتي في الفيزياء")}
+            label={ui("هدفك")}
             maxLength={TASK_LIMITS.learnerGoal}
             multiline
             onChangeText={(next) => patch({ learnerGoal: next })}
@@ -250,8 +252,8 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         ) : (
           <AppTextInput
             error={shownErrors.instructions}
-            helperText="اختياري. أي طلب إضافي لا يغيّر ما اخترته أعلاه"
-            label="تعليمات إضافية"
+            helperText={ui("اختياري. أي طلب إضافي لا يغيّر ما اخترته أعلاه")}
+            label={ui("تعليمات إضافية")}
             maxLength={TASK_LIMITS.instructions}
             multiline
             onChangeText={(next) => patch({ instructions: next })}
@@ -262,9 +264,7 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         {serverError ? (
           <View accessibilityRole="alert">
             <AppCard style={{ gap: spacing.xs }} variant="muted">
-              <AppText color="semantic.error" weight="semiBold">
-                تعذر إرسال الطلب
-              </AppText>
+              <AppText color="semantic.error" weight="semiBold">{ui("تعذر إرسال الطلب")}</AppText>
               <AppText color="text.secondary" variant="bodySmall">
                 {serverError}
               </AppText>
@@ -275,10 +275,10 @@ export const AITaskFormScreen = ({ navigation, route }: Props) => {
         <AppButton fullWidth loading={busy} onPress={() => void submit()} title={text.action} />
 
         {character === "fahes" ? (
-          <AppButton fullWidth onPress={() => navigation.navigate("QuizCreate")} title="أو أنشئ اختبارًا يدويًا" variant="ghost" />
+          <AppButton fullWidth onPress={() => navigateTo(navigation, "QuizCreate")} title={ui("أو أنشئ اختبارًا يدويًا")} variant="ghost" />
         ) : null}
         {character === "khota" ? (
-          <AppButton fullWidth onPress={() => navigation.navigate("StudyPlanCreate")} title="أو أنشئ خطة يدويًا" variant="ghost" />
+          <AppButton fullWidth onPress={() => navigateTo(navigation, "StudyPlanCreate")} title={ui("أو أنشئ خطة يدويًا")} variant="ghost" />
         ) : null}
       </View>
     </AppShell>

@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React from "react";
 import { StyleProp, TextStyle } from "react-native";
 
@@ -15,7 +16,7 @@ export const FormErrorText = ({ message, style }: FormErrorTextProps) => {
 
   return (
     <AppText accessibilityLiveRegion="polite" accessibilityRole="alert" color="semantic.error" style={style} variant="caption" weight="medium">
-      {message}
+      {ui(message)}
     </AppText>
   );
 };

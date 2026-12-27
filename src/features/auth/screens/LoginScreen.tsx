@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import React, { useRef, useState } from "react";
@@ -66,8 +67,8 @@ export const LoginScreen = ({ navigation }: Props) => {
   return (
     <AppScreen backgroundColor="surface.background" padding={false}>
       <AuthFormShell
-        badgeLabel="مرحلة المصادقة"
-        description="سجّل دخولك لمتابعة رحلتك الدراسية."
+        badgeLabel={ui("مرحلة المصادقة")}
+        description={ui("سجّل دخولك لمتابعة مشاريعك وملفاتك الدراسية.")}
         footer={
           <View
             style={{
@@ -76,18 +77,14 @@ export const LoginScreen = ({ navigation }: Props) => {
               gap: spacing.xs,
             }}
           >
-            <AppText color="text.secondary" variant="bodySmall">
-              ليس لديك حساب؟
-            </AppText>
+            <AppText color="text.secondary" variant="bodySmall">{ui("ليس لديك حساب؟")}</AppText>
             <Pressable accessibilityRole="button" hitSlop={10} testID="open-register" disabled={isLoading} onPress={() => navigation.navigate("Register")}>
-              <AppText color="brand.primary" variant="bodySmall" weight="semiBold">
-                أنشئ حسابًا
-              </AppText>
+              <AppText color="brand.primary" variant="bodySmall" weight="semiBold">{ui("أنشئ حسابًا")}</AppText>
             </Pressable>
           </View>
         }
         icon="log-in-outline"
-        title="مرحبًا بعودتك"
+        title={ui("مرحبًا بعودتك")}
       >
         <AppCard style={{ gap: spacing.lg }} variant="elevated">
           <Controller
@@ -101,7 +98,7 @@ export const LoginScreen = ({ navigation }: Props) => {
                 testID="login-email"
                 error={errors.email?.message}
                 keyboardType="email-address"
-                label="البريد الإلكتروني"
+                label={ui("البريد الإلكتروني")}
                 leftElement={<AppIcon color="text.secondary" name="mail-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={(text) => { onChange(text); setSubmitError(null); }}
@@ -121,7 +118,7 @@ export const LoginScreen = ({ navigation }: Props) => {
                 returnKeyType="done"
                 onSubmitEditing={() => void onSubmit()}
                 error={errors.password?.message}
-                label="كلمة المرور"
+                label={ui("كلمة المرور")}
                 leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
                 onBlur={onBlur}
                 onChangeText={(text) => { onChange(text); setSubmitError(null); }}
@@ -132,9 +129,7 @@ export const LoginScreen = ({ navigation }: Props) => {
           />
 
           <Pressable accessibilityRole="button" hitSlop={10} testID="open-recovery" disabled={isLoading} onPress={() => navigation.navigate("ForgotPassword")}>
-            <AppText color="brand.primary" variant="label" weight="semiBold">
-              نسيت كلمة المرور؟
-            </AppText>
+            <AppText color="brand.primary" variant="label" weight="semiBold">{ui("نسيت كلمة المرور؟")}</AppText>
           </Pressable>
 
           {visibleError ? (
@@ -150,7 +145,7 @@ export const LoginScreen = ({ navigation }: Props) => {
             >
               <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
               <AppText accessibilityLiveRegion="polite" accessibilityRole="alert" color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
-                {visibleError}
+                {ui(visibleError)}
               </AppText>
             </View>
           ) : null}
@@ -160,7 +155,7 @@ export const LoginScreen = ({ navigation }: Props) => {
             loading={isLoading}
             testID="login-submit"
             onPress={onSubmit}
-            title="تسجيل الدخول"
+            title={ui("تسجيل الدخول")}
           />
         </AppCard>
       </AuthFormShell>

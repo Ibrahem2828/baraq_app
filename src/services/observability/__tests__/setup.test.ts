@@ -21,6 +21,7 @@ describe("setupObservability", () => {
   });
 
   it("forwards reports to a configured collector URL", async () => {
+    console.error = jest.fn();
     const fetchMock = jest.fn().mockResolvedValue({ ok: true });
     global.fetch = fetchMock as unknown as typeof fetch;
     configureObservability(buildObservabilityAdapter("https://collector.test/errors"));
@@ -37,6 +38,7 @@ describe("setupObservability", () => {
   });
 
   it("never throws when the collector request fails", () => {
+    console.error = jest.fn();
     global.fetch = jest.fn().mockRejectedValue(new Error("network down")) as unknown as typeof fetch;
     configureObservability(buildObservabilityAdapter("https://collector.test/errors"));
 
@@ -44,6 +46,7 @@ describe("setupObservability", () => {
   });
 
   it("stays silent (no network call) when no collector URL is configured", () => {
+    console.error = jest.fn();
     const fetchMock = jest.fn();
     global.fetch = fetchMock as unknown as typeof fetch;
     configureObservability(buildObservabilityAdapter(""));

@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React from "react";
 import { ActivityIndicator, ActivityIndicatorProps, StyleProp, View, ViewStyle } from "react-native";
 
@@ -23,7 +24,7 @@ export const AppLoading = ({
     // Short delay: loads that finish in a blink never flash a spinner.
     <BaraqAnimatedPresence delay={120}>
     <View
-      accessibilityLabel={label || "جارٍ التحميل"}
+      accessibilityLabel={label || ui("جارٍ التحميل")}
       accessibilityRole="progressbar"
       accessibilityState={{ busy: true }}
       style={[

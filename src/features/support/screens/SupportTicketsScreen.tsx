@@ -1,3 +1,4 @@
+import { ui, uiLocale } from "../../../config/language";
 import React from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -59,7 +60,7 @@ export const SupportTicketsScreen = ({ navigation }: Props) => {
         <AppErrorState
           description={ticketsQuery.error.message}
           onAction={() => void ticketsQuery.refetch()}
-          title="تعذر تحميل الدعم"
+          title={ui("تعذر تحميل الدعم")}
         />
       </AppShell>
     );
@@ -73,25 +74,32 @@ export const SupportTicketsScreen = ({ navigation }: Props) => {
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
           <AppEmptyState
-            actionLabel="إنشاء تذكرة"
-            description="أرسل لنا تفاصيل المشكلة أو الاستفسار، وسنرد داخل التذكرة."
+            actionLabel={ui("إنشاء تذكرة")}
+            description={ui("أرسل لنا تفاصيل المشكلة أو الاستفسار، وسنرد داخل التذكرة.")}
             onAction={() => navigation.navigate("SupportTicketCreate")}
-            title="لا توجد تذاكر"
+            title={ui("لا توجد تذاكر")}
           />
         }
         ListHeaderComponent={
           <View style={{ gap: spacing.md, marginBottom: spacing.md }}>
+            <AppCard style={{ gap: spacing.sm }}>
+              <AppText weight="bold">{ui("الأسئلة الشائعة")}</AppText>
+              <AppText weight="semiBold">{ui("كيف أرفع مصدرًا؟")}</AppText>
+              <AppText color="text.muted">{ui("افتح مشروعك واختر «رفع مصدر». تظهر الصيغ المتاحة وحدّ الحجم قبل اختيار الملف.")}</AppText>
+              <AppText weight="semiBold">{ui("أين أتابع طلب الشحن؟")}</AppText>
+              <AppText color="text.muted">{ui("افتح الاشتراك والتوكنز ثم محفظة التوكنات وراجع طلبات الشحن باستخدام رقم التحويل.")}</AppText>
+            </AppCard>
             <BaraqSectionHeader
               action={
                 <AppButton
                   leftIcon={<AppIcon color="text.inverse" name="add-circle-outline" size={16} />}
                   onPress={() => navigation.navigate("SupportTicketCreate")}
                   size="sm"
-                  title="تذكرة جديدة"
+                  title={ui("تذكرة جديدة")}
                 />
               }
               showThread={false}
-              title="الدعم الفني"
+              title={ui("الدعم الفني")}
             />
           </View>
         }
@@ -124,8 +132,7 @@ export const SupportTicketsScreen = ({ navigation }: Props) => {
                 </View>
                 <View style={{ alignItems: "center", flexDirection: getDirectionalRow(), gap: spacing.xs }}>
                   <AppIcon color="text.muted" name="refresh-outline" size={13} />
-                  <AppText color="text.muted" variant="caption">
-                    آخر تحديث: {new Date(item.updated_at).toLocaleString("ar")}
+                  <AppText color="text.muted" variant="caption">{ui("آخر تحديث:")}{" "}{new Date(item.updated_at).toLocaleString(uiLocale())}
                   </AppText>
                 </View>
               </AppCard>

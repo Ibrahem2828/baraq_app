@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -61,12 +62,9 @@ export const TermsScreen = () => (
   <AppScreen backgroundColor="surface.background" scroll>
     <View style={{ gap: spacing["2xl"] }}>
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="h2" weight="bold">
-          شروط الاستخدام
-        </AppText>
+        <AppText variant="h2" weight="bold">{ui("شروط الاستخدام")}</AppText>
         {LEGAL_LAST_UPDATED ? (
-          <AppText color="text.secondary" variant="body">
-            آخر تحديث: {LEGAL_LAST_UPDATED}
+          <AppText color="text.secondary" variant="body">{ui("آخر تحديث:")}{" "}{LEGAL_LAST_UPDATED}
           </AppText>
         ) : null}
       </View>

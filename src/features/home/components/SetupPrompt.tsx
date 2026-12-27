@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 
 import { AppButton, AppText } from "../../../components/ui";
@@ -8,18 +9,18 @@ type Props = { missingSubjects: boolean; onPress: () => void };
 export const SetupPrompt = ({ missingSubjects, onPress }: Props) => (
   <SectionCard>
     <AppText variant="title" weight="semiBold">
-      {missingSubjects ? "اختر موادك" : "أكمل ملفك الدراسي"}
+      {missingSubjects ? ui("اختر موادك") : ui("أكمل ملفك الدراسي")}
     </AppText>
     <AppText color="text.secondary" variant="bodySmall">
       {missingSubjects
-        ? "نحتاج موادك لنربط بها الخطط والاختبارات."
-        : "إكمال الملف اختياري، لكنه يجعل الخطط أدق."}
+        ? ui("نحتاج موادك لنربط بها الخطط والاختبارات.")
+        : ui("إكمال الملف اختياري، لكنه يجعل الخطط أدق.")}
     </AppText>
     <AppButton
       fullWidth
       onPress={onPress}
       size="sm"
-      title={missingSubjects ? "اختيار المواد" : "إكمال الملف"}
+      title={missingSubjects ? ui("اختيار المواد") : ui("إكمال الملف")}
       variant="secondary"
     />
   </SectionCard>

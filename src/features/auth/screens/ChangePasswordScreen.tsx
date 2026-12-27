@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -50,27 +51,27 @@ export const ChangePasswordScreen = ({ navigation }: Props) => {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: spacing.lg }}>
           <BaraqSectionHeader
-            description="اختر كلمة مرور جديدة قوية لا تقل عن 10 أحرف لحماية حسابك."
-            title="تغيير كلمة المرور"
+            description={ui("اختر كلمة مرور جديدة قوية لا تقل عن 10 أحرف لحماية حسابك.")}
+            title={ui("تغيير كلمة المرور")}
           />
 
           <AppCard style={{ gap: spacing.lg }} variant="elevated">
             <AppPasswordInput
-              label="كلمة المرور الحالية"
+              label={ui("كلمة المرور الحالية")}
               leftElement={<AppIcon color="text.secondary" name="lock-closed-outline" size={18} />}
               onChangeText={setCurrentPassword}
               required
               value={currentPassword}
             />
             <AppPasswordInput
-              label="كلمة المرور الجديدة"
+              label={ui("كلمة المرور الجديدة")}
               leftElement={<AppIcon color="text.secondary" name="key-outline" size={18} />}
               onChangeText={setNewPassword}
               required
               value={newPassword}
             />
             <AppPasswordInput
-              label="تأكيد كلمة المرور الجديدة"
+              label={ui("تأكيد كلمة المرور الجديدة")}
               leftElement={<AppIcon color="text.secondary" name="key-outline" size={18} />}
               onChangeText={setConfirmation}
               required
@@ -81,7 +82,7 @@ export const ChangePasswordScreen = ({ navigation }: Props) => {
               fullWidth
               loading={mutation.isPending}
               onPress={() => void submit()}
-              title="حفظ كلمة المرور"
+              title={ui("حفظ كلمة المرور")}
             />
             {visibleError ? (
               <View
@@ -96,7 +97,7 @@ export const ChangePasswordScreen = ({ navigation }: Props) => {
               >
                 <AppIcon color="semantic.error" name="alert-circle-outline" size={18} />
                 <AppText color="semantic.error" style={{ flex: 1 }} variant="bodySmall">
-                  {visibleError}
+                  {ui(visibleError)}
                 </AppText>
               </View>
             ) : null}

@@ -6,21 +6,11 @@ export const assets = {
     dark: require("./logos/logo_baraq_dark.png"),
   },
   backgrounds: {
-    splashLight: require("./images/backgrounds/bg_splash_light.png"),
-    homeSoftGems: require("./images/backgrounds/bg_home_soft_gems.png"),
     resultCelebration: require("./images/backgrounds/bg_result_celebration.png"),
   },
   images: {
     backgrounds: {
-      splashLight: require("./images/backgrounds/bg_splash_light.png"),
-      homeSoftGems: require("./images/backgrounds/bg_home_soft_gems.png"),
-      onboardingGradient: require("./images/backgrounds/bg_onboarding_gradient.png"),
       resultCelebration: require("./images/backgrounds/bg_result_celebration.png"),
-    },
-    onboarding: {
-      learningCompanions: require("./images/onboarding/onboarding_learning_companions.png"),
-      quizFahes: require("./images/onboarding/onboarding_quiz_fahes.png"),
-      smartPlanKhota: require("./images/onboarding/onboarding_smart_plan_khota.png"),
     },
   },
   characters: {

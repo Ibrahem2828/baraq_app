@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "398049276350",
+    "project_id": "baraq-890d5",
+    "storage_bucket": "baraq-890d5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398049276350:android:f0e71adf25b6456ceec9ef",
+        "android_client_info": {
+          "package_name": "com.baraq.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpPuC7n9IfNnJK3wnHxK9NPX__PYzmEJ8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,3 +1,5 @@
+import { stitchTokens } from "../design/stitch-tokens";
+
 export type AppThemeMode = "light" | "dark" | "fire";
 
 export type AppThemeColors = {
@@ -126,62 +128,63 @@ const lightThemeColors: AppThemeColors = {
   },
 };
 
+const palette = stitchTokens.colors;
 const darkThemeColors: AppThemeColors = {
   brand: {
-    primary: "#E6EEF9",
-    gold: "#F1C75C",
-    purple: "#B388FF",
-    green: "#4ADE80",
-    blue: "#60A5FA",
-    red: "#F87171",
-    pink: "#F9A8D4",
+    primary: palette.primary,
+    gold: palette.primary,
+    purple: palette.sada,
+    green: palette.rasheed,
+    blue: palette.fahes,
+    red: palette.khota,
+    pink: palette.kholasa,
   },
   neutral: {
     white: "#FFFFFF",
     black: "#050816",
     gray50: "#111827",
-    gray100: "#162033",
+    gray100: palette.surfaceRaised,
     gray200: "#22304A",
     gray300: "#31405E",
     gray400: "#5B6B89",
     gray500: "#7F8DAA",
     gray600: "#A8B4CC",
-    gray700: "#CBD5E1",
+    gray700: palette.onBackground,
     gray800: "#E5ECF5",
-    gray900: "#F8FAFF",
+    gray900: palette.onBackground,
   },
   semantic: {
-    success: "#4ADE80",
+    success: palette.rasheed,
     successLight: "#123223",
-    warning: "#FBBF24",
-    warningLight: "#3A2A0D",
-    error: "#F87171",
+    warning: palette.primary,
+    warningLight: palette.primarySoft,
+    error: palette.khota,
     errorLight: "#3A1419",
-    info: "#60A5FA",
+    info: palette.fahes,
     infoLight: "#12263F",
   },
   surface: {
-    background: "#0B1220",
-    card: "#121B2B",
-    elevated: "#162033",
-    border: "#23324B",
-    muted: "#101827",
-    overlay: "rgba(18,27,43,0.94)",
+    background: palette.background,
+    card: palette.surfaceCard,
+    elevated: palette.surfaceRaised,
+    border: palette.border,
+    muted: palette.surface,
+    overlay: "rgba(20,26,44,0.94)",
     scrim: "rgba(2,6,23,0.62)",
   },
   text: {
-    primary: "#F8FAFF",
-    secondary: "#CBD5E1",
-    muted: "#94A3B8",
-    inverse: "#0B1220",
+    primary: palette.onBackground,
+    secondary: palette.onBackground,
+    muted: palette.muted,
+    inverse: palette.background,
     disabled: "#64748B",
   },
   characters: {
-    khota: "#F87171",
-    fahes: "#60A5FA",
-    kholasa: "#F9A8D4",
-    rasheed: "#4ADE80",
-    sada: "#B388FF",
+    khota: palette.khota,
+    fahes: palette.fahes,
+    kholasa: palette.kholasa,
+    rasheed: palette.rasheed,
+    sada: palette.sada,
   },
 };
 
@@ -235,12 +238,15 @@ const fireThemeColors: AppThemeColors = {
     inverse: "#1A0F0A",
     disabled: "#C2410C",
   },
+  // Character accents keep their canonical hue family in every theme
+  // (kholasa pink, sada purple, khota red, fahes blue, rasheed green); the
+  // fire theme uses the brighter dark-surface values like the dark theme.
   characters: {
-    khota: "#FF6B2C",
-    fahes: "#F59E0B",
-    kholasa: "#FB7185",
-    rasheed: "#F5B642",
-    sada: "#EF4444",
+    khota: "#F87171",
+    fahes: "#60A5FA",
+    kholasa: "#F9A8D4",
+    rasheed: "#4ADE80",
+    sada: "#B388FF",
   },
 };
 

@@ -1,6 +1,6 @@
 import { apiRoutes } from "../../../config/apiRoutes";
 import { apiClient } from "../../../services/api/apiClient";
-import { unwrapEnvelope } from "../../../services/api/responseNormalizer";
+import { unwrapEnvelope, type EnvelopeResponse } from "../../../services/api/responseNormalizer";
 import type { EducationStage, StudentProfile, StudentProfileRequest } from "../types";
 
 export const getEducationStagesApi = async (): Promise<EducationStage[]> => {
@@ -13,16 +13,24 @@ export const getStudentProfileApi = async (): Promise<StudentProfile> => {
   return unwrapEnvelope<StudentProfile>(response.data);
 };
 
+function savedProfile(data: StudentProfile | EnvelopeResponse<StudentProfile>, payload: Partial<StudentProfileRequest>) {
+  const profile = unwrapEnvelope<StudentProfile>(data);
+  if (payload.independent_curriculum !== undefined && profile.independent_curriculum !== payload.independent_curriculum) {
+    throw new Error("Profile curriculum was not confirmed");
+  }
+  return profile;
+}
+
 export const setupStudentProfileApi = async (
   payload: StudentProfileRequest,
 ): Promise<StudentProfile> => {
   const response = await apiClient.post<StudentProfile>(apiRoutes.students.setupProfile, payload);
-  return unwrapEnvelope<StudentProfile>(response.data);
+  return savedProfile(response.data, payload);
 };
 
 export const updateStudentProfileApi = async (
   payload: Partial<StudentProfileRequest>,
 ): Promise<StudentProfile> => {
   const response = await apiClient.patch<StudentProfile>(apiRoutes.students.profile, payload);
-  return unwrapEnvelope<StudentProfile>(response.data);
+  return savedProfile(response.data, payload);
 };

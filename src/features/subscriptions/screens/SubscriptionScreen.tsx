@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { WalletCard } from "./WalletCard";
 import { RefreshControl, View } from "react-native";
@@ -49,14 +50,14 @@ const statusLabels: Record<string, string> = {
 const displayValue = (value: DisplayValue) =>
   value === null || value === undefined ? "غير محدد" : String(value);
 
-export const SubscriptionScreen = (_: Props) => {
+export const SubscriptionScreen = ({ navigation }: Props) => {
   const subscriptionQuery = useMySubscriptionQuery();
   const subscription = subscriptionQuery.data;
 
   if (subscriptionQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جارٍ تحميل الخطة والاستخدام..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جارٍ تحميل الخطة والاستخدام...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -64,11 +65,11 @@ export const SubscriptionScreen = (_: Props) => {
   if (subscriptionQuery.isError || !subscription) {
     return (
       <AppShell backgroundColor="surface.background" scroll>
-        <WalletCard />
+        <WalletCard expanded support={() => navigation.navigate("SupportTicketCreate")} />
         <AppErrorState
-          description={subscriptionQuery.error?.message ?? "تعذر تحميل بيانات الاشتراك."}
+          description={subscriptionQuery.error?.message ?? ui("تعذر تحميل بيانات الاشتراك.")}
           onAction={() => void subscriptionQuery.refetch()}
-          title="تعذر تحميل الاشتراك"
+          title={ui("تعذر تحميل الاشتراك")}
         />
       </AppShell>
     );
@@ -88,7 +89,7 @@ export const SubscriptionScreen = (_: Props) => {
 
   const usageRows = [
     {
-      label: "طلبات الذكاء الاصطناعي",
+      label: ui("طلبات الذكاء الاصطناعي"),
       used: subscription.usage.ai_requests_used,
       remaining: subscription.remaining.max_ai_requests_per_month,
       usedValue: subscription.usage.ai_requests_used,
@@ -96,7 +97,7 @@ export const SubscriptionScreen = (_: Props) => {
       tone: "purple" as const,
     },
     {
-      label: "المصادر المرفوعة",
+      label: ui("المصادر المرفوعة"),
       used: subscription.usage.sources_uploaded,
       remaining: subscription.remaining.max_sources,
       usedValue: subscription.usage.sources_uploaded,
@@ -108,7 +109,7 @@ export const SubscriptionScreen = (_: Props) => {
       used: formatMegabytes(storageUsedMb),
       remaining: typeof subscription.remaining.max_storage_mb === "number"
         ? formatMegabytes(subscription.remaining.max_storage_mb)
-        : "غير محدد",
+        : ui("غير محدد"),
       usedValue: storageUsedMb,
       limitValue: limitOf("max_storage_mb"),
       tone: "gold" as const,
@@ -136,7 +137,7 @@ export const SubscriptionScreen = (_: Props) => {
       scroll
     >
       <View style={{ gap: spacing.lg }}>
-        <WalletCard />
+        <WalletCard expanded support={() => navigation.navigate("SupportTicketCreate")} />
         <AppCard style={{ gap: spacing.sm }} variant="elevated">
           <View
             style={{
@@ -146,7 +147,7 @@ export const SubscriptionScreen = (_: Props) => {
             }}
           >
             <AppIcon color="brand.gold" name="ribbon" size={22} />
-            <AppText variant="h2" weight="bold">الخطة والاستخدام</AppText>
+            <AppText variant="h2" weight="bold">{ui("الخطة والاستخدام")}</AppText>
           </View>
           <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
             <AppBadge
@@ -162,7 +163,7 @@ export const SubscriptionScreen = (_: Props) => {
                   size={13}
                 />
               }
-              label={statusLabels[displayStatus] ?? "قيد المراجعة"}
+              label={ui(statusLabels[displayStatus] ?? "قيد المراجعة")}
               tone={subscription.has_entitlement ? "green" : "neutral"}
             />
           </View>
@@ -170,20 +171,19 @@ export const SubscriptionScreen = (_: Props) => {
           {subscription.subscription.current_period_end ? (
             <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
               <AppIcon color="text.muted" name="calendar-outline" size={14} />
-              <AppText color="text.muted" variant="caption">
-                تنتهي الفترة الحالية: {formatDisplayDate(subscription.subscription.current_period_end)}
+              <AppText color="text.muted" variant="caption">{ui("تنتهي الفترة الحالية:")}{" "}{formatDisplayDate(subscription.subscription.current_period_end)}
               </AppText>
             </View>
           ) : null}
         </AppCard>
 
         <AppCard style={{ gap: spacing.lg }} variant="default">
-          <BaraqSectionHeader showThread={false} title="الاستخدام الحالي" />
+          <BaraqSectionHeader showThread={false} title={ui("الاستخدام الحالي")} />
           {usageRows.map((row) =>
             row.limitValue !== null ? (
               <AppProgressBar
                 key={row.label}
-                label={`${row.label} · ${formatUsage(
+                label={`${ui(row.label)} · ${formatUsage(
                   displayValue(row.used),
                   row.label === "المساحة المستخدمة" ? formatMegabytes(row.limitValue) : row.limitValue,
                 )}`}
@@ -192,9 +192,8 @@ export const SubscriptionScreen = (_: Props) => {
               />
             ) : (
               <View key={row.label} style={{ gap: spacing.xs }}>
-                <AppText variant="bodySmall">{row.label}</AppText>
-                <AppText color="text.secondary" variant="caption">
-                  المستخدم: {displayValue(row.used)} · المتبقي: {displayValue(row.remaining)}
+                <AppText variant="bodySmall">{ui(row.label)}</AppText>
+                <AppText color="text.secondary" variant="caption">{ui("المستخدم:")}{" "}{displayValue(row.used)}{" "}{ui("· المتبقي:")}{" "}{displayValue(row.remaining)}
                 </AppText>
               </View>
             ),
@@ -202,7 +201,7 @@ export const SubscriptionScreen = (_: Props) => {
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="default">
-          <BaraqSectionHeader showThread={false} title="حدود الخطة" />
+          <BaraqSectionHeader showThread={false} title={ui("حدود الخطة")} />
           {limitRows.map((row) => (
             <View
               key={row.label}
@@ -213,7 +212,7 @@ export const SubscriptionScreen = (_: Props) => {
                 gap: spacing.md,
               }}
             >
-              <AppText variant="bodySmall">{row.label}</AppText>
+              <AppText variant="bodySmall">{ui(row.label)}</AppText>
               <AppText color="text.secondary" variant="caption">{row.value}</AppText>
             </View>
           ))}

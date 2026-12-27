@@ -40,6 +40,7 @@ export type SourceCapabilities = {
 };
 
 export type StudentSource = {
+  project?: string | null;
   id: SourceId;
   title: string;
   description?: string | null;

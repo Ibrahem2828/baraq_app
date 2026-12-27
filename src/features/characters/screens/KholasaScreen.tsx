@@ -1,3 +1,4 @@
+import { ui , uiFormat } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -8,6 +9,8 @@ import { AppButton, AppCard, AppIcon, AppText } from "../../../components/ui";
 import { BaraqSectionHeader } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { AppStackParamList } from "../../../navigation/types";
+import { navigateTo } from "../../../navigation/guardedNavigation";
+import { navigateToTab } from "../../../navigation/navigateToTab";
 import { spacing } from "../../../theme";
 import { useReviewSession } from "../../summaries/reviewSession";
 import { Conversation } from "../../conversation/Conversation";
@@ -27,38 +30,37 @@ export const KholasaScreen = ({ navigation }: Props) => {
       <View style={{ gap: spacing["2xl"] }}>
         <CharacterHeroCard
           accentColor={accentColor}
-          description="تلخّص المحتوى المدعوم بعد التحقق من صلاحيات المصدر وحصتك من الخادم."
+          description={ui("تلخّص المحتوى المدعوم بعد التحقق من صلاحيات المصدر وحصتك من الخادم.")}
           imageSource={assets.characters.kholasa.reading}
-          name="خلاصة"
-          role="التلخيص والمراجعة السريعة"
-          statusLabel="بحسب المصدر"
-          title="لخّص مصدرًا من مكتبتك"
+          name={ui("خلاصة")}
+          role={ui("التلخيص والمراجعة السريعة")}
+          statusLabel={ui("بحسب المصدر")}
+          statusTone="pink"
+          title={ui("لخّص مصدرًا من مكتبتك")}
         />
         <Conversation navigation={navigation} initial="kholasa" />
 
         <AppCard style={{ gap: spacing.md }} variant="muted">
-          <BaraqSectionHeader showThread={false} title="إنقاذ الامتحان" />
-          <AppText>البطاقات الصعبة في هذه الجلسة · {rescue.length}</AppText>
+          <BaraqSectionHeader showThread={false} title={ui("إنقاذ الامتحان")} />
+          <AppText>{ui("البطاقات الصعبة في هذه الجلسة ·")}{" "}{rescue.length}</AppText>
           {summaries.map(summaryId => {
             const entries = rescue.filter(item => item.summaryId === summaryId);
             return <AppButton key={summaryId} variant="secondary"
-              title={`ملخّص ${summaryId} · ${entries.length} بطاقات`}
-              onPress={() => navigation.navigate("SummaryDetails", {
+              title={uiFormat("ملخّص {0} · {1} بطاقات", summaryId, entries.length)}
+              onPress={() => navigateTo(navigation, "SummaryDetails", {
                 summaryId, jobId: entries.find(item => item.jobId)?.jobId, rescue: true,
               })} />;
           })}
         </AppCard>
 
         <AppCard style={{ gap: spacing.md }} variant="elevated">
-          <BaraqSectionHeader showThread={false} title="ملخصاتي السابقة" />
-          <AppText color="text.secondary" variant="bodySmall">
-            اعرض الملخصات التي أنشأها الخادم، بما فيها النقاط الأساسية وأسئلة المراجعة.
-          </AppText>
+          <BaraqSectionHeader showThread={false} title={ui("ملخصاتي السابقة")} />
+          <AppText color="text.secondary" variant="bodySmall">{ui("اعرض الملخصات التي أنشأها الخادم، بما فيها النقاط الأساسية وأسئلة المراجعة.")}</AppText>
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="document-text-outline" size={16} />}
-            onPress={() => navigation.navigate("Summaries")}
-            title="عرض الملخصات"
+            onPress={() => navigateToTab(navigation, "Summaries")}
+            title={ui("عرض الملخصات")}
           />
         </AppCard>
       </View>

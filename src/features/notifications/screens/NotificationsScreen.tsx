@@ -1,3 +1,4 @@
+import { ui, uiLocale } from "../../../config/language";
 import React, { useState } from "react";
 import { FlatList, RefreshControl, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -14,7 +15,7 @@ import {
   AppText,
   type AppIconName,
 } from "../../../components/ui";
-import { getDirectionalRow, isRTL } from "../../../config/rtl";
+import { getDirectionalRow } from "../../../config/rtl";
 import { BaraqSectionHeader, BaraqSkeleton } from "../../../design/components";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import type { AppStackParamList } from "../../../navigation/types";
@@ -26,6 +27,7 @@ import {
   useMarkNotificationReadMutation,
   useNotificationsQuery,
 } from "../api/notificationsQueries";
+import { useActivityPreferences } from "./NotificationPreferencesScreen";
 import type { AppNotification } from "../types";
 
 type Props = NativeStackScreenProps<AppStackParamList, "Notifications">;
@@ -62,11 +64,16 @@ const readResultReference = (notification: AppNotification): ResultReference => 
 
 export const NotificationsScreen = ({ navigation }: Props) => {
   const { resolveColor } = useAppTheme();
-  const notificationsQuery = useNotificationsQuery({ page_size: 30 });
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const notificationsQuery = useNotificationsQuery({ page, page_size: 30, unread: unreadOnly || undefined });
   const markReadMutation = useMarkNotificationReadMutation();
   const markAllReadMutation = useMarkAllNotificationsReadMutation();
   const [notice, setNotice] = useState<string | null>(null);
-  const notifications = notificationsQuery.data?.results ?? [];
+  const { hidden, inAppEnabled } = useActivityPreferences();
+  const notifications = inAppEnabled
+    ? (notificationsQuery.data?.results ?? []).filter(item => !hidden.includes(item.category))
+    : [];
 
   const openNotification = async (notification: AppNotification) => {
     setNotice(null);
@@ -124,7 +131,7 @@ export const NotificationsScreen = ({ navigation }: Props) => {
         <AppErrorState
           description={notificationsQuery.error.message}
           onAction={() => void notificationsQuery.refetch()}
-          title="تعذر تحميل الإشعارات"
+          title={ui("تعذر تحميل الإشعارات")}
         />
       </AppShell>
     );
@@ -135,11 +142,17 @@ export const NotificationsScreen = ({ navigation }: Props) => {
       <FlatList
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
         data={notifications}
+        ListFooterComponent={
+          <View style={{ gap: spacing.sm }}>
+            {page > 1 && <AppButton title={ui("السابق")} variant="ghost" onPress={() => setPage(page - 1)} />}
+            {notificationsQuery.data?.next && <AppButton title={ui("التالي")} variant="ghost" onPress={() => setPage(page + 1)} />}
+          </View>
+        }
         keyExtractor={(item) => String(item.id)}
         ListEmptyComponent={
           <AppEmptyState
-            description="ستظهر هنا الإشعارات المتعلقة بخططك ونتائجك وحسابك."
-            title="لا توجد إشعارات"
+            description={ui("ستظهر هنا الإشعارات المتعلقة بخططك ونتائجك وحسابك.")}
+            title={unreadOnly ? ui("لا توجد إشعارات غير مقروءة") : ui("لا توجد إشعارات")}
           />
         }
         ListHeaderComponent={
@@ -147,17 +160,21 @@ export const NotificationsScreen = ({ navigation }: Props) => {
             <BaraqSectionHeader
               action={
                 <AppButton
-                  disabled={markAllReadMutation.isPending || notifications.every((item) => item.is_read)}
+                  disabled={hidden.length > 0 || markAllReadMutation.isPending || notifications.every((item) => item.is_read)}
                   loading={markAllReadMutation.isPending}
                   onPress={() => void markAllRead()}
                   size="sm"
-                  title="تعليم الكل كمقروء"
+                  title={ui("تعليم الكل كمقروء")}
                   variant="ghost"
                 />
               }
               showThread={false}
-              title="الإشعارات"
+              title={ui("الإشعارات")}
             />
+            {!inAppEnabled && <AppText color="text.muted" variant="bodySmall">{ui("الإشعارات داخل التطبيق متوقفة من التفضيلات.")}</AppText>}
+            {(hidden.length > 0 || !inAppEnabled) && <AppButton variant="ghost" title={ui("تفضيلات الإشعارات")} onPress={() => navigation.navigate("NotificationPreferences")} />}
+            <AppButton variant={unreadOnly ? "primary" : "secondary"} size="sm"
+              title={unreadOnly ? ui("عرض الكل") : ui("غير المقروءة فقط")} onPress={() => { setPage(1); setUnreadOnly(!unreadOnly); }} />
             {notice ? <AppText color="semantic.error" variant="bodySmall">{notice}</AppText> : null}
           </View>
         }
@@ -202,7 +219,7 @@ export const NotificationsScreen = ({ navigation }: Props) => {
                           position: "absolute",
                           top: -2,
                           width: 12,
-                          ...(isRTL ? { left: -2 } : { right: -2 }),
+                          end: -2,
                         }}
                       />
                     ) : null}
@@ -210,11 +227,11 @@ export const NotificationsScreen = ({ navigation }: Props) => {
                   <View style={{ flex: 1, gap: spacing.sm }}>
                     <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm, justifyContent: "space-between" }}>
                       <AppText style={{ flex: 1 }} variant="title" weight="bold">{item.title}</AppText>
-                      {!item.is_read ? <AppBadge label="جديد" tone="blue" /> : null}
+                      {!item.is_read ? <AppBadge label={ui("جديد")} tone="blue" /> : null}
                     </View>
                     <AppText color="text.secondary" variant="bodySmall">{item.body}</AppText>
                     <AppText color="text.muted" variant="caption">
-                      {new Date(item.created_at).toLocaleString("ar")}
+                      {new Date(item.created_at).toLocaleString(uiLocale())}
                     </AppText>
                   </View>
                 </View>

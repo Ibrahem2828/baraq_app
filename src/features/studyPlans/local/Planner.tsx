@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useRef, useState } from "react";
 import { useNetInfo } from "@react-native-community/netinfo";
 import { AppButton, AppCard, AppProgressBar, AppText } from "../../../components/ui";
@@ -55,33 +56,33 @@ export function Planner({ plan, blocked, onBusy }: Props) {
     } finally { lock.current = false; onBusy(false); }
   };
   return <AppCard variant="elevated" style={{ gap: spacing.md }}>
-    <AppText variant="title" weight="bold">ضغط الامتحان</AppText>
-    <AppText>جرّب توزيعًا من {from} حتى {plan.end_date}. الحساب على جهازك، ولن يتغيّر أي موعد دون حفظه.</AppText>
+    <AppText variant="title" weight="bold">{ui("ضغط الامتحان")}</AppText>
+    <AppText>{ui("جرّب توزيعًا من")}{" "}{from}{" "}{ui("حتى")}{" "}{plan.end_date}{ui(". الحساب على جهازك، ولن يتغيّر أي موعد دون حفظه.")}</AppText>
     <ExamFields exam={exam} rest={rest} onExam={setExam} onRest={setRest} disabled={blocked} />
     <MinutesSlider value={minutes} change={value => { if (!blocked) setMinutes(value); }} />
-    {!result ? <AppText>راجع مدد المهام وتواريخها قبل حساب الضغط.</AppText> :
-      !result.rows.length ? <AppText>لا توجد مهام معلّقة.</AppText> :
+    {!result ? <AppText>{ui("راجع مدد المهام وتواريخها قبل حساب الضغط.")}</AppText> :
+      !result.rows.length ? <AppText>{ui("لا توجد مهام معلّقة.")}</AppText> :
       !range.days ? <AppText accessibilityRole="alert">{range.error}</AppText> : <>
-        <AppText accessibilityLiveRegion="polite">المطلوب {result.demand} دقيقة · المتاح {result.capacity} دقيقة</AppText>
-        <AppProgressBar tone="blue" label={result.pressure == null ? "لا وقت متاح" : "ضغط الدراسة " + result.pressure + "%"}
+        <AppText accessibilityLiveRegion="polite">{ui("المطلوب")}{" "}{result.demand}{" "}{ui("دقيقة · المتاح")}{" "}{result.capacity}{" "}{ui("دقيقة")}</AppText>
+        <AppProgressBar tone="blue" label={result.pressure == null ? ui("لا وقت متاح") : "ضغط الدراسة " + result.pressure + "%"}
           progress={Math.min(1, (result.pressure ?? 100) / 100)} />
-        {result.deficit > 0 ? <AppText color="semantic.error">ينقصك {result.deficit} دقيقة.</AppText> : null}
-        <AppText variant="caption">الأولوية للجاري ثم الأعلى أهمية. كل مهمة تحتاج فترة متصلة. حدّد مهمة لتغيير موعدها.</AppText>
+        {result.deficit > 0 ? <AppText color="semantic.error">{ui("ينقصك")}{" "}{result.deficit}{" "}{ui("دقيقة.")}</AppText> : null}
+        <AppText variant="caption">{ui("الأولوية للجاري ثم الأعلى أهمية. كل مهمة تحتاج فترة متصلة. حدّد مهمة لتغيير موعدها.")}</AppText>
         {result.rows.map(({ task, date }) => <AppButton key={task.id} disabled={blocked}
           variant={selection === task.id ? "primary" : "secondary"}
-          title={task.title + " · " + (date ?? "لم تتّسع ضمن التوزيع")}
+          title={task.title + " · " + (date ?? ui("لم تتّسع ضمن التوزيع"))}
           onPress={() => { select(task.id); setTarget(date ?? ""); notify(""); }} />)}
         {chosen && editable ? <>
-          <AppText weight="semiBold">{chosen.title} · الموعد الحالي {chosen.task_date}</AppText>
-          <AppButton title="تأجيل إلى أول يوم متاح" variant="secondary" disabled={blocked} onPress={() => {
+          <AppText weight="semiBold">{chosen.title}{" "}{ui("· الموعد الحالي")}{" "}{chosen.task_date}</AppText>
+          <AppButton title={ui("تأجيل إلى أول يوم متاح")} variant="secondary" disabled={blocked} onPress={() => {
             const date = days.find(d => d >= shift(chosen.task_date, 1) && moveTo(plan.tasks, chosen.id, d, days, minutes));
             setTarget(date ?? "");
             notify(date ? "" : "لا يوجد يوم لاحق يتّسع للمهمة.");
           }} />
-          <AppTextInput label="الموعد الجديد" inputDirection="ltr" maxLength={10} placeholder="YYYY-MM-DD"
+          <AppTextInput label={ui("الموعد الجديد")} inputDirection="ltr" maxLength={10} placeholder="YYYY-MM-DD"
             value={target} disabled={blocked} onChangeText={v => { setTarget(v); notify(""); }} />
-          {!payload ? <AppText>اختر يومًا آخر داخل الخطة، غير مستثنى، مع وقت كافٍ وفق المواعيد الحالية.</AppText> : null}
-          <AppButton title="حفظ الموعد" disabled={offline || blocked || !payload} loading={update.isPending}
+          {!payload ? <AppText>{ui("اختر يومًا آخر داخل الخطة، غير مستثنى، مع وقت كافٍ وفق المواعيد الحالية.")}</AppText> : null}
+          <AppButton title={ui("حفظ الموعد")} disabled={offline || blocked || !payload} loading={update.isPending}
             onPress={() => void save()} />
         </> : null}
       </>}

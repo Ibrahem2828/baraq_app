@@ -11,7 +11,7 @@ type ColorValue = ThemeColorPath | string;
 export const resolveThemeMode = (
   preference: ThemePreference,
   systemScheme: "light" | "dark" | "unspecified" | null | undefined,
-): AppThemeMode => (preference === "system" ? (systemScheme === "dark" ? "dark" : "light") : preference);
+): AppThemeMode => (preference === "system" ? (systemScheme === "light" ? "light" : "dark") : preference);
 
 export const useAppTheme = () => {
   const preference = useThemeStore((state) => state.preference);

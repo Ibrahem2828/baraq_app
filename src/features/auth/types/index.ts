@@ -3,9 +3,17 @@ export type User = { id: number; email: string; full_name: string; phone_number?
 export type LoginRequest = { email: string; password: string };
 export type LoginResponse = { access: string; refresh: string; user: User };
 export type RegisterRequest = { email: string; full_name: string; phone_number?: string; password: string; password_confirm: string };
-export type RegisterResponse = { id: number; email: string; full_name: string; phone_number?: string | null };
+export type RegisterResponse = {
+  verification_required: true;
+  email: string;
+  expires_in: number;
+  resend_after_seconds: number;
+  verification_channel?: "email" | "sms";
+  phone_last_digits?: string;
+};
 export type VerifyEmailOTPRequest = { email: string; code: string };
 export type ResendEmailOTPRequest = { email: string };
+export type ResendEmailOTPResponse = AuthMessageResponse & { resend_after_seconds?: number };
 export type UserUpdateRequest = { full_name?: string; phone_number?: string | null };
 export type RefreshRequest = { refresh: string };
 export type RefreshResponse = { access: string; refresh?: string };

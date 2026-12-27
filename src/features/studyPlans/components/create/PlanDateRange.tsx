@@ -1,3 +1,4 @@
+import { ui } from "../../../../config/language";
 import dayjs from "dayjs";
 import React from "react";
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
@@ -38,7 +39,7 @@ export const PlanDateRange = ({ control, errors, getStartDate, onPickEnd }: Prop
         <AppTextInput
           error={errors.start_date?.message}
           helperText={dateHelper(value)}
-          label="تاريخ البداية"
+          label={ui("تاريخ البداية")}
           onBlur={onBlur}
           onChangeText={(text) => onChange(normalizeDigits(text))}
           placeholder="YYYY-MM-DD"
@@ -54,7 +55,7 @@ export const PlanDateRange = ({ control, errors, getStartDate, onPickEnd }: Prop
         <AppTextInput
           error={errors.end_date?.message}
           helperText={dateHelper(value)}
-          label="تاريخ النهاية"
+          label={ui("تاريخ النهاية")}
           onBlur={onBlur}
           onChangeText={(text) => onChange(normalizeDigits(text))}
           placeholder="YYYY-MM-DD"

@@ -47,6 +47,7 @@ export const AppText = ({
           writingDirection: getWritingDirection(),
           fontSize: variantStyle.fontSize,
           lineHeight: variantStyle.lineHeight,
+          fontVariant: ["tabular-nums"],
           // The weight is carried by the font family (one bundled file per weight); a numeric
           // fontWeight on top of it makes Android synthesise bold or pick another face.
           fontWeight: "normal",

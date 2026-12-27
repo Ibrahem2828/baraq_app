@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -43,12 +44,12 @@ const MetaRow = ({
 
 export const SourceFileMeta = ({ compact = false, source }: Props) => (
   <View style={{ gap: compact ? spacing.xs : spacing.sm }}>
-    <MetaRow icon="document-outline" label="الملف" value={source.original_filename} />
-    <MetaRow icon="server-outline" label="الحجم" value={formatFileSize(source.file_size)} />
+    <MetaRow icon="document-outline" label={ui("الملف")} value={source.original_filename} />
+    <MetaRow icon="server-outline" label={ui("الحجم")} value={formatFileSize(source.file_size)} />
     {!compact ? (
-      <MetaRow icon="pricetag-outline" label="النوع" value={source.mime_type || source.extension} />
+      <MetaRow icon="pricetag-outline" label={ui("النوع")} value={source.mime_type || source.extension} />
     ) : null}
-    <MetaRow icon="book-outline" label="المادة" value={source.subject_name} />
-    <MetaRow icon="calendar-outline" label="تاريخ الإضافة" value={formatSourceDate(source.created_at)} />
+    <MetaRow icon="book-outline" label={ui("المادة")} value={source.subject_name} />
+    <MetaRow icon="calendar-outline" label={ui("تاريخ الإضافة")} value={formatSourceDate(source.created_at)} />
   </View>
 );

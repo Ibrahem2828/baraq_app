@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -55,15 +56,15 @@ export const SupportTicketCreateScreen = ({ navigation }: Props) => {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ gap: spacing.lg }} keyboardShouldPersistTaps="handled">
           <BaraqSectionHeader
-            description="لا تضع كلمات مرور أو رموز دخول في الرسالة."
+            description={ui("لا تضع كلمات مرور أو رموز دخول في الرسالة.")}
             showThread={false}
-            title="إنشاء تذكرة دعم"
+            title={ui("إنشاء تذكرة دعم")}
           />
 
-          <AppTextInput label="العنوان" onChangeText={setSubject} required value={subject} />
+          <AppTextInput label={ui("العنوان")} onChangeText={setSubject} required value={subject} />
 
           <View style={{ gap: spacing.xs }}>
-            <AppText variant="label" weight="medium">التصنيف</AppText>
+            <AppText variant="label" weight="medium">{ui("التصنيف")}</AppText>
             <View style={{ flexDirection: getDirectionalRow(), flexWrap: "wrap", gap: spacing.sm }}>
               {ticketCategories.map((item) => (
                 <AppChip
@@ -83,7 +84,7 @@ export const SupportTicketCreateScreen = ({ navigation }: Props) => {
             </View>
           </View>
 
-          <AppTextInput label="الرسالة" multiline onChangeText={setMessage} required value={message} />
+          <AppTextInput label={ui("الرسالة")} multiline onChangeText={setMessage} required value={message} />
 
           <AppButton
             disabled={createTicket.isPending}
@@ -91,10 +92,10 @@ export const SupportTicketCreateScreen = ({ navigation }: Props) => {
             leftIcon={<AppIcon color="text.inverse" name="send-outline" size={17} />}
             loading={createTicket.isPending}
             onPress={() => void submit()}
-            title="إرسال التذكرة"
+            title={ui("إرسال التذكرة")}
           />
 
-          {localError ? <AppErrorState compact description={localError} title="تعذر إرسال التذكرة" /> : null}
+          {localError ? <AppErrorState compact description={localError} title={ui("تعذر إرسال التذكرة")} /> : null}
         </ScrollView>
       </KeyboardAvoidingView>
     </AppShell>

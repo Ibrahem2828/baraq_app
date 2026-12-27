@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React, { Component, type ErrorInfo, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -42,17 +43,13 @@ export class AppErrorBoundary extends Component<Props, State> {
     return (
       <View accessibilityLiveRegion="assertive" style={styles.container}>
         <View style={styles.card}>
-          <AppText align="center" variant="h2" weight="bold">
-            تعذر فتح التطبيق
-          </AppText>
-          <AppText align="center" color="text.secondary" variant="body">
-            حدث خطأ غير متوقع. لم تُعرض أي تفاصيل تقنية أو بيانات خاصة.
-          </AppText>
+          <AppText align="center" variant="h2" weight="bold">{ui("تعذر فتح التطبيق")}</AppText>
+          <AppText align="center" color="text.secondary" variant="body">{ui("حدث خطأ غير متوقع. لم تُعرض أي تفاصيل تقنية أو بيانات خاصة.")}</AppText>
           <AppButton
-            accessibilityLabel="إعادة محاولة فتح التطبيق"
+            accessibilityLabel={ui("إعادة محاولة فتح التطبيق")}
             fullWidth
             onPress={this.retry}
-            title="إعادة المحاولة"
+            title={ui("إعادة المحاولة")}
           />
         </View>
       </View>

@@ -11,7 +11,11 @@ export const apiRoutes = {
     changePassword: apiRoute("auth/change-password/"), passwordReset: apiRoute("auth/password-reset/"), passwordResetConfirm: apiRoute("auth/password-reset/confirm/"),
   },
   users: { me: apiRoute("users/me/"), updateMe: apiRoute("users/me/") },
-  students: { setupProfile: apiRoute("students/setup-profile/"), profile: apiRoute("students/profile/") },
+  students: {
+    setupProfile: apiRoute("students/setup-profile/"), profile: apiRoute("students/profile/"),
+    exams: apiRoute("students/exams/"), examDetail: (id: ResourceId) => withId(apiRoute("students/exams/"), id),
+    healthReference: apiRoute("students/health-reference/"),
+  },
   subjects: { stages: apiRoute("education-stages/"), subjects: apiRoute("subjects/"), userSubjects: apiRoute("users/subjects/"), userSubjectDetail: (id: ResourceId) => withId(apiRoute("users/subjects/"), id) },
   education: { stages: apiRoute("education-stages/") },
   projects: {
@@ -32,11 +36,19 @@ export const apiRoutes = {
     list: apiRoute("student-source-collections/"), detail: (id: ResourceId) => withId(apiRoute("student-source-collections/"), id), sources: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}sources/`, capabilities: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}capabilities/`, useWithCharacter: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-character/`, useWithKhota: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-khota/`, useWithFahes: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-fahes/`, useWithRasheed: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-rasheed/`, useWithKholasa: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-kholasa/`, useWithSada: (id: ResourceId) => `${withId(apiRoute("student-source-collections/"), id)}use-with-sada/`,
   },
   aiJobs: { capabilities: apiRoute("ai/capabilities/"), list: apiRoute("ai/jobs/"), detail: (publicId: ResourceId) => withId(apiRoute("ai/jobs/"), publicId), cancel: (publicId: ResourceId) => `${withId(apiRoute("ai/jobs/"), publicId)}cancel/`, refresh: (publicId: ResourceId) => `${withId(apiRoute("ai/jobs/"), publicId)}refresh/`, feedback: (publicId: ResourceId) => `${withId(apiRoute("ai/jobs/"), publicId)}feedback/` },
-  subscriptions: { me: apiRoute("subscriptions/me/"), plans: apiRoute("subscriptions/plans/") },
-  notifications: { list: apiRoute("notifications/"), unreadCount: apiRoute("notifications/unread-count/"), detail: (id: ResourceId) => withId(apiRoute("notifications/"), id), markRead: (id: ResourceId) => `${withId(apiRoute("notifications/"), id)}mark-read/`, markAllRead: apiRoute("notifications/mark-all-read/") },
+  subscriptions: {
+    me: apiRoute("subscriptions/me/"), plans: apiRoute("subscriptions/plans/"),
+    wallet: apiRoute("subscriptions/wallet/"), checkout: apiRoute("subscriptions/wallet/checkout/"),
+    receipts: apiRoute("subscriptions/wallet/receipts/"),
+  },
+  notifications: { list: apiRoute("notifications/"), unreadCount: apiRoute("notifications/unread-count/"), preferences: apiRoute("notifications/preferences/"), devices: apiRoute("notifications/devices/"), detail: (id: ResourceId) => withId(apiRoute("notifications/"), id), markRead: (id: ResourceId) => `${withId(apiRoute("notifications/"), id)}mark-read/`, markAllRead: apiRoute("notifications/mark-all-read/") },
   support: { tickets: apiRoute("support/tickets/"), ticket: (id: ResourceId) => withId(apiRoute("support/tickets/"), id), ticketMessages: (id: ResourceId) => `${withId(apiRoute("support/tickets/"), id)}messages/`, closeTicket: (id: ResourceId) => `${withId(apiRoute("support/tickets/"), id)}close/` },
   recommendations: { list: apiRoute("recommendations/"), detail: (id: ResourceId) => withId(apiRoute("recommendations/"), id), markRead: (id: ResourceId) => `${withId(apiRoute("recommendations/"), id)}mark-read/` },
   summaries: { list: apiRoute("summaries/"), detail: (id: ResourceId) => withId(apiRoute("summaries/"), id) },
   transcriptions: { list: apiRoute("transcriptions/"), detail: (id: ResourceId) => withId(apiRoute("transcriptions/"), id) },
+  mistakes: {
+    list: apiRoute("mistakes/"), detail: (id: ResourceId) => withId(apiRoute("mistakes/"), id), review: (id: ResourceId) => `${withId(apiRoute("mistakes/"), id)}review/`,
+    importFromAttempt: apiRoute("mistakes/import-from-attempt/"), reviewQueue: apiRoute("mistakes/review-queue/"), flashcardReview: apiRoute("mistakes/flashcards/review/"),
+  },
   health: apiRoute("health/"),
 } as const;

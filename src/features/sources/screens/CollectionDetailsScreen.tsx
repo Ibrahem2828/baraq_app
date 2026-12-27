@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { Alert, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -41,10 +42,10 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
   const sources = queriedSources.length > 0 ? queriedSources : collection?.sources ?? [];
 
   const confirmDelete = () => {
-    Alert.alert("هل تريد حذف هذا المجلد؟", "سيتم حذف المجلد من مكتبتك. تأكد من سلوك الباك مع المصادر داخله قبل الحذف.", [
+    Alert.alert(ui("هل تريد حذف هذا المجلد؟"), ui("سيتم حذف المجلد من مكتبتك. تأكد من سلوك الباك مع المصادر داخله قبل الحذف."), [
       { text: "إلغاء", style: "cancel" },
       {
-        text: "حذف المجلد",
+        text: ui("حذف المجلد"),
         style: "destructive",
         onPress: async () => {
           if (!collectionId) return;
@@ -62,7 +63,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
   if (collectionQuery.isLoading) {
     return (
       <AppShell backgroundColor="surface.background">
-        <AppLoading label="جاري تحميل المجلد..." size="large" style={{ flex: 1 }} />
+        <AppLoading label={ui("جاري تحميل المجلد...")} size="large" style={{ flex: 1 }} />
       </AppShell>
     );
   }
@@ -71,10 +72,10 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
     return (
       <AppShell backgroundColor="surface.background">
         <AppErrorState
-          description={collectionQuery.error?.message ?? "تعذر العثور على المجلد."}
+          description={collectionQuery.error?.message ?? ui("تعذر العثور على المجلد.")}
           imageSource={assets.empty.apiError}
           onAction={() => collectionId ? void collectionQuery.refetch() : navigateToTab(navigation, "Library")}
-          title="تعذر تحميل المجلد"
+          title={ui("تعذر تحميل المجلد")}
         />
       </AppShell>
     );
@@ -97,8 +98,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
               </AppText>
             ) : null}
             {collection.subject_name ? (
-              <AppText color="text.muted" variant="caption">
-                المادة: {collection.subject_name}
+              <AppText color="text.muted" variant="caption">{ui("المادة:")}{" "}{collection.subject_name}
               </AppText>
             ) : null}
           </View>
@@ -111,13 +111,13 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
             fullWidth
             leftIcon={<AppIcon color="text.inverse" name="cloud-upload-outline" size={16} />}
             onPress={() => navigation.navigate("SourceUpload", { collectionId })}
-            title="رفع مصدر داخل هذا المجلد"
+            title={ui("رفع مصدر داخل هذا المجلد")}
           />
           <AppButton
             fullWidth
             leftIcon={<AppIcon color="text.primary" name="sparkles-outline" size={16} />}
             onPress={() => navigation.navigate("CollectionUse", { collectionId })}
-            title="استخدام مع الشخصيات"
+            title={ui("استخدام مع الشخصيات")}
             variant="secondary"
           />
           <View style={{ flexDirection: getDirectionalRow(), gap: spacing.sm }}>
@@ -126,7 +126,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
                 fullWidth
                 leftIcon={<AppIcon color="brand.primary" name="create-outline" size={16} />}
                 onPress={() => navigation.navigate("CollectionEdit", { collectionId })}
-                title="تعديل"
+                title={ui("تعديل")}
                 variant="ghost"
               />
             </View>
@@ -136,7 +136,7 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
                 leftIcon={<AppIcon color="text.inverse" name="trash-outline" size={16} />}
                 loading={deleteMutation.isPending}
                 onPress={confirmDelete}
-                title="حذف"
+                title={ui("حذف")}
                 variant="danger"
               />
             </View>
@@ -144,11 +144,11 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
         </View>
 
         {deleteMutation.isError ? (
-          <AppErrorState compact description={deleteMutation.error.message} title="تعذر حذف المجلد" />
+          <AppErrorState compact description={deleteMutation.error.message} title={ui("تعذر حذف المجلد")} />
         ) : null}
 
         <View style={{ gap: spacing.md }}>
-          <BaraqSectionHeader showThread={false} title="مصادر المجلد" />
+          <BaraqSectionHeader showThread={false} title={ui("مصادر المجلد")} />
           {sourcesQuery.isLoading ? (
             <View style={{ gap: spacing.md }}>
               <BaraqSkeleton height={100} style={{ borderRadius: radius.xl }} />
@@ -159,15 +159,15 @@ export const CollectionDetailsScreen = ({ navigation, route }: Props) => {
               compact
               description={sourcesQuery.error.message}
               onAction={() => void sourcesQuery.refetch()}
-              title="تعذر تحميل مصادر المجلد"
+              title={ui("تعذر تحميل مصادر المجلد")}
             />
           ) : sources.length === 0 ? (
             <AppEmptyState
               compact
-              actionLabel="رفع أول مصدر"
-              description="هذا المجلد فارغ. ارفع ملفًا أو محاضرة ليبدأ برّاق باستخدامها."
+              actionLabel={ui("رفع أول مصدر")}
+              description={ui("هذا المجلد فارغ. ارفع ملفًا أو محاضرة ليبدأ برّاق باستخدامها.")}
               onAction={() => navigation.navigate("SourceUpload", { collectionId })}
-              title="هذا المجلد فارغ"
+              title={ui("هذا المجلد فارغ")}
             />
           ) : (
             sources.map((source, index) => (

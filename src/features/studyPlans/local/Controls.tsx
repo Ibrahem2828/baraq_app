@@ -1,8 +1,9 @@
+import { ui } from "../../../config/language";
 import React, { useEffect, useRef, useState } from "react";
 import { AppState, View } from "react-native";
 import { AppButton, AppCard, AppProgressBar, AppText } from "../../../components/ui";
 import { AppTextInput } from "../../../components/forms";
-import { isRTL } from "../../../config/rtl";
+import { getDirectionalAlignSelf, getIsRTL } from "../../../config/rtl";
 import { useAppTheme } from "../../../hooks/useAppTheme";
 import { spacing } from "../../../theme";
 import { localDay, remaining, slider } from "./schedule";
@@ -23,21 +24,22 @@ type Dates = {
 };
 export function ExamFields({ exam, rest, onExam, onRest, disabled }: Dates) {
   return <>
-    <AppTextInput label="تاريخ الامتحان (اختياري)" placeholder="YYYY-MM-DD" inputDirection="ltr"
+    <AppTextInput label={ui("تاريخ الامتحان (اختياري)")} placeholder="YYYY-MM-DD" inputDirection="ltr"
       maxLength={10} disabled={disabled} value={exam} onChangeText={onExam} />
-    <AppTextInput label="أيام الراحة (اختياري)" placeholder="YYYY-MM-DD, YYYY-MM-DD" inputDirection="ltr"
+    <AppTextInput label={ui("أيام الراحة (اختياري)")} placeholder="YYYY-MM-DD, YYYY-MM-DD" inputDirection="ltr"
       multiline maxLength={720} disabled={disabled} value={rest} onChangeText={onRest} />
-    <AppText variant="caption">افصل التواريخ بفواصل. تنتهي الدراسة قبل يوم الامتحان.</AppText>
+    <AppText variant="caption">{ui("افصل التواريخ بفواصل. تنتهي الدراسة قبل يوم الامتحان.")}</AppText>
   </>;
 }
 
 export function MinutesSlider({ value, change }: { value: number; change: (v: number) => void }) {
   const { colors } = useAppTheme();
+  const isRTL = getIsRTL();
   const width = useRef(0);
   const update = (x: number) => { if (width.current) change(slider(x / width.current, isRTL)); };
   return <View style={{ gap: spacing.xs }}>
-    <AppText weight="semiBold">الوقت المتاح يوميًا · {value} دقيقة</AppText>
-    <View accessible accessibilityRole="adjustable" accessibilityLabel="دقائق الدراسة اليومية"
+    <AppText weight="semiBold">{ui("الوقت المتاح يوميًا ·")}{" "}{value}{" "}{ui("دقيقة")}</AppText>
+    <View accessible accessibilityRole="adjustable" accessibilityLabel={ui("دقائق الدراسة اليومية")}
       accessibilityValue={{ min: 15, max: 720, now: value }}
       accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
       onAccessibilityAction={e => change(Math.max(15, Math.min(720, value + (e.nativeEvent.actionName === "increment" ? 5 : -5))))}
@@ -47,7 +49,8 @@ export function MinutesSlider({ value, change }: { value: number; change: (v: nu
       onResponderMove={e => update(e.nativeEvent.locationX)}
       style={{ minHeight: 48, justifyContent: "center", direction: "ltr" }}>
       <View pointerEvents="none" style={{ height: 6, borderRadius: 3, backgroundColor: colors.surface.border }}>
-        <View style={{ height: 6, borderRadius: 3, alignSelf: isRTL ? "flex-end" : "flex-start",
+        {/* The track stays LTR for physical drag math, so the fill anchors to the start edge of the writing direction. */}
+        <View style={{ height: 6, borderRadius: 3, alignSelf: getDirectionalAlignSelf(isRTL),
           width: `${100 * (value - 15) / 705}%`, backgroundColor: colors.brand.primary }} />
         <View style={{ position: "absolute", top: -7, start: `${100 * (isRTL ? 720 - value : value - 15) / 705}%`,
           marginStart: -10, height: 20, width: 20, borderRadius: 10, backgroundColor: colors.brand.primary }} />
@@ -80,15 +83,15 @@ export function FocusSession() {
     } else if (left) setDeadline(Date.now() + left * 1000);
   };
   return <AppCard style={{ gap: spacing.md }}>
-    <AppText variant="title" weight="bold">{duration === 1500 ? "جلسة تركيز" : "استراحة قصيرة"}</AppText>
+    <AppText variant="title" weight="bold">{duration === 1500 ? ui("جلسة تركيز") : ui("استراحة قصيرة")}</AppText>
     <AppText variant="h2" align="center" style={{ writingDirection: "ltr" }}>
       {String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0")}
     </AppText>
     <AppProgressBar progress={1 - left / duration} tone="blue" />
-    {left ? <AppButton title={deadline !== null ? "إيقاف مؤقت" : left === duration ? "ابدأ" : "متابعة"} onPress={toggle} />
-      : <AppText accessibilityRole="alert">انتهى الوقت. حدّث حالة المهمة بنفسك عند إنجازها.</AppText>}
-    <AppButton variant="secondary" title={duration === 1500 ? "استراحة ٥ دقائق" : "تركيز ٢٥ دقيقة"}
+    {left ? <AppButton title={deadline !== null ? ui("إيقاف مؤقت") : left === duration ? ui("ابدأ") : ui("متابعة")} onPress={toggle} />
+      : <AppText accessibilityRole="alert">{ui("انتهى الوقت. حدّث حالة المهمة بنفسك عند إنجازها.")}</AppText>}
+    <AppButton variant="secondary" title={duration === 1500 ? ui("استراحة ٥ دقائق") : ui("تركيز ٢٥ دقيقة")}
       onPress={() => reset(duration === 1500 ? 300 : 1500)} />
-    <AppButton variant="ghost" title="إعادة ضبط" onPress={() => reset(duration)} />
+    <AppButton variant="ghost" title={ui("إعادة ضبط")} onPress={() => reset(duration)} />
   </AppCard>;
 }

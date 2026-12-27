@@ -3,6 +3,9 @@ import { fireEvent, render, waitFor } from "@testing-library/react-native";
 
 import { NotificationsScreen } from "../NotificationsScreen";
 
+jest.mock("../NotificationPreferencesScreen", () => ({
+  useActivityPreferences: () => ({ query: { data: undefined }, hidden: [], inAppEnabled: true }),
+}));
 const mockMarkRead = jest.fn();
 const mockOpenResult = jest.fn();
 

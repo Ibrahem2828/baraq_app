@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -55,12 +56,9 @@ export const PrivacyPolicyScreen = () => (
   <AppScreen backgroundColor="surface.background" scroll>
     <View style={{ gap: spacing["2xl"] }}>
       <View style={{ gap: spacing.sm }}>
-        <AppText variant="h2" weight="bold">
-          سياسة الخصوصية
-        </AppText>
+        <AppText variant="h2" weight="bold">{ui("سياسة الخصوصية")}</AppText>
         {LEGAL_LAST_UPDATED ? (
-          <AppText color="text.secondary" variant="body">
-            آخر تحديث: {LEGAL_LAST_UPDATED}
+          <AppText color="text.secondary" variant="body">{ui("آخر تحديث:")}{" "}{LEGAL_LAST_UPDATED}
           </AppText>
         ) : null}
       </View>

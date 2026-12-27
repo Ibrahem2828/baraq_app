@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -26,18 +27,14 @@ export const CollectionPicker = ({
   if (lockedCollectionName) {
     return (
       <AppCard style={{ gap: spacing.sm }} variant="muted">
-        <AppText variant="label" weight="medium">
-          المجلد
-        </AppText>
+        <AppText variant="label" weight="medium">{ui("المجلد")}</AppText>
         <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
           <AppIcon color="text.secondary" name="folder-outline" size={16} />
           <AppText variant="title" weight="bold">
             {lockedCollectionName}
           </AppText>
         </View>
-        <AppText color="text.secondary" variant="caption">
-          سيتم رفع المصدر داخل هذا المجلد.
-        </AppText>
+        <AppText color="text.secondary" variant="caption">{ui("سيتم رفع المصدر داخل هذا المجلد.")}</AppText>
       </AppCard>
     );
   }
@@ -45,18 +42,12 @@ export const CollectionPicker = ({
   return (
     <AppCard style={{ gap: spacing.md }} variant="default">
       <View style={{ gap: spacing.xs }}>
-        <AppText variant="label" weight="medium">
-          المجلد اختياري
-        </AppText>
-        <AppText color="text.secondary" variant="bodySmall">
-          اختر مجلدًا لتنظيم المصدر، أو ارفعه بدون مجلد.
-        </AppText>
+        <AppText variant="label" weight="medium">{ui("المجلد اختياري")}</AppText>
+        <AppText color="text.secondary" variant="bodySmall">{ui("اختر مجلدًا لتنظيم المصدر، أو ارفعه بدون مجلد.")}</AppText>
       </View>
 
       {loading ? (
-        <AppText color="text.secondary" variant="bodySmall">
-          جاري تحميل المجلدات...
-        </AppText>
+        <AppText color="text.secondary" variant="bodySmall">{ui("جاري تحميل المجلدات...")}</AppText>
       ) : (
         <View style={{ gap: spacing.sm }}>
           <AppButton
@@ -65,7 +56,7 @@ export const CollectionPicker = ({
               <AppIcon color={selectedCollectionId ? "text.primary" : "text.inverse"} name="close-circle-outline" size={16} />
             }
             onPress={() => onSelect(null)}
-            title="بدون مجلد"
+            title={ui("بدون مجلد")}
             variant={selectedCollectionId ? "secondary" : "primary"}
           />
           {collections.map((collection) => {
@@ -85,7 +76,7 @@ export const CollectionPicker = ({
             fullWidth
             leftIcon={<AppIcon color="brand.primary" name="add-circle-outline" size={16} />}
             onPress={onCreate}
-            title="إنشاء مجلد جديد"
+            title={ui("إنشاء مجلد جديد")}
             variant="ghost"
           />
         </View>

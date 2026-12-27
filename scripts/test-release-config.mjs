@@ -15,7 +15,10 @@ function validate(environment, apiUrl) {
     for (const key of Object.keys(env)) if (key.startsWith("EXPO_PUBLIC_")) delete env[key];
     env.EXPO_PUBLIC_APP_ENV = environment;
     if (apiUrl !== undefined) env.EXPO_PUBLIC_API_BASE_URL = apiUrl;
-    return spawnSync(process.execPath, [validator], { cwd, env, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [validator], { cwd, env, stdio: "ignore" });
+    if (result.error) throw result.error;
+    assert.notEqual(result.status, null);
+    return result;
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

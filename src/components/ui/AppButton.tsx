@@ -43,7 +43,7 @@ const sizeStyles: Record<AppButtonSize, ViewStyle> = {
     paddingVertical: spacing.sm,
   },
   md: {
-    minHeight: 50,
+    minHeight: 48,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
   },
@@ -115,7 +115,7 @@ export const AppButton = ({
       style={({ pressed }) => [
         {
           width: fullWidth ? "100%" : undefined,
-          borderRadius: radius.lg,
+          borderRadius: radius.md,
           borderWidth: 1,
           alignItems: "center",
           justifyContent: "center",

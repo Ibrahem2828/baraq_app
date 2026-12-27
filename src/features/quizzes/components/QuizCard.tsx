@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -77,7 +78,7 @@ export const QuizCard = ({ lastAttemptPercentage, onPress, quiz }: QuizCardProps
           {quiz.subject.name}
         </AppText>
         <AppText color="text.muted" variant="caption">
-          {quiz.topic || "بدون موضوع محدد"}
+          {quiz.topic || ui("بدون موضوع محدد")}
         </AppText>
       </View>
 
@@ -85,13 +86,12 @@ export const QuizCard = ({ lastAttemptPercentage, onPress, quiz }: QuizCardProps
         <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
           <AppIcon color="text.secondary" name="help-circle-outline" size={14} />
           <AppText color="text.secondary" variant="bodySmall">
-            {quiz.questions_count} أسئلة
-          </AppText>
+            {quiz.questions_count}{" "}{ui("أسئلة")}</AppText>
         </View>
         <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
           <AppIcon color="text.secondary" name="time-outline" size={14} />
           <AppText color="text.secondary" variant="bodySmall">
-            {quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : "بدون وقت محدد"}
+            {quiz.time_limit_minutes ? formatMinutes(quiz.time_limit_minutes) : ui("بدون وقت محدد")}
           </AppText>
         </View>
       </View>
@@ -106,9 +106,7 @@ export const QuizCard = ({ lastAttemptPercentage, onPress, quiz }: QuizCardProps
               gap: spacing.md,
             }}
           >
-            <AppText color="text.secondary" variant="caption">
-              آخر نتيجة
-            </AppText>
+            <AppText color="text.secondary" variant="caption">{ui("آخر نتيجة")}</AppText>
             <AppText color="brand.primary" variant="caption" weight="semiBold">
               {formatPercentage(lastAttemptPercentage)}
             </AppText>

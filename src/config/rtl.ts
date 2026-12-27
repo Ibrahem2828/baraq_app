@@ -1,3 +1,4 @@
+import { useLanguage } from "../store/language";
 import { I18nManager, TextStyle, ViewStyle } from "react-native";
 
 /**
@@ -13,7 +14,8 @@ import { I18nManager, TextStyle, ViewStyle } from "react-native";
  * style props) instead of physical `left`/`right` values. Never combine them with a manual
  * "if RTL then reverse".
  */
-export const isRTL = I18nManager.isRTL;
+/** Read the native direction at use time rather than freezing it at import. */
+export const getIsRTL = () => I18nManager.isRTL;
 
 /** Start-aligned text. "auto" follows the writing direction; "left"/"right" are physical and kept for the few LTR-only fields. */
 export const getTextAlign = (
@@ -21,13 +23,17 @@ export const getTextAlign = (
 ): NonNullable<TextStyle["textAlign"]> => align;
 
 export const getWritingDirection = (): NonNullable<TextStyle["writingDirection"]> =>
-  isRTL ? "rtl" : "ltr";
+  useLanguage.getState().ready ? (useLanguage.getState().language === "ar" ? "rtl" : "ltr") : getIsRTL() ? "rtl" : "ltr";
 
 /** A row whose first child sits at the start edge (right in RTL). Native layout mirrors it. */
 export const getDirectionalRow = (): NonNullable<ViewStyle["flexDirection"]> => "row";
 
 /** Main-axis alignment toward the start edge, or the end edge when `reverse` is true. */
 export const getDirectionalJustify = (reverse = false): NonNullable<ViewStyle["justifyContent"]> =>
+  reverse ? "flex-end" : "flex-start";
+
+/** Cross-axis alignment toward the start edge, or the end edge when `reverse` is true. */
+export const getDirectionalAlignSelf = (reverse = false): NonNullable<ViewStyle["alignSelf"]> =>
   reverse ? "flex-end" : "flex-start";
 
 export const getLogicalEdge = (start: number, end: number) => ({
@@ -41,5 +47,3 @@ export const getDirectionalBorderRadius = (start: number, end: number) => ({
   borderTopEndRadius: end,
   borderBottomEndRadius: end,
 });
-
-// RTL direction is determined by the device locale; runtime toggling belongs to a future i18n layer.

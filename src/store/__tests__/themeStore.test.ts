@@ -1,12 +1,13 @@
-import { migrateThemeState } from "../themeStore";
+import { migrateThemeState, useThemeStore } from "../themeStore";
 import { resolveThemeMode } from "../../hooks/useAppTheme";
+import { appThemes } from "../../theme/themes";
 
 describe("theme preference", () => {
   it("follows the device when the preference is system", () => {
     expect(resolveThemeMode("system", "dark")).toBe("dark");
     expect(resolveThemeMode("system", "light")).toBe("light");
-    expect(resolveThemeMode("system", null)).toBe("light");
-    expect(resolveThemeMode("system", "unspecified")).toBe("light");
+    expect(resolveThemeMode("system", null)).toBe("dark");
+    expect(resolveThemeMode("system", "unspecified")).toBe("dark");
   });
 
   it("never lets the device override an explicit choice", () => {
@@ -23,9 +24,12 @@ describe("theme preference", () => {
     expect(migrateThemeState({ mode: "dark" }, 0)).toEqual({ preference: "dark", motionEnabled: true });
   });
 
-  it("falls back to following the device when v0 data is unusable", () => {
-    expect(migrateThemeState({ mode: "purple" }, 0)).toEqual({ preference: "system", motionEnabled: true });
-    expect(migrateThemeState(undefined, 0)).toEqual({ preference: "system", motionEnabled: true });
+  it("defaults to Stitch dark on a light device and when v0 data is unusable", () => {
+    expect(useThemeStore.getState().preference).toBe("dark");
+    expect(resolveThemeMode(useThemeStore.getState().preference, "light")).toBe("dark");
+    expect(appThemes.dark.colors.surface.background.toLowerCase()).toBe("#0b0e1a");
+    expect(migrateThemeState({ mode: "purple" }, 0)).toEqual({ preference: "dark", motionEnabled: true });
+    expect(migrateThemeState(undefined, 0)).toEqual({ preference: "dark", motionEnabled: true });
   });
 
   it("passes current-version data through unchanged", () => {

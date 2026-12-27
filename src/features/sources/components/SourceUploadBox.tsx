@@ -1,3 +1,4 @@
+import { ui } from "../../../config/language";
 import React from "react";
 import { View } from "react-native";
 
@@ -23,17 +24,18 @@ export type PickedSourceFile = {
 };
 
 type Props = {
+  limitBytes?: number;
   file?: PickedSourceFile | null;
   error?: string | null;
   onPick: () => void;
 };
 
-export const SourceUploadBox = ({ error, file, onPick }: Props) => {
+export const SourceUploadBox = ({ error, file, onPick, limitBytes = MAX_SOURCE_FILE_SIZE_BYTES }: Props) => {
   const { resolveColor } = useAppTheme();
   const missingExtension = Boolean(file && !getFileExtension(file.name));
   const unsupportedType = Boolean(file && !isSupportedSourceFile(file.name, file.mimeType));
   const oversized = Boolean(
-    file && typeof file.size === "number" && file.size > MAX_SOURCE_FILE_SIZE_BYTES,
+    file && typeof file.size === "number" && file.size > limitBytes,
   );
   const hasError = Boolean(error || missingExtension || unsupportedType || oversized);
   const visual = file ? getSourceTypeVisual(getSourceTypeFromFile(file.name)) : null;
@@ -60,10 +62,10 @@ export const SourceUploadBox = ({ error, file, onPick }: Props) => {
           </View>
           <View style={{ flex: 1, gap: spacing.xs }}>
             <AppText variant="title" weight="bold">
-              {file ? "الملف المختار" : "اختر مصدرًا دراسيًا"}
+              {file ? ui("الملف المختار") : ui("اختر مصدرًا دراسيًا")}
             </AppText>
             <AppText color="text.secondary" variant="bodySmall">
-              PDF, TXT, Images, Word, PowerPoint, Audio - حتى 25MB.
+              PDF · TXT · DOCX · PPTX · MP3 · M4A · WAV · {formatFileSize(limitBytes)}
             </AppText>
           </View>
         </View>
@@ -80,7 +82,7 @@ export const SourceUploadBox = ({ error, file, onPick }: Props) => {
               <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
                 <AppIcon color="semantic.error" name="alert-circle-outline" size={14} />
                 <AppText color="semantic.error" variant="caption" weight="medium">
-                  تعذر تحديد نوع الملف. تأكد أن اسم الملف يحتوي على امتداد صحيح.
+                  {ui("تعذر تحديد نوع الملف. تأكد أن اسم الملف يحتوي على امتداد صحيح.")}
                 </AppText>
               </View>
             ) : null}
@@ -88,7 +90,7 @@ export const SourceUploadBox = ({ error, file, onPick }: Props) => {
               <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
                 <AppIcon color="semantic.error" name="alert-circle-outline" size={14} />
                 <AppText color="semantic.error" variant="caption" weight="medium">
-                  نوع الملف غير مدعوم.
+                  {ui("نوع الملف غير مدعوم.")}
                 </AppText>
               </View>
             ) : null}
@@ -96,7 +98,7 @@ export const SourceUploadBox = ({ error, file, onPick }: Props) => {
               <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
                 <AppIcon color="semantic.error" name="alert-circle-outline" size={14} />
                 <AppText color="semantic.error" variant="caption" weight="medium">
-                  حجم الملف أكبر من 25MB.
+                  {ui("حجم الملف أكبر من")} {formatFileSize(limitBytes)}.
                 </AppText>
               </View>
             ) : null}
@@ -107,7 +109,7 @@ export const SourceUploadBox = ({ error, file, onPick }: Props) => {
           <View style={{ flexDirection: getDirectionalRow(), alignItems: "center", gap: spacing.xs }}>
             <AppIcon color="semantic.error" name="alert-circle-outline" size={14} />
             <AppText color="semantic.error" variant="caption" weight="medium">
-              {error}
+              {ui(error)}
             </AppText>
           </View>
         ) : null}
@@ -122,7 +124,7 @@ export const SourceUploadBox = ({ error, file, onPick }: Props) => {
             />
           }
           onPress={onPick}
-          title={file ? "تغيير الملف" : "اختيار ملف"}
+          title={file ? ui("تغيير الملف") : ui("اختيار ملف")}
           variant={file ? "secondary" : "primary"}
         />
       </View>

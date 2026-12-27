@@ -1,3 +1,4 @@
+import { ui } from "../../config/language";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   Alert,
@@ -12,12 +13,14 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 import { FadeInView, PressableScale } from "../animated";
 import { assets } from "../../assets/assets";
-import { getDirectionalRow, isRTL } from "../../config/rtl";
+import { getDirectionalRow } from "../../config/rtl";
 import { useAppTheme } from "../../hooks/useAppTheme";
 import { useAuth } from "../../hooks/useAuth";
 import type { AppStackParamList } from "../../navigation/types";
 import { radius, spacing } from "../../theme";
 import { AppIcon, AppIconButton, AppText } from "../ui";
+
+import { navigateToTab } from "../../navigation/navigateToTab";
 
 type MenuEntry = {
   label: string;
@@ -38,10 +41,10 @@ export const AppHeaderMenu = () => {
   const [visible, setVisible] = useState(false);
 
   const confirmLogout = useCallback(() => {
-    Alert.alert("هل تريد تسجيل الخروج؟", "", [
-      { text: "إلغاء", style: "cancel" },
+    Alert.alert(ui("هل تريد تسجيل الخروج؟"), "", [
+      { text: ui("إلغاء"), style: "cancel" },
       {
-        text: "تسجيل الخروج",
+        text: ui("تسجيل الخروج"),
         style: "destructive",
         onPress: () => {
           void logout();
@@ -55,6 +58,11 @@ export const AppHeaderMenu = () => {
       {
         title: "التعلم",
         items: [
+          { label: "الرئيسية", onPress: () => navigateToTab(navigation, "Home") },
+          { label: "مشاريعي", onPress: () => navigation.navigate("Projects") },
+          { label: "المكتبة", onPress: () => navigateToTab(navigation, "Library") },
+          { label: "ملخصات خُلاصة", onPress: () => navigateToTab(navigation, "Summaries") },
+          { label: "خطط خُطى", onPress: () => navigateToTab(navigation, "Plans") },
           { label: "مهام اليوم", route: "TodayTasks" },
           { label: "خطة الأسبوع", route: "WeekPlan" },
           { label: "رفع مصدر", route: "SourceUpload" },
@@ -65,12 +73,14 @@ export const AppHeaderMenu = () => {
         items: [
           { label: "الملف الشخصي", route: "Profile" },
           { label: "اختيار المواد", route: "SubjectsSelection" },
-          { label: "حول برّاق", route: "About" },
-          { label: "تسجيل الخروج", destructive: true, onPress: confirmLogout },
+          { label: "الاشتراك والتوكنز", onPress: () => navigation.navigate("Subscription") },
+          { label: "الإعدادات", onPress: () => navigateToTab(navigation, "Account") },
+          { label: "الدعم والمساعدة", onPress: () => navigation.navigate("SupportTickets") },
+          { label: ui("تسجيل الخروج"), destructive: true, onPress: confirmLogout },
         ],
       },
     ],
-    [confirmLogout],
+    [confirmLogout, navigation],
   );
 
   const handleEntryPress = (entry: MenuEntry) => {
@@ -89,7 +99,7 @@ export const AppHeaderMenu = () => {
   return (
     <>
       <AppIconButton
-        accessibilityLabel="فتح قائمة برّاق"
+        accessibilityLabel={ui("فتح قائمة برّاق")}
         icon={<AppIcon name="menu-outline" />}
         onPress={() => setVisible(true)}
         size="sm"
@@ -111,7 +121,7 @@ export const AppHeaderMenu = () => {
               <FadeInView fromScale={0.98} fromY={-8}>
                 <View
                   style={{
-                    alignSelf: isRTL ? "flex-start" : "flex-end",
+                    alignSelf: "flex-end",
                     width: "90%",
                     maxWidth: 380,
                     maxHeight: "84%",
@@ -143,11 +153,9 @@ export const AppHeaderMenu = () => {
                           style={{ width: 44, height: 44 }}
                         />
                         <View style={{ flex: 1, gap: spacing.xs }}>
-                          <AppText variant="title" weight="bold">
-                            برّاق
-                          </AppText>
+                          <AppText variant="title" weight="bold">{ui("برّاق")}</AppText>
                           <AppText color="text.secondary" variant="bodySmall">
-                            {user?.full_name || user?.email || "قائمة برّاق"}
+                            {user?.full_name || user?.email || ui("قائمة برّاق")}
                           </AppText>
                         </View>
                       </View>
@@ -168,7 +176,7 @@ export const AppHeaderMenu = () => {
                           }}
                         >
                           <AppText color="text.muted" variant="caption" weight="bold">
-                            {section.title}
+                            {ui(section.title)}
                           </AppText>
 
                           {section.items.map((entry, itemIndex) => (
@@ -210,7 +218,7 @@ export const AppHeaderMenu = () => {
                                     variant="body"
                                     weight="semiBold"
                                   >
-                                    {entry.label}
+                                    {ui(entry.label)}
                                   </AppText>
                                 </View>
                               </PressableScale>
